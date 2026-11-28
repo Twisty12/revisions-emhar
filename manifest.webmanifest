@@ -1,0 +1,17 @@
+{
+  "name": "Révisions EMHAR 2043",
+  "short_name": "EMHAR",
+  "description": "QCM de révision des EMHAR · CMA 2043",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d2140",
+  "theme_color": "#0d2140",
+  "icons": [
+    {"src": "app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

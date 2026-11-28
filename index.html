@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Révisions EMHAR 2043</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d2140">
+<link rel="apple-touch-icon" href="app/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="app/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EMHAR">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -105,6 +113,11 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .btiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .btile{display:grid;justify-items:center;align-content:start;gap:4px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:16px;background:var(--bg);text-align:center;cursor:pointer}
 .btile.got{background:var(--card)}.btile b{font-size:13px;line-height:1.25}.btile:not(.got) b{color:var(--mute)}.btile small{font-size:11.5px;color:var(--mute)}.btile.got small{color:var(--ok);font-weight:600}
+.inst{display:flex;align-items:center;gap:12px;margin:18px 0 4px;padding:12px 12px 12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card)}
+.inst img{width:44px;height:44px;border-radius:11px;flex:none}.inst div{flex:1;min-width:0}.inst b{display:block;font-size:15px}.inst small{color:var(--mute);font-size:13px}
+.inst .ib{border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;background:var(--ink);color:var(--bg);min-height:44px}
+.inst .ix{border:0;background:none;color:var(--mute);width:36px;height:44px;font-size:16px}
+.isteps{text-align:left;margin:12px 0 0;padding-left:22px;line-height:1.5}.isteps li{margin:6px 0}.inote{font-size:13px;color:var(--mute);text-align:left;margin-top:12px}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(10,12,18,.62);display:grid;place-items:center;padding:20px;animation:mfade .15s ease-out}
 .mbox{position:relative;width:min(380px,100%);background:var(--card);color:var(--ink);border-radius:22px;padding:26px 22px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:mpop .2s ease-out}
 .mbox h2{margin:6px 0 6px}.mbox p{margin:6px 0;color:var(--mute)}.mico{display:grid;place-items:center;margin-bottom:6px}.mico img{width:min(208px,60vw);height:auto}
@@ -1496,6 +1509,37 @@ function badgeDates(fill){
   const out={};got.forEach(id=>{if(c[id])out[id]=c[id]});return out}
 function noteBadges(ids,t){if(!ids.length)return;const c=LS.get(BDK,{})||{};ids.forEach(id=>{if(!c[id])c[id]=t});LS.set(BDK,c)}
 const dateTxt=t=>{const d=new Date(t);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+// ===== Application installable (PWA) =====
+const PWA_OK=/github\.io$/.test(location.hostname);
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let instEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e});
+window.addEventListener('appinstalled',()=>{LS.set('emhar-inst-x',1);const c=document.getElementById('instc');if(c)c.remove()});
+if(PWA_OK&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function instCard(){
+  if(!PWA_OK||isStandalone()||LS.get('emhar-inst-x',0))return '';
+  return `<div class="inst" id="instc"><img src="app/icon-192.png" alt=""><div><b>Installer l’app</b><small>Sur ton écran d’accueil</small></div><button class="ib" id="instgo">Installer</button><button class="ix" id="instx" aria-label="Masquer">✕</button></div>`}
+function bindInst(){
+  const g=document.getElementById('instgo'),x=document.getElementById('instx');
+  if(x)x.onclick=()=>{LS.set('emhar-inst-x',1);document.getElementById('instc').remove()};
+  if(g)g.onclick=async()=>{
+    if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>null);instEvt=null;if(r&&r.outcome==='accepted'){LS.set('emhar-inst-x',1);const c=document.getElementById('instc');if(c)c.remove()}return}
+    instHelp()}}
+function instHelp(){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+  const steps=ios?['Ouvre le site dans <b>Safari</b>','Touche le bouton <b>Partager</b> (carré avec une flèche vers le haut)','Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>']
+    :android?['Ouvre le site dans <b>Chrome</b>','Touche le menu <b>⋮</b> en haut à droite','Choisis <b>Installer l’application</b> (ou <b>Ajouter à l’écran d’accueil</b>)']
+    :['Ouvre le site dans <b>Chrome</b> ou <b>Edge</b>','Clique sur l’icône d’installation à droite de la barre d’adresse','Confirme avec <b>Installer</b>'];
+  const note=ios?'Depuis WhatsApp, le lien s’ouvre parfois dans WhatsApp : touche d’abord « Ouvrir dans Safari ».':android?'Depuis WhatsApp, ouvre d’abord le lien dans Chrome (menu ⋮ → Ouvrir dans Chrome).':'';
+  const old=document.querySelector('.modal');if(old)old.remove();
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="Installer l’app"><button class="mclose" aria-label="Fermer">✕</button>
+    <img src="app/icon-192.png" alt="" width="72" height="72" style="border-radius:18px"><h2>Installer l’app</h2>
+    <ol class="isteps">${steps.map(t=>`<li>${t}</li>`).join('')}</ol>${note?`<p class="inote">${note}</p>`:''}
+    <p class="inote">L’app s’ouvre en plein écran. Connecte-toi avec ton pseudo : ta progression te suit.</p></div>`;
+  const close=()=>{m.remove();document.removeEventListener('keydown',esck)};const esck=e=>{if(e.key==='Escape')close()};
+  m.onclick=e=>{if(e.target===m)close()};m.querySelector('.mclose').onclick=close;document.addEventListener('keydown',esck);
+  document.body.appendChild(m);m.querySelector('.mclose').focus()}
 function badgeModal(b,on,t){
   const old=document.querySelector('.modal');if(old)old.remove();
   const m=document.createElement('div');m.className='modal';
@@ -1717,7 +1761,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.25';
+const APP_VERSION='1.26';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -1843,6 +1887,7 @@ function setup(keep){const y0=window.scrollY;
   <div class="rail"></div>
   ${liveNote?`<p class="why mine">${esc(liveNote)}</p>`:''}
   ${profileCard(profile())}
+  ${instCard()}
   <h2>Test</h2>
   <div class="quick">${TKEYS.map(t=>`<button class="chip test" data-test="${t}" aria-pressed="${cfg.test===t}">${TESTS[t].n}</button>`).join('')}</div>
   <h2>Mode</h2>
@@ -1873,7 +1918,7 @@ function setup(keep){const y0=window.scrollY;
   </div>
   <p class="credit">Site créé par <b>DE OLIVEIRA</b> · 2643 FS1 CMA<br><span>Version ${APP_VERSION}</span></p>`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
-  paintNews();loadNews();
+  paintNews();loadNews();bindInst();
   on('prog',progress);on('badges',badgesView);on('board',leaderboard);on('rkopen',()=>{lbSort='rank';leaderboard()});on('avpick',()=>avatarView(setup));
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{cfg.test=b.dataset.test;save();setup(true)});
   app.querySelectorAll('[data-inc],[data-dec]').forEach(b=>b.onclick=()=>{const k=b.dataset.inc||b.dataset.dec;cfg.n[k]=Math.max(0,Math.min(total(k),cfg.n[k]+(b.dataset.inc?1:-1)));save();setup(true)});
