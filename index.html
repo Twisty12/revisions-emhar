@@ -245,7 +245,7 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .pg b{font-size:22px;font-weight:800;display:block}
 .wings svg{width:64px;height:32px;fill:var(--A)}
 .lab{display:block;color:var(--mute);font-size:13px}
-.xpb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 4px}.xpb i{display:block;height:100%;background:var(--A)}
+.xpb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 4px}.xpb i{display:block;height:100%;background:#4fb3ff}.rs-t .xpb i{background:var(--rl,#4fb3ff)}
 .pstats{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}.pstats b{font-size:18px}
 .pstats .ghost{margin-left:auto}
 .goal{display:flex;align-items:center;gap:8px}
@@ -1616,7 +1616,7 @@ const btile=(b,on,t)=>`<button class="btile ${on?'got':''}" data-b="${b[0]}">${b
 function badgeIcon(b,on,size=48){return ICONS.badge(b[0],size,!on)}
 function ring(v){const r=20,c=2*Math.PI*r,f=Math.min(1,v/GOAL);return `<svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="${r}" stroke="var(--line)"/><circle cx="24" cy="24" r="${r}" stroke="${f>=1?'var(--ok)':'var(--D)'}" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 24 24)"/></svg>`}
 function rankStrip(){const st=rankState(),b=rankBar(st);
-  return `<button class="rstrip" id="rkopen">${ICONS.rank(RANKS[st.ri][0],44)}<span class="rs-t"><span class="lab">Mode classé · fin de saison dans ${untilTxt(seasonEnd())}</span><b>${RANKS[st.ri][1]} · ${st.pr} PR</b><span class="xpb"><i style="width:${b.pct}%"></i></span><span class="lab">${b.next?`${b.next[2]-st.pr} PR avant ${b.next[1]}`:'Rang maximal'} · ${Math.min(st.today,RANK_DAY)}/${RANK_DAY} test${RANK_DAY>1?'s':''} classés aujourd’hui</span></span></button>`}
+  return `<button class="rstrip rl-${RANKS[st.ri][0]}" id="rkopen">${ICONS.rank(RANKS[st.ri][0],44)}<span class="rs-t"><span class="lab">Mode classé · fin de saison dans ${untilTxt(seasonEnd())}</span><b>${RANKS[st.ri][1]} · ${st.pr} PR</b><span class="xpb"><i style="width:${b.pct}%"></i></span><span class="lab">${b.next?`${b.next[2]-st.pr} PR avant ${b.next[1]}`:'Rang maximal'} · ${Math.min(st.today,RANK_DAY)}/${RANK_DAY} test${RANK_DAY>1?'s':''} classés aujourd’hui</span></span></button>`}
 function profileCard(p){
   const pct=p.next?(p.xp-p.floor)/(p.next[0]-p.floor)*100:100,got=earned(p).length;
   const lr=myLastRank();
@@ -1825,7 +1825,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.36';
+const APP_VERSION='1.37';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
