@@ -147,10 +147,10 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .rows{margin-top:18px}
 .mt{display:flex;align-items:center;gap:14px;margin:22px 0 10px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.mt b{font-size:18px}
 .mring{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--line) 0)}
-.mring span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-weight:800;font-size:14px;color:var(--c)}
+.mring span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-weight:800;font-size:14px;color:var(--ink)}
 .mtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mtile{padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
-.mth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}.mth b{font-size:15px;white-space:nowrap}
+.mth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}.mth span{font-weight:700}:root[data-theme=dark] .mth span{filter:brightness(1.25)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mth span{filter:brightness(1.25)}}.mth b{font-size:15px;white-space:nowrap}
 .mbar{display:block;height:6px;margin-top:9px;border-radius:3px;background:var(--line);overflow:hidden}.mbar i{display:block;height:100%}
 .row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;padding:8px 0}
 .row .m{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
@@ -1775,7 +1775,7 @@ function playerView(r,rows){
   ${TKEYS.map(t=>{const C=TESTS[t].courses,val=k=>Math.max(0,Math.min(100,Math.round(+((r.courses||{})[k])||0)));
     const tot=C.reduce((a,k)=>a+total(k),0),g=tot?Math.round(C.reduce((a,k)=>a+val(k)*total(k),0)/tot):0;
     return`<div class="mt"><div class="mring" style="--v:${g};--c:${pctCol(g)}"><span>${g} %</span></div><b>${TESTS[t].n}</b></div>
-    <div class="mtiles">${C.map(k=>{const v=val(k);return`<div class="mtile"><div class="mth"><span>${COURSES[k].n}</span><b style="color:${pctCol(v)}">${v} %</b></div><span class="mbar"><i style="width:${v}%;background:${COURSES[k].c}"></i></span></div>`}).join('')}</div>`}).join('')}
+    <div class="mtiles">${C.map(k=>{const v=val(k);return`<div class="mtile"><div class="mth"><span style="color:${COURSES[k].c}">${COURSES[k].n}</span><b>${v} %</b></div><span class="mbar"><i style="width:${v}%;background:${pctCol(v)}"></i></span></div>`}).join('')}</div>`}).join('')}
   <h2>Badges (${BADGES.filter(b=>got.has(b[0])).length}/${BADGES.length})</h2>
   <div class="btiles">${BADGES.map(b=>btile(b,got.has(b[0]),(r.badge_dates||{})[b[0]])).join('')}</div>
   <p class="small-note">Dernière activité : ${r.updated_at?esc(when(new Date(r.updated_at).getTime())):'—'}</p>`;
@@ -1789,7 +1789,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.33';
+const APP_VERSION='1.34';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
