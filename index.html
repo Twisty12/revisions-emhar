@@ -182,8 +182,8 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .worst{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
 .wq{display:grid;gap:4px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .wq:last-child{border-bottom:0}.wq .wc{font-size:13px;font-weight:700}.wq .wt{font-size:15px}
-.wq .wr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:13px;color:var(--mute)}.wq .wr b{color:var(--ko)}
-.wbar{flex:1;min-width:80px;max-width:180px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.wbar i{display:block;height:100%;background:var(--ko)}
+.wq .wr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:13px;color:var(--mute)}.wq .wr b{color:var(--ink)}.wq .wgo{margin-left:auto}
+.wbar{flex:1;min-width:80px;max-width:180px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.wbar i{display:block;height:100%}
 .hist{border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .hrow:last-child{border-bottom:0}
@@ -1763,7 +1763,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.28';
+const APP_VERSION='1.29';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2214,8 +2214,8 @@ function progress(){
   <p class="small-note">Une question est maîtrisée quand tu l’as réussie au moins 2 fois de suite.</p>
 
   ${worst.length?`<h2>Questions les plus ratées</h2>
-  <div class="worst">${worst.map(([id,s])=>{const q=BY_ID[id],p=Math.round(s.w/s.s*100);return`<div class="wq"><span class="wc" style="color:${COURSES[q.c].c}">${esc(COURSES[q.c].n)}</span><span class="wt">${esc(q.q)}</span><span class="wr"><span>Ratée <b>${s.w} fois</b> sur ${s.s}</span><span class="wbar" aria-hidden="true"><i style="width:${p}%"></i></span><span class="wp">${p} % d’erreurs</span></span></div>`}).join('')}</div>
-  <button class="go alt" id="worstGo">Retravailler ces ${worst.length} question${worst.length>1?'s':''}</button>`:Object.values(st).some(s=>s.w>0)?`<h2>Questions les plus ratées</h2><div class="pc"><p class="pdone">🏆 Bravo, tu as rattrapé toutes tes erreurs : plus aucune question en difficulté !</p></div>`:''}
+  <div class="worst">${worst.map(([id,s])=>{const q=BY_ID[id],p=Math.round(s.w/s.s*100);return`<div class="wq"><span class="wc" style="color:${COURSES[q.c].c}">${esc(COURSES[q.c].n)}</span><span class="wt">${esc(q.q)}</span><span class="wr"><span class="wbar" aria-hidden="true"><i style="width:${p}%;background:${COURSES[q.c].c}"></i></span><span class="wp"><b>${p} %</b> d’erreurs</span><button class="ghost small wgo" data-wq="${id}">Retravailler</button></span></div>`}).join('')}</div>
+  <button class="go alt" id="worstGo">Retravailler les ${worst.length} question${worst.length>1?'s':''}</button>`:Object.values(st).some(s=>s.w>0)?`<h2>Questions les plus ratées</h2><div class="pc"><p class="pdone">🏆 Bravo, tu as rattrapé toutes tes erreurs : plus aucune question en difficulté !</p></div>`:''}
 
   <h2>Historique</h2>
   <div class="hist">${R.map(h=>`<div class="hrow">
@@ -2230,6 +2230,7 @@ function progress(){
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{cfg.test=b.dataset.test;save();progress()});
   app.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{const k=b.dataset.target;start(pickTargeted(Math.min(15,total(k)),[k]),'cible')});
   on('worstGo',()=>start(shuffle(worst.map(([id])=>BY_ID[id])),'cible'));
+  app.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>start([BY_ID[b.dataset.wq]],'cible'));
   on('clear',()=>{const c=document.getElementById('clr');c.innerHTML=`<p style="flex:1 1 100%;margin:0">Effacer définitivement les ${H.length} sessions ${TESTS[cfg.test].n} ? Cette action est irréversible.</p><button class="go danger" id="yes">Oui, tout effacer</button><button class="ghost" id="no">Annuler</button>`;
     on('no',progress);on('yes',()=>{P.history=P.history.filter(h=>h.test!==cfg.test);persist();progress()})});
   if(H.length)drawChart(H.slice(-30));
