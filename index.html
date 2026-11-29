@@ -268,7 +268,9 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .nbi{display:flex;gap:12px;align-items:center;margin-top:8px}
 @keyframes pop{0%{transform:scale(.92);opacity:0}70%{transform:scale(1.02);opacity:1}100%{transform:scale(1)}}
 @media(max-width:600px){.badges{grid-template-columns:minmax(0,1fr)}.grades{grid-template-columns:repeat(2,minmax(0,1fr))}.pstats .ghost{margin-left:0}}
-.hbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.head:has(.hbtn){flex-direction:column;align-items:stretch;gap:14px;margin-bottom:20px}
+.hbtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hbtn .ghost{padding:0 8px}
+.head .sub{margin:0}
 .pform{padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-top:12px}
 .pform label{display:grid;gap:4px}.prow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .prow input{flex:1 1 180px;min-height:48px;font:inherit;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -2046,8 +2048,7 @@ function setup(keep){const y0=window.scrollY;
   view='home';clearInterval(timerId);S=null;const ln=liveNote;setTimeout(()=>{if(liveNote===ln)liveNote=''},0);
   const K=keys(),exam=cfg.mode==='exam',split=examSplit(K),sum=exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
   app.innerHTML=`
-  <div class="head"><h1>Révisions EMHAR</h1><div class="hbtn"><button class="ghost small" id="prog">Mes progrès</button><button class="ghost small" id="board">Classement</button><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button></div></div>
-  <p class="sub">CMA 2043</p>
+  <div class="head"><div><h1>Révisions EMHAR</h1><p class="sub">CMA 2043</p></div><div class="hbtn"><button class="ghost small" id="prog">Mes progrès</button><button class="ghost small" id="board">Classement</button><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button></div></div>
   <div class="rail"></div>
   ${liveNote?`<p class="why mine">${esc(liveNote)}</p>`:''}
   ${profileCard(profile())}
