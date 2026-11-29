@@ -209,6 +209,12 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .rc .go{width:auto;margin:0;min-height:48px;padding:0 18px;font-size:16px;white-space:nowrap}
 @media(max-width:600px){.rc{grid-template-columns:minmax(0,1fr)}.rc .go{width:100%}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.head h1{font-size:30px}}
 .pcard{display:grid;gap:14px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.rl-bronze{--rl:#b8743f}.rl-argent{--rl:#aab5c8}.rl-or{--rl:#d9a930}.rl-platine{--rl:#3fb6bf}.rl-diamant{--rl:#6f8cff}.rl-maitre{--rl:#b05ce6}.rl-hamarking{--rl:#e2283b}
+.pcard.rl{position:relative;border:2.5px solid var(--rl);box-shadow:0 0 0 4px color-mix(in srgb,var(--rl) 18%,transparent),0 8px 28px color-mix(in srgb,var(--rl) 22%,transparent)}
+.pcard.rl-hamarking{border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#e2283b,#f5b301,#e2283b) border-box}
+.rltag{justify-self:start;display:inline-flex;align-items:center;gap:6px;margin-bottom:-4px;padding:3px 10px 3px 4px;border-radius:999px;font-size:13px;font-weight:700;color:var(--rl);background:color-mix(in srgb,var(--rl) 14%,transparent)}
+.avr{display:inline-grid;place-items:center;border-radius:50%;flex:none}.avr.rl{padding:2px;border:2.5px solid var(--rl);box-shadow:0 0 10px color-mix(in srgb,var(--rl) 45%,transparent)}
+.avr.big.rl{padding:3px;border-width:3px}.avr.rl-hamarking{border-color:#f5b301;box-shadow:0 0 0 2px #e2283b,0 0 14px rgba(226,40,59,.5)}
 .pg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
 .pg b{font-size:22px;font-weight:800;display:block}
 .wings svg{width:64px;height:32px;fill:var(--A)}
@@ -1572,7 +1578,8 @@ function rankStrip(){const st=rankState(),b=rankBar(st);
   return `<button class="rstrip" id="rkopen">${ICONS.rank(RANKS[st.ri][0],44)}<span class="rs-t"><span class="lab">Mode classé · fin de saison dans ${untilTxt(seasonEnd())}</span><b>${RANKS[st.ri][1]} · ${st.pr} PR</b><span class="xpb"><i style="width:${b.pct}%"></i></span><span class="lab">${b.next?`${b.next[2]-st.pr} PR avant ${b.next[1]}`:'Rang maximal'} · ${Math.min(st.today,RANK_DAY)}/${RANK_DAY} test${RANK_DAY>1?'s':''} classés aujourd’hui</span></span></button>`}
 function profileCard(p){
   const pct=p.next?(p.xp-p.floor)/(p.next[0]-p.floor)*100:100,got=earned(p).length;
-  return `<div class="pcard">
+  const lr=myLastRank();
+  return `<div class="pcard${rl(lr)}"${rlTitle(lr)}>${lr!=null?`<span class="rltag">${ICONS.rank(RANKS[lr][0],22)}Saison passée : ${RANKS[lr][1]}</span>`:''}
    <div class="pg"><button class="avbtn" id="avpick" aria-label="Changer mon icône de profil">${ICONS.avatar(myAv,58)}<span class="avedit" aria-hidden="true">✎</span></button>
     <div><span class="lab">Grade</span><b>${esc(p.grade)}</b><div class="xpb"><i style="width:${pct}%"></i></div><span class="lab">${p.xp} XP${p.next?` · ${p.next[0]-p.xp} XP avant ${esc(p.next[1])}`:' · grade maximal'}</span></div>${ICONS.galon(p.gi,72)}</div>
    <div class="pstats">
@@ -1618,7 +1625,7 @@ async function authed(path,opt={}){const s=await session();return sbFetch(path,{
 function myStats(){
   const p=profile(),rk=rankState(),ex=P.history.filter(h=>h.mode==='exam'&&h.n>=5).map(note);
   const courses={};Object.keys(COURSES).forEach(k=>courses[k]=Math.round(progressPct(k)*100));
-  return{avatar:myAv,xp:p.xp,grade:p.grade,badges:earned(p),best_exam:ex.length?Math.max(...ex):null,sessions:p.sessions,answered:p.answered,streak:p.streak,best_streak:p.bestStreak,courses,rank_pr:rk.pr,rank_week:rk.week,rank_best:rk.best,rank_hist:rk.hist.slice(-12).map(x=>({w:x.w,pr:x.pr,b:x.best})),badge_dates:badgeDates(),updated_at:new Date().toISOString()};
+  return{avatar:myAv,xp:p.xp,grade:p.grade,badges:earned(p),best_exam:ex.length?Math.max(...ex):null,sessions:p.sessions,answered:p.answered,streak:p.streak,best_streak:p.bestStreak,courses,rank_pr:rk.pr,rank_week:rk.week,rank_best:rk.best,rank_hist:rk.hist.slice(-12).map(x=>({w:x.w,pr:x.pr,b:x.best,n:x.n})),badge_dates:badgeDates(),updated_at:new Date().toISOString()};
 }
 const pid=()=>me&&(me.pid||(sess&&sess.uid));
 async function rpc(fn,args){const r=await authed('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(args)});if(!r.ok)throw new Error('rpc');return r.json()}
@@ -1732,7 +1739,7 @@ async function leaderboard(){
   <div class="quick" style="margin:14px 0">${Object.entries(SORTS).map(([k,v])=>`<button class="chip test" data-sort="${k}" aria-pressed="${lbSort===k}">${v[0]}</button>`).join('')}</div>
   ${lbSort==='rank'?`<div class="season"><div><span class="lab">Saison ${weekTxt(weekKey(Date.now()))}</span><b>Fin dans ${untilTxt(seasonEnd())}</b></div>${myRk?`<div class="me-rk">${ICONS.rank(RANKS[myRk.ri][0],40)}<span><b>${RANKS[myRk.ri][1]}</b><small>${myRk.pr} PR</small></span></div>`:''}</div>${rankRules()}`:''}
   ${rows.length?`<div class="lb">${rows.map((r,i)=>`<button class="lbr ${r.id===mine?'me':''}" data-p="${esc(r.id)}">
-    <span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span>${ICONS.avatar(avOf(r.id===mine?myAv:r.avatar),40)}
+    <span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span><span class="avr${rl(r.id===mine?myLastRank():lastRankOf(r))}"${rlTitle(r.id===mine?myLastRank():lastRankOf(r))}>${ICONS.avatar(avOf(r.id===mine?myAv:r.avatar),40)}</span>
     <span class="who"><b>${esc(r.pseudo)}${r.id===mine?' (toi)':''}</b><small>${lbPromo==='all'&&r.promo?'Promo '+esc(r.promo)+' · ':''}${esc(r.grade||'')} · ${(r.badges||[]).length} badge${(r.badges||[]).length>1?'s':''}</small></span>
     ${lbSort==='rank'?ICONS.rank(RANKS[rankIdx(r._pr)][0],38):ICONS.galon(gradeIdx(r.grade),36)}<span class="val">${lbSort==='rank'?`${r._pr}<small> PR</small>`:lbSort==='xp'?`${r.xp}<small> XP</small>`:lbSort==='best_exam'?(r.best_exam==null?'—':fr(+r.best_exam)+'<small> /20</small>'):`${r.best_streak||0}<small> j</small>`}</span></button>`).join('')}</div>`:'<p class="empty neutral">Personne n’a encore rejoint le classement. Sois le premier !</p>'}
   ${me?`<details class="pset" ${me.pw?'':'open'}><summary>Mon profil</summary>${pwForm()}${pseudoForm(me.pseudo)}<button class="ghost" id="leave" style="margin-top:10px">Supprimer mon profil du classement</button> <button class="ghost" id="logout" style="margin-top:10px">Déconnecter cet appareil</button></details>`:''}`;
@@ -1750,7 +1757,7 @@ function playerView(r,rows){
   if(!r)return;view='player';
   const rank=rows.findIndex(x=>x.id===r.id)+1,got=new Set(r.badges||[]);
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Classement</button></div>
-  <div class="phead">${ICONS.avatar(avOf(r.avatar),72)}<div><h1>${esc(r.pseudo)}</h1><p class="sub">${rank}${rank===1?'er':'e'} du classement${r.promo?' · promo '+esc(r.promo):''} · ${esc(r.grade||'')}</p></div>${ICONS.galon(gradeIdx(r.grade),80)}</div>
+  <div class="phead"><span class="avr big${rl(r.id===mine?myLastRank():lastRankOf(r))}"${rlTitle(r.id===mine?myLastRank():lastRankOf(r))}>${ICONS.avatar(avOf(r.id===mine?myAv:r.avatar),72)}</span><div><h1>${esc(r.pseudo)}</h1><p class="sub">${rank}${rank===1?'er':'e'} du classement${r.promo?' · promo '+esc(r.promo):''} · ${esc(r.grade||'')}</p></div>${ICONS.galon(gradeIdx(r.grade),80)}</div>
   <div class="tiles">
     <div class="rkt">${ICONS.rank(RANKS[rankIdx(r._pr||0)][0],40)}<span>Mode classé</span><b>${RANKS[rankIdx(r._pr||0)][1]}<small> · ${r._pr||0} PR</small></b></div>
     <div><span>XP</span><b>${r.xp}</b></div>
@@ -1773,7 +1780,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.30';
+const APP_VERSION='1.31';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -1847,11 +1854,11 @@ function seasonEnd(now=Date.now()){const nk=nextWeek(weekKey(now));for(const off
 const isRanked=h=>h.mode==='exam'&&(h.n===((TESTS[h.test]||{}).exam||EXAM_N)||h.n===52||((TESTS[h.test]||{}).legacy||[]).includes(h.n))&&h.t>=RANK_START; // 52 : format utilisé avant le 27/11 · 33 : EMHAR 2 le matin du 27/11
 function rankState(H=P.history,now=Date.now()){
   const recs=H.filter(isRanked).sort((a,b)=>a.t-b.t),cw=weekKey(now);
-  let pr=0,wk=recs.length?weekKey(recs[0].t):cw,best=0;const hist=[],deltas={},perDay={};
-  const roll=to=>{while(wk<to){hist.push({w:wk,pr,best});pr=Math.round(pr*RANK_KEEP);wk=nextWeek(wk);best=rankIdx(pr)}};
+  let pr=0,wk=recs.length?weekKey(recs[0].t):cw,best=0,cnt=0;const hist=[],deltas={},perDay={};
+  const roll=to=>{while(wk<to){hist.push({w:wk,pr,best,n:cnt});pr=Math.round(pr*RANK_KEEP);wk=nextWeek(wk);best=rankIdx(pr);cnt=0}};
   for(const h of recs){roll(weekKey(h.t));const dk=parisDay(h.t).d;perDay[dk]=(perDay[dk]||0)+1;
     if(perDay[dk]>RANK_DAY){deltas[h.id]={off:1,pr,ri:rankIdx(pr)};continue}
-    const before=pr;pr=Math.max(0,pr+prDelta(note(h)));best=Math.max(best,rankIdx(pr));deltas[h.id]={d:pr-before,pr,ri:rankIdx(pr),rb:rankIdx(before)}}
+    cnt++;const before=pr;pr=Math.max(0,pr+prDelta(note(h)));best=Math.max(best,rankIdx(pr));deltas[h.id]={d:pr-before,pr,ri:rankIdx(pr),rb:rankIdx(before)}}
   roll(cw);
   return{pr,ri:rankIdx(pr),best,week:wk,hist,deltas,today:perDay[parisDay(now).d]||0};
 }
@@ -1859,6 +1866,14 @@ function rankState(H=P.history,now=Date.now()){
 function prNow(r){if(!r.rank_week)return 0;let pr=r.rank_pr||0,wk=r.rank_week;const cw=weekKey(Date.now());while(wk<cw){pr=Math.round(pr*RANK_KEEP);wk=nextWeek(wk)}return pr}
 function untilTxt(t){const m=Math.max(0,Math.round((t-Date.now())/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d} j ${h} h`:h?`${h} h ${m%60} min`:`${m%60} min`}
 const weekTxt=k=>{const a=new Date(k+'T12:00:00Z'),b=new Date(k+'T12:00:00Z');b.setUTCDate(b.getUTCDate()+6);const f=x=>x.toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'});return `du ${f(a)} au ${f(b)}`};
+// Liseré de la saison passée : rang final de la semaine précédente, si au moins un test classé y a été fait
+const prevWeek=()=>weekKey(Date.now()-7*864e5);
+function myLastRank(){const e=rankState().hist.find(x=>x.w===prevWeek());return e&&e.n>0?rankIdx(e.pr):null}
+function lastRankOf(r){const pw=prevWeek(),e=(r.rank_hist||[]).find(x=>x.w===pw);
+  if(e)return (e.n>0||(e.n==null&&e.pr>0))?rankIdx(e.pr):null;
+  return r.rank_week===pw&&r.rank_pr>0?rankIdx(r.rank_pr):null}
+const rl=ri=>ri==null?'':` rl rl-${RANKS[ri][0]}`;
+const rlTitle=ri=>ri==null?'':` title="Saison passée : ${RANKS[ri][1]}"`;
 function rankBar(st){const r=RANKS[st.ri],n=RANKS[st.ri+1];const pct=n?(st.pr-r[2])/(n[2]-r[2])*100:100;return{pct,next:n}}
 function rankRules(){return `<details class="rules"><summary>Comment marche le mode classé</summary>
   <ul><li>Seuls les tests blancs complets comptent (${TKEYS.map(t=>`${TESTS[t].exam} questions pour l’${TESTS[t].n}`).join(', ')}), ${RANK_DAY} par jour au maximum, tous EMHAR confondus.</li>
