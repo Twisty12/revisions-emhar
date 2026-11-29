@@ -2046,7 +2046,7 @@ function setup(keep){const y0=window.scrollY;
   view='home';clearInterval(timerId);S=null;const ln=liveNote;setTimeout(()=>{if(liveNote===ln)liveNote=''},0);
   const K=keys(),exam=cfg.mode==='exam',split=examSplit(K),sum=exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
   app.innerHTML=`
-  <div class="head"><h1>Révisions EMHAR</h1><div class="hbtn"><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button><button class="ghost small" id="board">Classement</button><button class="ghost small" id="prog">Mes progrès</button></div></div>
+  <div class="head"><h1>Révisions EMHAR</h1><div class="hbtn"><button class="ghost small" id="prog">Mes progrès</button><button class="ghost small" id="board">Classement</button><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button></div></div>
   <p class="sub">CMA 2043</p>
   <div class="rail"></div>
   ${liveNote?`<p class="why mine">${esc(liveNote)}</p>`:''}
