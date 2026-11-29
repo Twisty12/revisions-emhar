@@ -223,8 +223,13 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .ornc{display:grid;justify-items:center;gap:4px;padding:26px 8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);text-align:center}
 .ornc[aria-pressed=true]{border-color:var(--ink)}.ornc[aria-disabled=true]{opacity:.45;cursor:not-allowed}.ornc b{margin-top:14px;font-size:14px}.ornc small{color:var(--mute);font-size:12px}
 .quests{margin:18px 0 4px;padding:6px 16px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.qbtn{position:relative}.qnew{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#ffd400;color:#111;border:2px solid #111;font-weight:900;font-size:13px;line-height:1;animation:qblink 1.6s ease-in-out infinite}
+@keyframes qblink{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}@media(prefers-reduced-motion:reduce){.qnew{animation:none}}
+.qmeta{font-size:13px;color:var(--mute)}.qmeta b{color:var(--ink)}.qrow.done .qmeta b{color:var(--ok)}
+.qrr{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;font-size:13px;font-weight:700}.qrr:hover{box-shadow:none!important}
+.qnote{margin:8px 0 4px;font-size:13px;color:var(--mute)}
 .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px}.qhead h2{margin:8px 0 4px;font-size:18px}
-.qrow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0}
+.qrow{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0}
 .qchk{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800}
 .qrow.done .qchk,.nqi .qchk{background:var(--ok);border-color:var(--ok);color:#fff}
 .qbody{display:grid;gap:6px}.qlab{font-size:15px}.qrow.done .qlab{color:var(--mute);text-decoration:line-through}
@@ -1685,11 +1690,13 @@ async function renameProfile(pseudo){
   const r=await authed('/rest/v1/players?id=eq.'+pid(),{method:'PATCH',body:JSON.stringify({pseudo})});
   if(r.status===409)return 'pris';if(!r.ok)return 'erreur';me.pseudo=pseudo;LS.set('emhar-me',me);return 'ok';
 }
-async function pushHistory(){if(!me)return;try{await authed('/rest/v1/progress',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({player_id:pid(),history:P.history,updated_at:new Date().toISOString()})})}catch(e){}}
+async function pushHistory(){if(!me)return;try{await authed('/rest/v1/progress',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({player_id:pid(),history:P.history,quest_rr:QRR,updated_at:new Date().toISOString()})})}catch(e){}}
 async function pullHistory(){
   if(!me)return 0;
-  try{const r=await authed('/rest/v1/progress?select=history&player_id=eq.'+pid());if(!r.ok)return 0;
-    const d=await r.json(),rem=d[0]&&Array.isArray(d[0].history)?d[0].history:[];
+  try{const r=await authed('/rest/v1/progress?select=history,quest_rr&player_id=eq.'+pid());if(!r.ok)return 0;
+    const d=await r.json(),qr=d[0]&&d[0].quest_rr;
+    if(qr&&typeof qr==='object'){['d','w','used'].forEach(k=>{if(qr[k]&&typeof qr[k]==='object')for(const x in qr[k])if(QRR[k][x]==null)QRR[k][x]=qr[k][x]});LS.set(QRK,QRR)}
+    const rem=d[0]&&Array.isArray(d[0].history)?d[0].history:[];
     const ids=new Set(P.history.map(h=>h.id)),add=rem.filter(h=>h&&typeof h.id==='string'&&typeof h.t==='number'&&Array.isArray(h.res)&&TESTS[h.test]&&!ids.has(h.id));
     if(add.length){P.history=P.history.concat(add);persist()}return add.length}catch(e){return 0}
 }
@@ -1816,7 +1823,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.35';
+const APP_VERSION='1.36';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -1927,11 +1934,19 @@ const WQ={
  goal:{t:3,l:()=>`Atteins l’objectif du jour (${GOAL} questions) 3 jours`,v:c=>Object.values(c.dayN).filter(x=>x>=GOAL).length},
  all:{t:0,l:k=>`Travaille tous les cours de l’${TESTS[k].n}`,v:(c,k)=>TESTS[k].courses.filter(x=>c.byC[x]).length,tf:k=>TESTS[k].courses.length}
 };
+// Changements de quête : 1 par jour, mémorisés et synchronisés avec l'historique
+const QRK='emhar-qrr';let QRR=LS.get(QRK,null);if(!QRR||typeof QRR!=='object')QRR={d:{},w:{},used:{}};['d','w','used'].forEach(k=>{if(!QRR[k]||typeof QRR[k]!=='object')QRR[k]={}});
+function swapQuest(L,def,seed,slot,argFor){const r=qRand(seed),have=new Set(L.map(q=>q.k)),opts=Object.keys(def).filter(k=>!have.has(k));
+  if(!opts.length)return L;const k=opts[Math.floor(r()*opts.length)];L=L.slice();L[slot]={k,arg:argFor(k,r),swapped:1};return L}
 function dayQuests(d){const r=qRand('d'+d),T=qTest(d),C=TESTS[T].courses.filter(k=>BANK.some(q=>q.c===k));
   const pick=a=>a[Math.floor(r()*a.length)];
-  return[pick(['rep','ok']),pick(['run','cours']),pick(['weak','exam'])].map(k=>({k,arg:k==='cours'?pick(C):null}))}
+  let L=[pick(['rep','ok']),pick(['run','cours']),pick(['weak','exam'])].map(k=>({k,arg:k==='cours'?pick(C):null}));
+  if(QRR.d[d]!=null)L=swapQuest(L,DQ,'rd'+d+QRR.d[d],+QRR.d[d],(k,rr)=>k==='cours'?C[Math.floor(rr()*C.length)]:null);
+  return L}
 function weekQuests(w){const r=qRand('w'+w),T=qTest(w<QUEST_START?QUEST_START:w),pick=a=>a[Math.floor(r()*a.length)];
-  return[pick(['exam','note']),pick(['mast','rep']),pick(['days','all','goal'])].map(k=>({k,arg:k==='all'?T:null}))}
+  let L=[pick(['exam','note']),pick(['mast','rep']),pick(['days','all','goal'])].map(k=>({k,arg:k==='all'?T:null}));
+  if(QRR.w[w]!=null)L=swapQuest(L,WQ,'rw'+w+QRR.w[w],+QRR.w[w],k=>k==='all'?T:null);
+  return L}
 const qCtx=()=>({n:0,ok:0,run:0,cur:0,fix:0,ex14:0,ex16:0,exams:0,mast:0,byC:{},days:{},dayN:{}});
 // Parcourt tout l'historique une fois et prépare les compteurs par jour et par semaine
 function questData(H){
@@ -1953,15 +1968,30 @@ function questSummary(H){const{D,W}=questData(H);let xp=0,n=0,perfect=0;
 function questsNow(){const now=Date.now(),d=dayKey(now),w=weekKey(now),{D,W}=questData(P.history);
   return{day:evalQuests(dayQuests(d),DQ,D[d]),week:evalQuests(weekQuests(w),WQ,W[w]),dayKey:d,weekKey:w}}
 const qEndDay=()=>{const t=new Date();t.setHours(24,0,0,0);return t.getTime()};
-function questsCard(){
-  if(dayKey(Date.now())<QUEST_START)return '';
-  const Q=questsNow(),all=Q.day.every(q=>q.done);
-  const row=(q,xp)=>`<div class="qrow ${q.done?'done':''}"><span class="qchk" aria-hidden="true">${q.done?'✓':''}</span><div class="qbody"><span class="qlab">${esc(q.label)}</span><span class="qbar"><i style="width:${q.v/q.t*100}%"></i></span></div><span class="qval">${q.done?`+${xp} XP`:`${q.v} / ${q.t}`}</span></div>`;
-  return`<div class="quests"><div class="qhead"><h2>Quêtes du jour</h2><span class="lab">Nouvelles dans ${untilTxt(qEndDay())}</span></div>
-  ${Q.day.map(q=>row(q,QXP.day)).join('')}
-  <p class="qbonus ${all?'done':''}">${all?`✓ Journée parfaite : +${QXP.dayAll} XP de bonus`:`Bonus de +${QXP.dayAll} XP si tu finis les 3 quêtes du jour`}</p>
-  <div class="qhead"><h2>Quêtes de la semaine</h2><span class="lab">Nouvelles dans ${untilTxt(seasonEnd())}</span></div>
-  ${Q.week.map(q=>row(q,QXP.week)).join('')}</div>`}
+// Badge « ! » sur le bouton Quêtes tant que les nouvelles quêtes n'ont pas été vues
+const QSK='emhar-qseen';
+const questsNew=()=>{if(dayKey(Date.now())<QUEST_START)return false;const v=LS.get(QSK,{})||{};return v.d!==dayKey(Date.now())||v.w!==weekKey(Date.now())};
+let qTab=LS.get('emhar-qtab','day');
+function rerollQuest(kind,slot){const d=dayKey(Date.now());if(QRR.used[d])return;
+  if(kind==='day')QRR.d[d]=slot;else QRR.w[weekKey(Date.now())]=slot;QRR.used[d]=1;LS.set(QRK,QRR);pushStats();questsView()}
+function questsView(){
+  view='quests';clearInterval(timerId);S=null;LS.set(QSK,{d:dayKey(Date.now()),w:weekKey(Date.now())});
+  const Q=questsNow(),L=qTab==='week'?Q.week:Q.day,xp=qTab==='week'?QXP.week:QXP.day,canRR=!QRR.used[Q.dayKey],start=Q.dayKey<QUEST_START;
+  const row=(q,i)=>`<div class="qrow ${q.done?'done':''}"><span class="qchk" aria-hidden="true">${q.done?'✓':''}</span><div class="qbody"><span class="qlab">${esc(q.label)}</span><span class="qbar"><i style="width:${q.v/q.t*100}%"></i></span>
+    <span class="qmeta"><b>${q.done?'Réussie':`${q.v} / ${q.t}`}</b> · ${xp} XP${!q.done&&canRR?` · <button class="qrr" data-rr="${i}">↻ Changer cette quête</button>`:''}</span></div></div>`;
+  app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Accueil</button></div>
+  <h1>Quêtes</h1><p class="sub">Les mêmes pour toute la promo. Elles rapportent de l’XP et débloquent des ornements.</p>
+  <div class="quick" style="margin:16px 0"><button class="chip test" data-qt="day" aria-pressed="${qTab!=='week'}">Quotidiennes</button><button class="chip test" data-qt="week" aria-pressed="${qTab==='week'}">Hebdomadaires</button></div>
+  ${start?`<div class="quests"><p class="qbonus">Les quêtes commencent le lundi 30 novembre.</p></div>`:`<div class="quests">
+   <div class="qhead"><span class="lab">${qTab==='week'?'Nouvelles quêtes dans '+untilTxt(seasonEnd()):'Nouvelles quêtes dans '+untilTxt(qEndDay())}</span></div>
+   ${L.map(row).join('')}
+   ${qTab==='week'?'':`<p class="qbonus ${Q.day.every(q=>q.done)?'done':''}">${Q.day.every(q=>q.done)?`✓ Journée parfaite : +${QXP.dayAll} XP de bonus`:`Bonus de +${QXP.dayAll} XP si tu finis les 3 quêtes du jour`}</p>`}
+   <p class="qnote">${canRR?'Tu peux changer 1 quête par jour (quotidienne ou hebdomadaire).':'Tu as déjà changé une quête aujourd’hui. Nouveau changement possible demain.'}</p></div>`}`;
+  document.getElementById('back').onclick=()=>setup();
+  app.querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{qTab=b.dataset.qt;LS.set('emhar-qtab',qTab);questsView()});
+  app.querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>rerollQuest(qTab==='week'?'week':'day',+b.dataset.rr));
+  window.scrollTo({top:0});
+}
 
 // Ornement affiché autour de l'icône : 'saison' (rang de la saison passée), un ornement de quêtes, ou 'aucun'
 const ORK='emhar-orn';let myOrn=LS.get(ORK,'saison');
@@ -2016,12 +2046,11 @@ function setup(keep){const y0=window.scrollY;
   view='home';clearInterval(timerId);S=null;const ln=liveNote;setTimeout(()=>{if(liveNote===ln)liveNote=''},0);
   const K=keys(),exam=cfg.mode==='exam',split=examSplit(K),sum=exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
   app.innerHTML=`
-  <div class="head"><h1>Révisions EMHAR</h1><div class="hbtn"><button class="ghost small" id="board">Classement</button><button class="ghost small" id="prog">Mes progrès</button></div></div>
+  <div class="head"><h1>Révisions EMHAR</h1><div class="hbtn"><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button><button class="ghost small" id="board">Classement</button><button class="ghost small" id="prog">Mes progrès</button></div></div>
   <p class="sub">CMA 2043</p>
   <div class="rail"></div>
   ${liveNote?`<p class="why mine">${esc(liveNote)}</p>`:''}
   ${profileCard(profile())}
-  ${questsCard()}
   ${instCard()}
   <h2>Test</h2>
   <div class="quick">${TKEYS.map(t=>`<button class="chip test" data-test="${t}" aria-pressed="${cfg.test===t}">${TESTS[t].n}</button>`).join('')}</div>
@@ -2054,7 +2083,7 @@ function setup(keep){const y0=window.scrollY;
   <p class="credit">Site créé par <b>DE OLIVEIRA</b> · 2643 FS1 CMA<br><span>Version ${APP_VERSION}</span></p>`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   paintNews();loadNews();bindInst();
-  on('prog',progress);on('badges',badgesView);on('board',()=>{lbSort='xp';leaderboard()});on('rkopen',()=>{lbSort='rank';leaderboard()});on('avpick',()=>avatarView(setup));
+  on('prog',progress);on('quests',questsView);on('badges',badgesView);on('board',()=>{lbSort='xp';leaderboard()});on('rkopen',()=>{lbSort='rank';leaderboard()});on('avpick',()=>avatarView(setup));
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{cfg.test=b.dataset.test;save();setup(true)});
   app.querySelectorAll('[data-inc],[data-dec]').forEach(b=>b.onclick=()=>{const k=b.dataset.inc||b.dataset.dec;cfg.n[k]=Math.max(0,Math.min(total(k),cfg.n[k]+(b.dataset.inc?1:-1)));save();setup(true)});
   app.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>{const k=b.dataset.max;cfg.n[k]=total(k);save();setup(true)});
