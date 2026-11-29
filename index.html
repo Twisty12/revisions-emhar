@@ -1757,7 +1757,7 @@ function playerView(r,rows){
   if(!r)return;view='player';
   const rank=rows.findIndex(x=>x.id===r.id)+1,got=new Set(r.badges||[]);
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Classement</button></div>
-  <div class="phead"><span class="avr big${rl(r.id===mine?myLastRank():lastRankOf(r))}"${rlTitle(r.id===mine?myLastRank():lastRankOf(r))}>${ICONS.avatar(avOf(r.id===mine?myAv:r.avatar),72)}</span><div><h1>${esc(r.pseudo)}</h1><p class="sub">${rank}${rank===1?'er':'e'} du classement${r.promo?' · promo '+esc(r.promo):''} · ${esc(r.grade||'')}</p></div>${ICONS.galon(gradeIdx(r.grade),80)}</div>
+  <div class="phead"><span class="avr big${rl(me&&r.id===pid()?myLastRank():lastRankOf(r))}"${rlTitle(me&&r.id===pid()?myLastRank():lastRankOf(r))}>${ICONS.avatar(avOf(me&&r.id===pid()?myAv:r.avatar),72)}</span><div><h1>${esc(r.pseudo)}</h1><p class="sub">${rank}${rank===1?'er':'e'} du classement${r.promo?' · promo '+esc(r.promo):''} · ${esc(r.grade||'')}</p></div>${ICONS.galon(gradeIdx(r.grade),80)}</div>
   <div class="tiles">
     <div class="rkt">${ICONS.rank(RANKS[rankIdx(r._pr||0)][0],40)}<span>Mode classé</span><b>${RANKS[rankIdx(r._pr||0)][1]}<small> · ${r._pr||0} PR</small></b></div>
     <div><span>XP</span><b>${r.xp}</b></div>
@@ -1780,7 +1780,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.31';
+const APP_VERSION='1.32';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
