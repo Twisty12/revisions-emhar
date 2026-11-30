@@ -125,7 +125,10 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(10,12,18,.62);display:grid;place-items:center;padding:20px;animation:mfade .15s ease-out}
 .mbox{position:relative;width:min(380px,100%);background:var(--card);color:var(--ink);border-radius:22px;padding:26px 22px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:mpop .2s ease-out}
 .mbox h2{margin:6px 0 6px}.mbox p{margin:6px 0;color:var(--mute)}.mico{display:grid;place-items:center;margin-bottom:6px}.mico img{width:min(208px,60vw);height:auto}
-.mdate{font-weight:700}.mrate{font-size:14px;margin-top:10px!important}.mrate:empty{display:none}.rbar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:0 auto 6px;max-width:220px}.rbar i{display:block;height:100%;background:var(--ok)}.mdate.ok{color:var(--ok)}
+.mdate{font-weight:700}.mrate{font-size:13px;color:var(--mute);margin-top:14px!important}
+.mprog{width:100%;max-width:300px;margin:14px auto 0;text-align:left}.mpl{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:7px}.mpl span{white-space:nowrap}.mpl b{white-space:nowrap}
+.mpbar{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.mpbar i{display:block;height:100%;border-radius:5px;background:#4fb3ff;transition:width .5s}
+.mgot{display:inline-flex;align-items:center;gap:6px;margin:14px auto 0!important;padding:7px 14px;border-radius:999px;font-weight:800;color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.mrate:empty{display:none}.rbar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:0 auto 6px;max-width:220px}.rbar i{display:block;height:100%;background:var(--ok)}.mdate.ok{color:var(--ok)}
 .mclose{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:18px}
 @keyframes mfade{from{opacity:0}}@keyframes mpop{from{transform:scale(.92);opacity:0}}
 @media(prefers-reduced-motion:reduce){.modal,.mbox{animation:none}}
@@ -1516,7 +1519,7 @@ const progressPct=k=>{const st=statsAll(),qs=BANK.filter(q=>q.c===k);if(!qs.leng
 function statsAll(){const st={};for(const h of P.history)for(const [id,r] of h.res||[]){if(!BY_ID[id])continue;const s=st[id]||(st[id]={s:0,w:0,streak:0,lastOk:true});s.s++;if(r===1){s.streak++;s.lastOk=true}else{s.w++;s.streak=0;s.lastOk=false}}return st}
 function profile(){
   const H=P.history.slice().sort((a,b)=>a.t-b.t),last={},days={};
-  let xp=0,fixes=0,answered=0,run=0,bestRun=0,synOk=0,exams=0,prevExam=null,maxJump=0,perfect=0,early=0,firstExamOk=0;
+  let xp=0,fixes=0,answered=0,run=0,bestRun=0,synOk=0,exams=0,prevExam=null,maxJump=0,perfect=0,early=0,firstExamOk=0,bestNote=0,bestNote10=0,bestEarly=0;
   for(const h of H){
     const dk=dayKey(h.t);days[dk]=(days[dk]||0)+(h.res||[]).length;
     run=0;
@@ -1526,7 +1529,7 @@ function profile(){
       else run=0;
       last[id]=r===1?1:r;
     }
-    if(h.mode==='exam'&&h.n>=5){exams++;const nt=note(h);xp+=nt>=12?100:50;if(nt>=12)firstExamOk=1;if(nt===20&&h.n>=10)perfect=1;
+    if(h.mode==='exam'&&h.n>=5){exams++;const nt=note(h);bestNote=Math.max(bestNote,nt);if(h.n>=10)bestNote10=Math.max(bestNote10,nt);if(!h.timeout&&h.budget&&h.n>=10)bestEarly=Math.max(bestEarly,(h.budget-h.used)/60);xp+=nt>=12?100:50;if(nt>=12)firstExamOk=1;if(nt===20&&h.n>=10)perfect=1;
       if(!h.timeout&&h.budget&&h.n>=10&&h.budget-h.used>=600)early=1;
       if(prevExam!=null)maxJump=Math.max(maxJump,nt-prevExam);prevExam=nt}
   }
@@ -1536,7 +1539,7 @@ function profile(){
   const goalDays=dk.filter(k=>days[k]>=GOAL).length;
   const qs=questSummary(H);xp+=qs.xp;
   let gi=0;GRADES.forEach((g,i)=>{if(xp>=g[0])gi=i});
-  return{quests:qs.n,qPerfect:qs.perfect,xp,gi,grade:GRADES[gi][1],next:GRADES[gi+1],floor:GRADES[gi][0],fixes,answered,bestRun,synOk,exams,maxJump,perfect,early,firstExamOk,streak,bestStreak:best,today:days[today]||0,goalDays,sessions:H.length};
+  return{quests:qs.n,qPerfect:qs.perfect,xp,gi,grade:GRADES[gi][1],next:GRADES[gi+1],floor:GRADES[gi][0],fixes,answered,bestRun,synOk,exams,maxJump,perfect,early,firstExamOk,bestNote,bestNote10,bestEarly,streak,bestStreak:best,today:days[today]||0,goalDays,sessions:H.length};
 }
 const BADGES=[
  ['premier','Premier vol','Termine ton premier quiz',p=>p.sessions>=1,'1'],
@@ -1616,17 +1619,33 @@ function instHelp(){
   const close=()=>{m.remove();document.removeEventListener('keydown',esck)};const esck=e=>{if(e.key==='Escape')close()};
   m.onclick=e=>{if(e.target===m)close()};m.querySelector('.mclose').onclick=close;document.addEventListener('keydown',esck);
   document.body.appendChild(m);m.querySelector('.mclose').focus()}
+// Progression personnelle vers chaque succès : [actuel, objectif, unité]
+function mastNeed(K){const st=statsAll();let m=0,t=0;K.forEach(k=>{const c=courseStats(st,k);m+=c.mast;t+=c.tot});return[m,Math.ceil(t*.8)]}
+const fx=v=>String(Math.round(v*10)/10).replace('.',',');
+function badgeProg(id,p){const M={D:['D'],T:['T'],A:['A'],S:['S'],Calc:['CA','NU','LO'],Bus:['BU','CV','FO'],Sys:['IS','AF','SA'],Prot:['EM','ES','LG']};
+  const has=x=>BADGES.find(b=>b[0]===x)[3](p);
+  const T={premier:[p.sessions,1,'quiz'],blanc1:[p.exams,1,'test blanc'],blanc5:[p.exams,5,'tests blancs'],synthese:[p.synOk,1,'question'],
+    q100:[p.answered,100,'réponses'],q500:[p.answered,500,'réponses'],run10:[p.bestRun,10,'d’affilée'],run25:[p.bestRun,25,'d’affilée'],
+    serie3:[p.bestStreak,3,'jours'],serie7:[p.bestStreak,7,'jours'],serie14:[p.bestStreak,14,'jours'],objectif:[p.goalDays,1,'jour'],objectif7:[p.goalDays,7,'jours'],
+    fix25:[p.fixes,25,'erreurs corrigées'],quete1:[p.quests,1,'quête'],quete25:[p.quests,25,'quêtes'],quete100:[p.quests,100,'quêtes'],jparfaite:[p.qPerfect,7,'journées parfaites'],
+    blanc12:[p.bestNote,12,'/ 20','Meilleure note'],parfait:[p.bestNote10,20,'/ 20','Meilleure note'],jump5:[Math.max(0,p.maxJump),5,'points','Meilleur gain'],avance:[p.bestEarly,10,'min d’avance','Meilleure avance'],
+    emhar1:[['mD','mT','mA','mS'].filter(has).length,4,'badges Maître'],emhar2:[['mCalc','mBus','mSys','mProt'].filter(has).length,4,'badges Maître'],
+    legende:[BADGES.filter(b=>b[0]!=='legende'&&b[3](p)).length,BADGES.length-1,'succès']};
+  if(T[id])return T[id];
+  const k=id.slice(1);if(id[0]==='m'&&M[k]){const[m,need]=mastNeed(M[k]);return[m,need,'maîtrisées']}
+  return null}
 function badgeModal(b,on,t){
   const old=document.querySelector('.modal');if(old)old.remove();
   const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="${esc(b[1])}"><button class="mclose" aria-label="Fermer">✕</button>
     <div class="mico">${ICONS.badge(b[0],208,!on)}</div><span class="lab"><b style="color:${({Bronze:'#b8743f',Argent:'#8b96a8',Or:'#c9962a',Platine:'#4f9fb5',Impossible:'#e2283b'})[BTIER[b[0]]]||'inherit'}">${BTIER[b[0]]||''}</b> · ${esc(ICONS.CAT[ICONS.BCAT[b[0]]].n)}</span>
-    <h2>${esc(b[1])}</h2><p>${esc(b[2])}</p><p class="mdate ${on?'ok':''}">${on?(t?'Obtenu le '+dateTxt(t):'Obtenu'):'Pas encore obtenu'}</p><p class="mrate" id="mrate"></p></div>`;
+    <h2>${esc(b[1])}</h2><p>${esc(b[2])}</p>${on?`<p class="mgot">✓ ${t?'Obtenu le '+new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'Obtenu'}</p>`:(()=>{const g=badgeProg(b[0],profile());if(!g)return'<p class="mdate">Pas encore obtenu</p>';const[c,n,u,lab]=g,v=Math.min(c,n),dec=!Number.isInteger(v);
+      return`<div class="mprog"><div class="mpl"><span>${lab||'Ta progression'}</span><b>${dec?fx(v):v} / ${n} ${esc(u)}</b></div><span class="mpbar"><i style="width:${Math.max(0,v/n*100)}%"></i></span></div>`})()}<p class="mrate" id="mrate"></p></div>`;
   const close=()=>{m.remove();document.removeEventListener('keydown',esck)};const esck=e=>{if(e.key==='Escape')close()};
   m.onclick=e=>{if(e.target===m)close()};m.querySelector('.mclose').onclick=close;document.addEventListener('keydown',esck);
   document.body.appendChild(m);m.querySelector('.mclose').focus();
   const rate=rows=>{const el=document.getElementById('mrate');if(!el||!rows||!rows.length)return;const k=rows.filter(r=>(r.badges||[]).includes(b[0])).length;
-    el.innerHTML=`<span class="rbar"><i style="width:${k/rows.length*100}%"></i></span>Obtenu par <b>${Math.round(k/rows.length*100)} %</b> des joueurs`};
+    el.innerHTML=`Obtenu par ${Math.round(k/rows.length*100)} % des joueurs`};
   if(lbCache)rate(lbCache);else loadBoard().then(rate).catch(()=>{});
 }
 const btile=(b,on,t)=>`<button class="btile ${on?'got':''}" data-b="${b[0]}">${badgeIcon(b,on,84)}<b>${esc(b[1])}</b><small>${on?'Obtenu':'À débloquer'}</small></button>`;
@@ -1842,7 +1861,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.40';
+const APP_VERSION='1.41';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
