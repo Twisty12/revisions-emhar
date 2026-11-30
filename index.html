@@ -218,6 +218,9 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .pcard{display:grid;gap:14px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
 .rl-bronze{--rl:#b8743f}.rl-argent{--rl:#aab5c8}.rl-or{--rl:#d9a930}.rl-platine{--rl:#3fb6bf}.rl-diamant{--rl:#6f8cff}.rl-maitre{--rl:#b05ce6}.rl-hamarking{--rl:#e2283b}
 .avw{position:relative;display:inline-grid;place-items:center;flex:none;border-radius:50%}
+.lbr .avw{justify-self:center}
+.updbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100% - 24px)}
+.updbar button{border:0;border-radius:10px;padding:10px 14px;background:#4fb3ff;color:#06121f;font-weight:800}
 .avw .orn{position:absolute;left:50%;top:50%;width:calc(var(--s) * 2.07);height:calc(var(--s) * 2.07);max-width:none;transform:translate(-50%,-50%);pointer-events:none}
 .orngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .ornc{display:grid;justify-items:center;gap:4px;padding:26px 8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);text-align:center}
@@ -276,7 +279,7 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .prow input{flex:1 1 180px;min-height:48px;font:inherit;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .prow .go{width:auto;margin:0;min-height:48px;padding:0 18px;font-size:16px}
 .lb{border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.lbr{display:grid;grid-template-columns:34px 40px minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:var(--bg);min-height:60px}
+.lbr{display:grid;grid-template-columns:34px 64px minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:var(--bg);min-height:60px}
 .lbr:last-child{border-bottom:0}.lbr.me{background:color-mix(in srgb,var(--A) 16%,var(--bg))}
 .rk{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--card)}
 .rk.r1{background:#e0a000;color:#10131a}.rk.r2{background:#b8c0cc;color:#10131a}.rk.r3{background:#c98a55;color:#10131a}
@@ -1782,7 +1785,7 @@ async function leaderboard(){
   <div class="quick" style="margin:14px 0">${Object.entries(SORTS).map(([k,v])=>`<button class="chip test" data-sort="${k}" aria-pressed="${lbSort===k}">${v[0]}</button>`).join('')}</div>
   ${lbSort==='rank'?`<div class="season"><div><span class="lab">Saison ${weekTxt(weekKey(Date.now()))}</span><b>Fin dans ${untilTxt(seasonEnd())}</b></div>${myRk?`<div class="me-rk">${ICONS.rank(RANKS[myRk.ri][0],40)}<span><b>${RANKS[myRk.ri][1]}</b><small>${myRk.pr} PR</small></span></div>`:''}</div>${rankRules()}`:''}
   ${rows.length?`<div class="lb">${rows.map((r,i)=>`<button class="lbr ${r.id===mine?'me':''}" data-p="${esc(r.id)}">
-    <span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span>${r.id===mine?avDeco(myAv,40,myOrn,myLastRank()):avDeco(avOf(r.avatar),40,r.ornament,lastRankOf(r))}
+    <span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span>${r.id===mine?avDeco(myAv,44,myOrn,myLastRank()):avDeco(avOf(r.avatar),44,r.ornament,lastRankOf(r))}
     <span class="who"><b>${esc(r.pseudo)}${r.id===mine?' (toi)':''}</b><small>${lbPromo==='all'&&r.promo?'Promo '+esc(r.promo)+' · ':''}${esc(r.grade||'')} · ${(r.badges||[]).length} badge${(r.badges||[]).length>1?'s':''}</small></span>
     ${lbSort==='rank'?ICONS.rank(RANKS[rankIdx(r._pr)][0],38):ICONS.galon(gradeIdx(r.grade),36)}<span class="val">${lbSort==='rank'?`${r._pr}<small> PR</small>`:lbSort==='xp'?`${r.xp}<small> XP</small>`:lbSort==='best_exam'?(r.best_exam==null?'—':fr(+r.best_exam)+'<small> /20</small>'):`${r.best_streak||0}<small> j</small>`}</span></button>`).join('')}</div>`:'<p class="empty neutral">Personne n’a encore rejoint le classement. Sois le premier !</p>'}
   ${me?`<details class="pset" ${me.pw?'':'open'}><summary>Mon profil</summary>${pwForm()}${pseudoForm(me.pseudo)}<button class="ghost" id="leave" style="margin-top:10px">Supprimer mon profil du classement</button> <button class="ghost" id="logout" style="margin-top:10px">Déconnecter cet appareil</button></details>`:''}`;
@@ -1825,13 +1828,22 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.38';
+const APP_VERSION='1.39';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
   try{const r=await sbFetch('/rest/v1/news?select=kind,version,title,body,published_on,sort&order=sort.desc,published_on.desc');if(!r.ok)return;
-    const d=await r.json();if(!Array.isArray(d))return;NEWS=d;LS.set('emhar-news',d);if(view==='home')paintNews();else if(view==='news')newsView()}catch(e){}
+    const d=await r.json();if(!Array.isArray(d))return;NEWS=d;LS.set('emhar-news',d);checkUpdate();if(view==='home')paintNews();else if(view==='news')newsView()}catch(e){}
 }
+// Bandeau « nouvelle version » si une version plus récente a été publiée pendant que l'app est ouverte
+const vnum=v=>String(v||'').split('.').map(Number).reduce((a,x,i)=>a+(x||0)/Math.pow(1000,i),0);
+function checkUpdate(){const last=NEWS.filter(n=>n.kind==='patch').map(n=>n.version).sort((a,b)=>vnum(b)-vnum(a))[0];
+  if(!last||vnum(last)<=vnum(APP_VERSION)||document.getElementById('updbar'))return;
+  const b=document.createElement('div');b.id='updbar';b.className='updbar';b.setAttribute('role','status');
+  b.innerHTML=`<span>Nouvelle version ${esc(last)} disponible</span><button id="updgo">Mettre à jour</button>`;
+  document.body.appendChild(b);document.getElementById('updgo').onclick=()=>location.reload()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadNews()});
+setInterval(()=>{if(document.visibilityState==='visible')loadNews()},10*60*1000);
 const nbody=b=>{const L=String(b||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return '';
   const it=L.filter(x=>/^[-•]/.test(x));
   return it.length?`<ul class="nul">${L.map(x=>`<li>${esc(x.replace(/^[-•]\s*/,''))}</li>`).join('')}</ul>`:`<p>${esc(L.join(' '))}</p>`};
