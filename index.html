@@ -1861,7 +1861,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.41';
+const APP_VERSION='1.42';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2450,9 +2450,9 @@ function progress(){
   </div>`).join('')}
   <p class="small-note">Une question est maîtrisée quand tu l’as réussie au moins 2 fois de suite.</p>
 
-  ${worst.length?`<h2>Questions les plus ratées</h2>
+  ${worst.length?`<h2>Questions non maîtrisées</h2>
   <div class="worst">${worst.map(([id,s])=>{const q=BY_ID[id],p=Math.round(s.w/s.s*100);return`<div class="wq"><span class="wc" style="color:${COURSES[q.c].c}">${esc(COURSES[q.c].n)}</span><span class="wt">${esc(q.q)}</span><span class="wr"><span class="wbar" aria-hidden="true"><i style="width:${p}%;background:${COURSES[q.c].c}"></i></span><span class="wp"><b>${p} %</b> d’erreurs</span><button class="wgo" data-wq="${id}"><span aria-hidden="true">↻</span> Retravailler</button></span></div>`}).join('')}</div>
-  <button class="go alt" id="worstGo">Retravailler les ${worst.length} question${worst.length>1?'s':''}</button>`:Object.values(st).some(s=>s.w>0)?`<h2>Questions les plus ratées</h2><div class="pc"><p class="pdone">🏆 Bravo, tu as rattrapé toutes tes erreurs : plus aucune question en difficulté !</p></div>`:''}
+  <button class="go alt" id="worstGo">Retravailler les ${worst.length} question${worst.length>1?'s':''}</button>`:Object.values(st).some(s=>s.w>0)?`<h2>Questions non maîtrisées</h2><div class="pc"><p class="pdone">🏆 Bravo, toutes les questions que tu avais ratées sont maintenant maîtrisées !</p></div>`:''}
 
   <h2>Historique</h2>
   <div class="hist">${R.map(h=>`<div class="hrow">
