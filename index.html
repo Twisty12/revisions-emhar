@@ -228,6 +228,20 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .quests{margin:18px 0 4px;padding:6px 16px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
 .qbtn{position:relative}.qnew{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#ffd400;color:#111;border:2px solid #111;font-weight:900;font-size:13px;line-height:1;animation:qblink 1.6s ease-in-out infinite}
 @keyframes qblink{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}@media(prefers-reduced-motion:reduce){.qnew{animation:none}}
+.toasts{position:fixed;top:14px;right:14px;z-index:60;display:grid;gap:10px;width:min(320px,calc(100vw - 28px));pointer-events:none}
+.toast{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.35);transform:translateX(120%);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
+.toast.on{transform:none;opacity:1}.toast.off{transform:translateX(120%);opacity:0}
+.tico{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:#22a55a;box-shadow:0 0 0 5px color-mix(in srgb,#22a55a 22%,transparent)}
+.toast.on .tico{animation:qpop .5s .15s ease-out both}
+.tbody{display:grid;gap:1px;min-width:0;flex:1}.tbody b{font-size:15px}.tbody span{font-size:13px}.tbody small{font-size:12px;color:var(--mute)}
+.tbar{display:block;height:3px;border-radius:2px;background:#22a55a;margin-top:7px;transform-origin:left;animation:tbar 4s linear forwards}@keyframes tbar{to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.toast{transition:opacity .2s}.toast.on .tico,.tbar{animation:none}}
+.qrow{grid-template-columns:26px minmax(0,1fr) auto!important}
+.qrow.ready .qchk{background:#f0a400;border-color:#f0a400;color:#1d1300}.qrow.ready .qbar i{background:#f0a400}
+.qclaim{border:0;border-radius:12px;padding:10px 14px;min-height:44px;background:#f0a400;color:#1d1300;font-weight:800;white-space:nowrap}
+.qgot{font-weight:800;color:var(--ok);animation:qpop .45s ease-out both}
+.qdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f0a400;margin-left:4px;vertical-align:middle}
+.qold{border-color:#f0a400}
 .qmeta{font-size:13px;color:var(--mute)}.qmeta b{color:var(--ink)}.qrow.done .qmeta b{color:var(--ok)}
 .qrr{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;font-size:13px;font-weight:700}.qrr:hover{box-shadow:none!important}
 .qnote{margin:8px 0 4px;font-size:13px;color:var(--mute)}
@@ -1700,7 +1714,7 @@ async function pullHistory(){
   if(!me)return 0;
   try{const r=await authed('/rest/v1/progress?select=history,quest_rr&player_id=eq.'+pid());if(!r.ok)return 0;
     const d=await r.json(),qr=d[0]&&d[0].quest_rr;
-    if(qr&&typeof qr==='object'){['d','w','used'].forEach(k=>{if(qr[k]&&typeof qr[k]==='object')for(const x in qr[k])if(QRR[k][x]==null)QRR[k][x]=qr[k][x]});LS.set(QRK,QRR)}
+    if(qr&&typeof qr==='object'){['d','w','used','cd','cw','cp'].forEach(k=>{if(qr[k]&&typeof qr[k]==='object')for(const x in qr[k])if(QRR[k][x]==null)QRR[k][x]=qr[k][x]});LS.set(QRK,QRR)}
     const rem=d[0]&&Array.isArray(d[0].history)?d[0].history:[];
     const ids=new Set(P.history.map(h=>h.id)),add=rem.filter(h=>h&&typeof h.id==='string'&&typeof h.t==='number'&&Array.isArray(h.res)&&TESTS[h.test]&&!ids.has(h.id));
     if(add.length){P.history=P.history.concat(add);persist()}return add.length}catch(e){return 0}
@@ -1828,7 +1842,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.39';
+const APP_VERSION='1.40';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -1949,7 +1963,7 @@ const WQ={
  all:{t:0,l:k=>`Travaille tous les cours de l’${TESTS[k].n}`,v:(c,k)=>TESTS[k].courses.filter(x=>c.byC[x]).length,tf:k=>TESTS[k].courses.length}
 };
 // Changements de quête : 1 par jour, mémorisés et synchronisés avec l'historique
-const QRK='emhar-qrr';let QRR=LS.get(QRK,null);if(!QRR||typeof QRR!=='object')QRR={d:{},w:{},used:{}};['d','w','used'].forEach(k=>{if(!QRR[k]||typeof QRR[k]!=='object')QRR[k]={}});
+const QRK='emhar-qrr';let QRR=LS.get(QRK,null);if(!QRR||typeof QRR!=='object')QRR={};['d','w','used','cd','cw','cp'].forEach(k=>{if(!QRR[k]||typeof QRR[k]!=='object')QRR[k]={}});
 function swapQuest(L,def,seed,slot,argFor){const r=qRand(seed),have=new Set(L.map(q=>q.k)),opts=Object.keys(def).filter(k=>!have.has(k));
   if(!opts.length)return L;const k=opts[Math.floor(r()*opts.length)];L=L.slice();L[slot]={k,arg:argFor(k,r),swapped:1};return L}
 function dayQuests(d){const r=qRand('d'+d),T=qTest(d),C=TESTS[T].courses.filter(k=>BANK.some(q=>q.c===k));
@@ -1976,34 +1990,60 @@ function questData(H){
 function evalQuests(list,def,ctx){return list.map(q=>{const Q=def[q.k],t=Q.tf?Q.tf(q.arg):Q.t,v=ctx?Math.min(t,Q.v(ctx,q.arg)):0;return{...q,label:Q.l(q.arg),t,v,done:v>=t}})}
 // Total sur tout l'historique : XP gagnée, nombre de quêtes réussies, journées parfaites
 function questSummary(H){const{D,W}=questData(H);let xp=0,n=0,perfect=0;
-  for(const d in D){if(d<QUEST_START)continue;const L=evalQuests(dayQuests(d),DQ,D[d]),k=L.filter(q=>q.done).length;n+=k;xp+=k*QXP.day;if(k===3){perfect++;xp+=QXP.dayAll}}
-  for(const w in W){const L=evalQuests(weekQuests(w),WQ,W[w]),k=L.filter(q=>q.done).length;n+=k;xp+=k*QXP.week}
+  for(const d in D){if(d<QUEST_START)continue;const L=evalQuests(dayQuests(d),DQ,D[d]),k=L.filter((q,i)=>q.done&&QRR.cd[d+':'+i]).length;n+=k;xp+=k*QXP.day;if(L.every(q=>q.done)&&QRR.cp[d]){perfect++;xp+=QXP.dayAll}}
+  for(const w in W){const L=evalQuests(weekQuests(w),WQ,W[w]),k=L.filter((q,i)=>q.done&&QRR.cw[w+':'+i]).length;n+=k;xp+=k*QXP.week}
   return{xp,n,perfect}}
-function questsNow(){const now=Date.now(),d=dayKey(now),w=weekKey(now),{D,W}=questData(P.history);
-  return{day:evalQuests(dayQuests(d),DQ,D[d]),week:evalQuests(weekQuests(w),WQ,W[w]),dayKey:d,weekKey:w}}
+function questsNow(extra){const now=Date.now(),d=dayKey(now),w=weekKey(now),{D,W}=questData(extra?P.history.concat([extra]):P.history);
+  const day=evalQuests(dayQuests(d),DQ,D[d]).map((q,i)=>({...q,key:'d:'+d+':'+i,claimed:!!QRR.cd[d+':'+i]}));
+  const week=evalQuests(weekQuests(w),WQ,W[w]).map((q,i)=>({...q,key:'w:'+w+':'+i,claimed:!!QRR.cw[w+':'+i]}));
+  // quêtes réussies les jours/semaines précédents mais pas encore récupérées
+  const old=[];
+  for(const dd in D){if(dd<QUEST_START||dd===d)continue;const L=evalQuests(dayQuests(dd),DQ,D[dd]);L.forEach((q,i)=>{if(q.done&&!QRR.cd[dd+':'+i])old.push({...q,key:'d:'+dd+':'+i,xp:QXP.day,when:dd})});
+    if(L.every(q=>q.done)&&!QRR.cp[dd])old.push({label:'Journée parfaite',key:'p:'+dd,xp:QXP.dayAll,when:dd,done:1})}
+  for(const ww in W){if(ww===w)continue;evalQuests(weekQuests(ww),WQ,W[ww]).forEach((q,i)=>{if(q.done&&!QRR.cw[ww+':'+i])old.push({...q,key:'w:'+ww+':'+i,xp:QXP.week,when:'semaine du '+ww})})}
+  return{day,week,old,dayKey:d,weekKey:w,perfect:day.every(q=>q.done),perfectClaimed:!!QRR.cp[d]}}
+function claimQuest(key){const[k,a,b]=key.split(':');
+  if(k==='d')QRR.cd[a+':'+b]=1;else if(k==='w')QRR.cw[a+':'+b]=1;else if(k==='p')QRR.cp[a]=1;
+  LS.set(QRK,QRR);pushStats();pushHistory()}
+const questsToClaim=Q=>Q.day.filter(q=>q.done&&!q.claimed).length+Q.week.filter(q=>q.done&&!q.claimed).length+(Q.perfect&&!Q.perfectClaimed?1:0)+Q.old.length;
+// Pop-up « Quête validée » en haut à droite, une seule fois par quête
+const QAK='emhar-qann';
+function questToast(extra){if(dayKey(Date.now())<QUEST_START)return;let ann=LS.get(QAK,[]);if(!Array.isArray(ann))ann=[];const A=new Set(ann);
+  const Q=questsNow(extra),items=[...Q.day,...Q.week].filter(q=>q.done&&!A.has(q.key)).map(q=>[q.key,q.label]);
+  if(Q.perfect&&!A.has('p:'+Q.dayKey))items.push(['p:'+Q.dayKey,'Journée parfaite : les 3 quêtes du jour']);
+  items.forEach(([k,l],i)=>{A.add(k);setTimeout(()=>showToast(l),i*350)});
+  if(items.length){LS.set(QAK,[...A].slice(-300));const b=document.getElementById('quests');if(b&&!b.querySelector('.qnew'))b.insertAdjacentHTML('beforeend','<span class="qnew" aria-label="Quêtes à récupérer">!</span>')}}
+function showToast(label){let box=document.getElementById('toasts');if(!box){box=document.createElement('div');box.id='toasts';box.className='toasts';box.setAttribute('aria-live','polite');document.body.appendChild(box)}
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="tbody"><b>Quête validée</b><span>${esc(label)}</span><small>Va la récupérer dans Quêtes</small><i class="tbar"></i></div>`;
+  box.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));
+  setTimeout(()=>{t.classList.remove('on');t.classList.add('off');setTimeout(()=>t.remove(),400)},4000)}
 const qEndDay=()=>{const t=new Date();t.setHours(24,0,0,0);return t.getTime()};
 // Badge « ! » sur le bouton Quêtes tant que les nouvelles quêtes n'ont pas été vues
 const QSK='emhar-qseen';
-const questsNew=()=>{if(dayKey(Date.now())<QUEST_START)return false;const v=LS.get(QSK,{})||{};return v.d!==dayKey(Date.now())||v.w!==weekKey(Date.now())};
+const questsNew=()=>{if(dayKey(Date.now())<QUEST_START)return false;const v=LS.get(QSK,{})||{};return v.d!==dayKey(Date.now())||v.w!==weekKey(Date.now())||questsToClaim(questsNow())>0};
 let qTab=LS.get('emhar-qtab','day');
 function rerollQuest(kind,slot){const d=dayKey(Date.now());if(QRR.used[d])return;
   if(kind==='day')QRR.d[d]=slot;else QRR.w[weekKey(Date.now())]=slot;QRR.used[d]=1;LS.set(QRK,QRR);pushStats();questsView()}
 function questsView(){
   view='quests';clearInterval(timerId);S=null;LS.set(QSK,{d:dayKey(Date.now()),w:weekKey(Date.now())});
   const Q=questsNow(),L=qTab==='week'?Q.week:Q.day,xp=qTab==='week'?QXP.week:QXP.day,canRR=!QRR.used[Q.dayKey],start=Q.dayKey<QUEST_START;
-  const row=(q,i)=>`<div class="qrow ${q.done?'done':''}"><span class="qchk" aria-hidden="true">${q.done?'✓':''}</span><div class="qbody"><span class="qlab">${esc(q.label)}</span><span class="qbar"><i style="width:${q.v/q.t*100}%"></i></span>
-    <span class="qmeta"><b>${q.done?'Réussie':`${q.v} / ${q.t}`}</b> · ${xp} XP${!q.done&&canRR?` · <button class="qrr" data-rr="${i}">↻ Changer cette quête</button>`:''}</span></div></div>`;
+  const claimBtn=(key,x)=>`<button class="qclaim" data-claim="${key}">Récupérer +${x} XP</button>`;
+  const row=(q,i)=>{const st=q.claimed?'done':q.done?'ready':'';return`<div class="qrow ${st}"><span class="qchk" aria-hidden="true">${q.done?'✓':''}</span><div class="qbody"><span class="qlab">${esc(q.label)}</span><span class="qbar"><i style="width:${q.v/q.t*100}%"></i></span>
+    <span class="qmeta">${q.claimed?`<b>+${xp} XP reçus</b>`:q.done?`<b>Réussie</b> · à récupérer`:`<b>${q.v} / ${q.t}</b> · ${xp} XP${canRR?` · <button class="qrr" data-rr="${i}">↻ Changer cette quête</button>`:''}`}</span></div>${q.done&&!q.claimed?claimBtn(q.key,xp):''}</div>`};
+  const oldH=Q.old.length?`<div class="quests qold"><div class="qhead"><h2>À récupérer</h2><span class="lab">${Q.old.length} quête${Q.old.length>1?'s':''} des jours précédents</span></div>${Q.old.map(q=>`<div class="qrow ready"><span class="qchk" aria-hidden="true">✓</span><div class="qbody"><span class="qlab">${esc(q.label)}</span><span class="qmeta">${/^\d/.test(q.when)?'Le '+new Date(q.when+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):esc(q.when.replace(/(\d{4})-(\d\d)-(\d\d)/,'$3/$2'))}</span></div>${claimBtn(q.key,q.xp)}</div>`).join('')}</div>`:'';
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Accueil</button></div>
   <h1>Quêtes</h1><p class="sub">Les mêmes pour toute la promo. Elles rapportent de l’XP et débloquent des ornements.</p>
-  <div class="quick" style="margin:16px 0"><button class="chip test" data-qt="day" aria-pressed="${qTab!=='week'}">Quotidiennes</button><button class="chip test" data-qt="week" aria-pressed="${qTab==='week'}">Hebdomadaires</button></div>
-  ${start?`<div class="quests"><p class="qbonus">Les quêtes commencent le lundi 30 novembre.</p></div>`:`<div class="quests">
+  <div class="quick" style="margin:16px 0"><button class="chip test" data-qt="day" aria-pressed="${qTab!=='week'}">Quotidiennes${Q.day.some(q=>q.done&&!q.claimed)||(Q.perfect&&!Q.perfectClaimed)?' <span class="qdot"></span>':''}</button><button class="chip test" data-qt="week" aria-pressed="${qTab==='week'}">Hebdomadaires${Q.week.some(q=>q.done&&!q.claimed)?' <span class="qdot"></span>':''}</button></div>
+  ${oldH}${start?`<div class="quests"><p class="qbonus">Les quêtes commencent le lundi 30 novembre.</p></div>`:`<div class="quests">
    <div class="qhead"><span class="lab">${qTab==='week'?'Nouvelles quêtes dans '+untilTxt(seasonEnd()):'Nouvelles quêtes dans '+untilTxt(qEndDay())}</span></div>
    ${L.map(row).join('')}
-   ${qTab==='week'?'':`<p class="qbonus ${Q.day.every(q=>q.done)?'done':''}">${Q.day.every(q=>q.done)?`✓ Journée parfaite : +${QXP.dayAll} XP de bonus`:`Bonus de +${QXP.dayAll} XP si tu finis les 3 quêtes du jour`}</p>`}
+   ${qTab==='week'?'':Q.perfect?(Q.perfectClaimed?`<p class="qbonus done">✓ Journée parfaite : +${QXP.dayAll} XP reçus</p>`:`<div class="qrow ready"><span class="qchk" aria-hidden="true">★</span><div class="qbody"><span class="qlab">Journée parfaite</span><span class="qmeta">Les 3 quêtes du jour sont réussies</span></div>${claimBtn('p:'+Q.dayKey,QXP.dayAll)}</div>`):`<p class="qbonus">Bonus de +${QXP.dayAll} XP si tu finis les 3 quêtes du jour</p>`}
    <p class="qnote">${canRR?'Tu peux changer 1 quête par jour (quotidienne ou hebdomadaire).':'Tu as déjà changé une quête aujourd’hui. Nouveau changement possible demain.'}</p></div>`}`;
   document.getElementById('back').onclick=()=>setup();
   app.querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{qTab=b.dataset.qt;LS.set('emhar-qtab',qTab);questsView()});
   app.querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>rerollQuest(qTab==='week'?'week':'day',+b.dataset.rr));
+  app.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const g0=profile().gi;claimQuest(b.dataset.claim);const p=profile();b.outerHTML=`<span class="qgot">+${b.textContent.match(/\d+/)[0]} XP</span>`;setTimeout(()=>{questsView();if(p.gi>g0)setup()},650)});
   window.scrollTo({top:0});
 }
 
@@ -2194,6 +2234,7 @@ function validate(){
   if(S.answered||S.sel==null||S.locked)return;
   const it=S.qs[S.i],q=it.q,chosen=it.order[S.sel],ok=chosen===q.a;
   S.ans[S.i]={q,chosen,ok};
+  if(!S.exam){const R=S.ans.filter(Boolean).map(a=>[a.q.id,a.ok?1:0]);questToast({t:Date.now(),test:cfg.test,mode:'train',n:R.length,g:R.filter(x=>x[1]).length,res:R})}
   if(S.exam){
     liveSave();
     // question suivante sans réponse, sinon relecture
@@ -2315,7 +2356,7 @@ function results(){
   const p0=profile(),had=new Set(earned(p0)),q0=questsNow();
   if(n&&!S.saved){S.saved=true;P.history.push(rec);persist();pushStats()}
   const p1=profile(),newB=BADGES.filter(b=>b[3](p1)&&!had.has(b[0])),gUp=p1.gi>p0.gi,xpGain=p1.xp-p0.xp;
-  const q1=questsNow(),newQ=[...q1.day.filter((q,i)=>q.done&&!q0.day[i].done).map(q=>[q,QXP.day]),...q1.week.filter((q,i)=>q.done&&!q0.week[i].done).map(q=>[q,QXP.week])],qPerf=q1.day.every(q=>q.done)&&!q0.day.every(q=>q.done);
+  questToast();const q1=questsNow(),newQ=[...q1.day.filter((q,i)=>q.done&&!q0.day[i].done).map(q=>[q,QXP.day]),...q1.week.filter((q,i)=>q.done&&!q0.week[i].done).map(q=>[q,QXP.week])],qPerf=q1.day.every(q=>q.done)&&!q0.day.every(q=>q.done);
   if(S.saved)noteBadges(newB.map(b=>b[0]),rec.t);
   let rankBox='';
   if(S.saved&&isRanked(rec)){const st=rankState(),d=st.deltas[rec.id]||{};
@@ -2335,7 +2376,7 @@ function results(){
   ${rankBox}
   ${S.saved&&(newB.length||gUp||xpGain||newQ.length)?`<div class="unlock">
     <div class="xpg">+${xpGain} XP</div>
-    ${newQ.length?`<div class="nq"><span class="lab">Quête${newQ.length>1?'s':''} réussie${newQ.length>1?'s':''}</span>${newQ.map(([q,x])=>`<div class="nqi"><span class="qchk">✓</span><b>${esc(q.label)}</b><span>+${x} XP</span></div>`).join('')}${qPerf?`<div class="nqi"><span class="qchk">★</span><b>Journée parfaite</b><span>+${QXP.dayAll} XP</span></div>`:''}</div>`:''}
+    ${newQ.length?`<div class="nq"><span class="lab">Quête${newQ.length>1?'s':''} réussie${newQ.length>1?'s':''} · à récupérer dans Quêtes</span>${newQ.map(([q,x])=>`<div class="nqi"><span class="qchk">✓</span><b>${esc(q.label)}</b><span>+${x} XP</span></div>`).join('')}${qPerf?`<div class="nqi"><span class="qchk">★</span><b>Journée parfaite</b><span>+${QXP.dayAll} XP</span></div>`:''}<button class="ghost small" id="goq" style="justify-self:start">Ouvrir les quêtes</button></div>`:''}
     ${gUp?`<div class="up-g"><span class="lab">Nouveau grade</span><b>${esc(p1.grade)}</b></div>`:''}
     ${newB.length?`<div class="nb"><span class="lab">Succès débloqué${newB.length>1?'s':''}</span>${newB.map(b=>`<div class="nbi">${badgeIcon(b,1)}<div><b>${esc(b[1])}</b><span>${esc(b[2])}</span></div></div>`).join('')}</div>`:''}
     ${p1.today>=GOAL&&p0.today<GOAL?`<div class="up-g"><span class="lab">Objectif du jour atteint</span><b>${GOAL} questions</b></div>`:''}
@@ -2349,7 +2390,7 @@ function results(){
   ${errs.length?errs.map((a,i)=>`<details class="err" ${i<3?'open':''}><summary><span class="dot" style="background:${COURSES[a.q.c].c}"></span><span>${esc(a.q.q)}</span></summary><div class="body"><h3 class="nok" style="margin:0 0 6px;font-size:17px">${a.chosen<0?'Pas de réponse':'Mauvaise réponse'}</h3>${correction(a.q,a.chosen,false)}</div></details>`).join(''):'<p class="empty">Sans faute. Augmente le nombre de questions ou passe en test blanc.</p>'}`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   app.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const r=recos[+b.dataset.rc];if(r.mode){cfg.mode=r.mode;save()}start(r.qs(),r.kind)});
-  on('prog',progress);on('new',setup);
+  on('prog',progress);on('new',setup);on('goq',questsView);
   S.done=true;
   window.scrollTo({top:0});
 }
