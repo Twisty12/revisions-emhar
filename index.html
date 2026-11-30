@@ -205,6 +205,7 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .wq .wr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:13px;color:var(--mute)}.wq .wr b{color:var(--ink)}.wq .wgo{margin-left:auto;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;font-size:15px;white-space:nowrap}.wq .wgo:hover{background:var(--ink);color:var(--bg)}
 .wbar{flex:1;min-width:80px;max-width:180px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.wbar i{display:block;height:100%}
 .hist{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hrow[hidden]{display:none!important}.hmore{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.hmore .lab{margin-left:auto}
 .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .hrow:last-child{border-bottom:0}
 .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -325,7 +326,7 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .avc span{font-size:13px;color:var(--mute);line-height:1.2}.avc[aria-pressed=true]{border-color:var(--ink);background:var(--card)}
 .ico-badge.locked{filter:grayscale(1);opacity:.35}
 .ico-av{flex:none;display:block}.ico-galon{flex:none;display:block}
-.phead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:8px}.phead h1{margin:0}.phead .sub{margin:4px 0 0}
+.phead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;margin:26px 0 18px}.phead .avw{margin:0 8px}.phead h1{margin:0}.phead .sub{margin:4px 0 0}
 .grades div{display:grid;justify-items:center;text-align:center;gap:4px}
 .goodbox{background:var(--okbg);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;margin:8px 0}
 .goodbox b{display:block;margin-top:4px}
@@ -1634,6 +1635,7 @@ function badgeProg(id,p){const M={D:['D'],T:['T'],A:['A'],S:['S'],Calc:['CA','NU
   if(T[id])return T[id];
   const k=id.slice(1);if(id[0]==='m'&&M[k]){const[m,need]=mastNeed(M[k]);return[m,need,'maîtrisées']}
   return null}
+const playTxt=sec=>{if(sec==null)return'—';const m=Math.round(sec/60);return m<60?`${m}<small> min</small>`:`${Math.floor(m/60)}<small> h </small>${String(m%60).padStart(2,'0')}`};
 function badgeModal(b,on,t){
   const old=document.querySelector('.modal');if(old)old.remove();
   const m=document.createElement('div');m.className='modal';
@@ -1702,7 +1704,7 @@ async function authed(path,opt={}){const s=await session();return sbFetch(path,{
 function myStats(){
   const p=profile(),rk=rankState(),ex=P.history.filter(h=>h.mode==='exam'&&h.n>=5).map(note);
   const courses={};Object.keys(COURSES).forEach(k=>courses[k]=Math.round(progressPct(k)*100));
-  return{avatar:myAv,ornament:myOrn,xp:p.xp,grade:p.grade,badges:earned(p),best_exam:ex.length?Math.max(...ex):null,sessions:p.sessions,answered:p.answered,streak:p.streak,best_streak:p.bestStreak,courses,rank_pr:rk.pr,rank_week:rk.week,rank_best:rk.best,rank_hist:rk.hist.slice(-12).map(x=>({w:x.w,pr:x.pr,b:x.best,n:x.n})),badge_dates:badgeDates(),updated_at:new Date().toISOString()};
+  return{avatar:myAv,ornament:myOrn,play_time:Math.round(P.history.reduce((a,h)=>a+Math.max(0,+h.used||0),0)),xp:p.xp,grade:p.grade,badges:earned(p),best_exam:ex.length?Math.max(...ex):null,sessions:p.sessions,answered:p.answered,streak:p.streak,best_streak:p.bestStreak,courses,rank_pr:rk.pr,rank_week:rk.week,rank_best:rk.best,rank_hist:rk.hist.slice(-12).map(x=>({w:x.w,pr:x.pr,b:x.best,n:x.n})),badge_dates:badgeDates(),updated_at:new Date().toISOString()};
 }
 const pid=()=>me&&(me.pid||(sess&&sess.uid));
 async function rpc(fn,args){const r=await authed('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(args)});if(!r.ok)throw new Error('rpc');return r.json()}
@@ -1744,7 +1746,7 @@ let pushing=null;
 function pushStats(){if(!me)return;if(pushing)return;pushing=Promise.all([pushStatsNow(),pushHistory()]).finally(()=>{pushing=null})}
 async function syncOnStart(){if(!me)return;const n=await pullHistory();if(n&&view==='home')setup(true);pushStats()}
 async function loadBoard(){
-  const r=await sbFetch('/rest/v1/players?select=id,pseudo,promo,avatar,ornament,xp,grade,badges,best_exam,sessions,answered,streak,best_streak,courses,rank_pr,rank_week,rank_best,rank_hist,badge_dates,updated_at&order=xp.desc&limit=200');
+  const r=await sbFetch('/rest/v1/players?select=id,pseudo,promo,avatar,ornament,play_time,xp,grade,badges,best_exam,sessions,answered,streak,best_streak,courses,rank_pr,rank_week,rank_best,rank_hist,badge_dates,updated_at&order=xp.desc&limit=200');
   if(!r.ok)throw new Error('board');lbCache=await r.json();return lbCache;
 }
 const validPseudo=s=>/^[\p{L}\p{N} _.\-]{2,20}$/u.test(s);
@@ -1840,7 +1842,7 @@ function playerView(r,rows){
   <div class="tiles">
     <div class="rkt">${ICONS.rank(RANKS[rankIdx(r._pr||0)][0],40)}<span>Mode classé</span><b>${RANKS[rankIdx(r._pr||0)][1]}<small> · ${r._pr||0} PR</small></b></div>
     <div><span>XP</span><b>${r.xp}</b></div>
-    <div><span>Meilleur test blanc</span><b>${r.best_exam==null?'—':fr(+r.best_exam)+'<small> / 20</small>'}</b></div>
+    <div><span>Temps de révision</span><b>${playTxt(me&&r.id===pid()?P.history.reduce((a,h)=>a+Math.max(0,+h.used||0),0):r.play_time)}</b></div>
     <div><span>Série actuelle</span><b>${r.streak||0} j</b></div>
     <div><span>Questions répondues</span><b>${r.answered||0}</b></div>
   </div>
@@ -1861,7 +1863,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.42';
+const APP_VERSION='1.43';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2455,15 +2457,19 @@ function progress(){
   <button class="go alt" id="worstGo">Retravailler les ${worst.length} question${worst.length>1?'s':''}</button>`:Object.values(st).some(s=>s.w>0)?`<h2>Questions non maîtrisées</h2><div class="pc"><p class="pdone">🏆 Bravo, toutes les questions que tu avais ratées sont maintenant maîtrisées !</p></div>`:''}
 
   <h2>Historique</h2>
-  <div class="hist">${R.map(h=>`<div class="hrow">
+  <div class="hist">${R.map((h,i)=>`<div class="hrow"${i>=5?' hidden':''}>
     <div class="hd"><b>${esc(when(h.t))}</b><span class="badge ${h.mode==='exam'?'ex':''}">${modeLabel(h)}</span></div>
     <div class="hn">${fr(note(h))}<small> / 20</small></div>
     <div class="hs">${h.g} / ${h.n} · ${h.budget?`${mmss(h.used)} sur ${mmss(h.budget)}`:dur(h.used)}${h.timeout?' · temps écoulé':''}</div>
   </div>`).join('')}</div>
+  ${R.length>5?`<div class="hmore"><button class="ghost small" id="hmore">Voir 5 de plus</button><button class="ghost small" id="hless" hidden>Réduire</button><span class="lab" id="hcount"></span></div>`:''}
   <div id="clr" class="btns"><button class="ghost" id="clear">Effacer l'historique ${TESTS[cfg.test].n}</button></div>`}`;
 
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   on('back',setup);on('home2',setup);
+  {let hn=5;const rows=[...app.querySelectorAll('.hist .hrow')],mb=document.getElementById('hmore'),lb=document.getElementById('hless'),ct=document.getElementById('hcount');
+   const paint=()=>{rows.forEach((r,i)=>r.hidden=i>=hn);if(mb){mb.hidden=hn>=rows.length;mb.textContent=`Voir ${Math.min(5,rows.length-hn)} de plus`;lb.hidden=hn<=5;ct.textContent=`${Math.min(hn,rows.length)} sur ${rows.length}`}};
+   if(mb){mb.onclick=()=>{hn+=5;paint()};lb.onclick=()=>{hn=5;paint();document.querySelector('.hist').scrollIntoView({block:'nearest',behavior:'smooth'})}}paint()}
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{cfg.test=b.dataset.test;save();progress()});
   app.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{const k=b.dataset.target;start(pickTargeted(Math.min(15,total(k)),[k]),'cible')});
   on('worstGo',()=>start(shuffle(worst.map(([id])=>BY_ID[id])),'cible'));
