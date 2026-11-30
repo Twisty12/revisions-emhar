@@ -290,6 +290,12 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 @keyframes pop{0%{transform:scale(.92);opacity:0}70%{transform:scale(1.02);opacity:1}100%{transform:scale(1)}}
 @media(max-width:600px){.badges{grid-template-columns:minmax(0,1fr)}.grades{grid-template-columns:repeat(2,minmax(0,1fr))}.pstats .ghost{margin-left:0}}
 .head:has(.hbtn){flex-direction:column;align-items:stretch;gap:14px;margin-bottom:20px}
+.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.accbtn{position:relative;display:inline-flex;align-items:center;gap:8px;flex:none;padding:5px 14px 5px 5px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px;margin-top:6px}
+.accbtn img{width:32px;height:32px;border-radius:50%}
+.acard{display:flex;align-items:center;gap:16px;margin:16px 0;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.acard b{display:block;font-size:19px}.acard span{color:var(--mute);font-size:14px}
+.asec{margin-top:14px}
+.abtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.ghost.danger{color:var(--ko);border-color:color-mix(in srgb,var(--ko) 45%,transparent)}
 .hbtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hbtn .ghost{padding:0 8px}
 .head .sub{margin:0}
 .pform{padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-top:12px}
@@ -1754,9 +1760,9 @@ function pseudoForm(cur){
   if(cur)return `<form id="pf" class="pform"><label for="pin"><b>Change ton pseudo</b></label>
   <div class="prow"><input id="pin" maxlength="20" autocomplete="off" value="${esc(cur)}"><button class="go" type="submit">Enregistrer</button></div><p id="pmsg" class="small-note" role="status"></p></form>`;
   return `<div class="pform">
-  <div class="tabs2"><button type="button" class="chip test" data-pt="new" aria-pressed="true">Nouveau profil</button><button type="button" class="chip test" data-pt="login" aria-pressed="false">J'ai déjà un profil</button></div>
+  <div class="tabs2"><button type="button" class="chip test" data-pt="new" aria-pressed="true">Nouveau compte</button><button type="button" class="chip test" data-pt="login" aria-pressed="false">J'ai déjà un compte</button></div>
   <form id="pf" data-mode="new">
-    <p class="small-note" id="pintro">Choisis un pseudo (visible par toute la promo) et un mot de passe pour retrouver ton profil sur tes autres appareils.</p>
+    <p class="small-note" id="pintro">Choisis un pseudo (visible par toute la promo) et un mot de passe pour retrouver ton compte sur tes autres appareils.</p>
     <label class="fl" for="pin">Pseudo</label><input id="pin" class="fi" maxlength="20" autocomplete="username" placeholder="Ex. : Twisty12">
     <div id="promobox"><label class="fl" for="ppromo">Promo (chiffres uniquement)</label><input id="ppromo" class="fi" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="Ex. : 2643"></div>
     <label class="fl" for="ppw">Mot de passe (6 caractères minimum)</label><input id="ppw" class="fi" type="password" maxlength="72" autocomplete="new-password">
@@ -1768,7 +1774,7 @@ function bindPseudo(cur){
   const pr=document.getElementById('ppromo');if(pr)pr.oninput=()=>{pr.value=pr.value.replace(/[^0-9]/g,'').slice(0,5)};
   app.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{const l=b.dataset.pt==='login';f.dataset.mode=b.dataset.pt;
     app.querySelectorAll('[data-pt]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-    document.getElementById('pintro').textContent=l?'Entre le pseudo et le mot de passe de ton profil pour le retrouver sur cet appareil, avec ta progression.':'Choisis un pseudo (visible par toute la promo) et un mot de passe pour retrouver ton profil sur tes autres appareils.';
+    document.getElementById('pintro').textContent=l?'Entre le pseudo et le mot de passe de ton compte pour le retrouver sur cet appareil, avec ta progression.':'Choisis un pseudo (visible par toute la promo) et un mot de passe pour retrouver ton compte sur tes autres appareils.';
     document.getElementById('ppw').autocomplete=l?'current-password':'new-password';document.getElementById('promobox').hidden=l;
     document.getElementById('psub').textContent=l?'Me connecter':'Rejoindre le classement';document.getElementById('pmsg').textContent=''});
   f.onsubmit=async e=>{e.preventDefault();const v=document.getElementById('pin').value.trim(),m=document.getElementById('pmsg'),pwEl=document.getElementById('ppw'),pw=pwEl?pwEl.value:'';
@@ -1780,16 +1786,16 @@ function bindPseudo(cur){
     if(mode==='login'&&(!v||!pw)){m.textContent='Entre ton pseudo et ton mot de passe.';return}
     m.textContent=mode==='login'?'Connexion…':'Enregistrement…';
     try{const r=mode==='rename'?await renameProfile(v):mode==='new'?await createProfile(v,pw,promo.trim()):await loginProfile(v,pw);
-      const msg={pris:'Ce pseudo est déjà pris. Si c’est le tien, choisis « J’ai déjà un profil ».',invalid:'Pseudo ou mot de passe incorrect. Un profil sans mot de passe ne peut pas être retrouvé : ajoutes-en un depuis l’appareil où il a été créé.',locked:'Trop d’essais. Réessaie dans 15 minutes.',already:'Cet appareil a déjà son propre profil. Déconnecte-le d’abord (Mon profil, en bas du classement).'};
-      if(r==='ok'){if(gateNext){const g=gateNext;gateNext=null;g()}else leaderboard()}else m.textContent=msg[r]||'Impossible pour le moment. Réessaie plus tard.'}
+      const msg={pris:'Ce pseudo est déjà pris. Si c’est le tien, choisis « J’ai déjà un compte ».',invalid:'Pseudo ou mot de passe incorrect. Un profil sans mot de passe ne peut pas être retrouvé : ajoutes-en un depuis l’appareil où il a été créé.',locked:'Trop d’essais. Réessaie dans 15 minutes.',already:'Cet appareil a déjà son propre profil. Déconnecte-le d’abord (Mon profil, en bas du classement).'};
+      if(r==='ok'){if(gateNext){const g=gateNext;gateNext=null;g()}else if(view==='account')accountView();else leaderboard()}else m.textContent=msg[r]||'Impossible pour le moment. Réessaie plus tard.'}
     catch(err){m.textContent=err.message==='session'?'Ta session a expiré sur cet appareil.':'Pas de connexion au classement. Vérifie ta connexion internet.'}};
 }
 function pwForm(){return `<form id="pwf" class="pform"><label class="fl" for="npw"><b>${me&&me.pw?'Changer mon mot de passe':'Ajouter un mot de passe'}</b></label>
-  <span class="small-note">Il te permet de retrouver ton profil et ta progression sur un autre appareil (Classement → « J’ai déjà un profil »).</span>
+  <span class="small-note">Il te permet de retrouver ton compte et ta progression sur un autre appareil (Mon compte → « J’ai déjà un compte »).</span>
   <div class="prow"><input id="npw" type="password" maxlength="72" autocomplete="new-password" placeholder="6 caractères minimum"><button class="go" type="submit">Enregistrer</button></div><p id="pwmsg" class="small-note" role="status"></p></form>`}
 function bindPw(){const f=document.getElementById('pwf');if(!f)return;f.onsubmit=async e=>{e.preventDefault();const v=document.getElementById('npw').value,m=document.getElementById('pwmsg');
   if(v.length<6){m.textContent='6 caractères minimum.';return}m.textContent='Enregistrement…';
-  try{const r=await setPassword(v);if(r==='ok'){me.pw=1;LS.set('emhar-me',me);m.textContent='Mot de passe enregistré. Sur ton autre appareil : Classement → « J’ai déjà un profil ».';document.getElementById('npw').value=''}else m.textContent='Impossible pour le moment.'}
+  try{const r=await setPassword(v);if(r==='ok'){me.pw=1;LS.set('emhar-me',me);m.textContent='Mot de passe enregistré. Sur ton autre appareil : Mon compte → « J’ai déjà un compte ».';document.getElementById('npw').value=''}else m.textContent='Impossible pour le moment.'}
   catch(err){m.textContent='Pas de connexion au classement.'}}}
 let lbPromo=(LS.get('emhar-me',null)||{}).promo||'2643',gateNext=null;
 const SORTS={xp:['XP','xp'],rank:['Classé','rank_pr'],best_streak:['Meilleure série','best_streak']};
@@ -1814,8 +1820,7 @@ async function leaderboard(){
   rows=lbSort==='rank'?rows.slice().sort((a,b)=>b._pr-a._pr||b.xp-a.xp):rows.slice().sort((a,b)=>(b[key]??-1)-(a[key]??-1)||b.xp-a.xp);
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Accueil</button></div>
   <h1>Classement${lbPromo!=='all'?' de la promo '+esc(lbPromo):''}</h1><p class="sub">${rows.length} participant${rows.length>1?'s':''}${me?` · tu joues sous le pseudo <b>${esc(me.pseudo)}</b>${me.promo?` (promo ${esc(me.promo)})`:''}`:''}</p>
-  ${gateNext&&!me?`<p class="why mine" style="margin-top:12px"><b>Crée ton profil pour commencer.</b> Il faut un profil au classement pour lancer un entraînement ou un test blanc. Tu peux aussi te connecter à un profil existant.</p>`:''}
-  ${me?(me.pw?'':`<p class="why mine" style="margin-top:12px"><b>Ajoute un mot de passe à ton profil</b> pour le retrouver sur ton téléphone ou un autre appareil, dans « Mon profil » en bas de la page.</p>`):pseudoForm('')}
+  ${me?'':`<div class="why mine" style="margin-top:12px"><b>Tu n’as pas encore de compte.</b> Crée-le ou connecte-toi pour apparaître au classement. <button class="go" id="toacc" style="margin-top:10px">Mon compte</button></div>`}
   ${promos.length?`<div class="quick" style="margin:14px 0 0">${promos.map(pr=>`<button class="chip test" data-promo="${esc(pr)}" aria-pressed="${lbPromo===pr}">Promo ${esc(pr)}</button>`).join('')}<button class="chip test" data-promo="all" aria-pressed="${lbPromo==='all'}">Toutes les promos</button></div>`:''}
   <div class="quick" style="margin:14px 0">${Object.entries(SORTS).map(([k,v])=>`<button class="chip test" data-sort="${k}" aria-pressed="${lbSort===k}">${v[0]}</button>`).join('')}</div>
   ${lbSort==='rank'?`<div class="season"><div><span class="lab">Saison ${weekTxt(weekKey(Date.now()))}</span><b>Fin dans ${untilTxt(seasonEnd())}</b></div>${myRk?`<div class="me-rk">${ICONS.rank(RANKS[myRk.ri][0],40)}<span><b>${RANKS[myRk.ri][1]}</b><small>${myRk.pr} PR</small></span></div>`:''}</div>${rankRules()}`:''}
@@ -1823,16 +1828,31 @@ async function leaderboard(){
     <span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span>${r.id===mine?avDeco(myAv,44,myOrn,myLastRank()):avDeco(avOf(r.avatar),44,r.ornament,lastRankOf(r))}
     <span class="who"><b>${esc(r.pseudo)}${r.id===mine?' (toi)':''}</b><small>${lbPromo==='all'&&r.promo?'Promo '+esc(r.promo)+' · ':''}${esc(r.grade||'')} · ${(r.badges||[]).length} badge${(r.badges||[]).length>1?'s':''}</small></span>
     ${lbSort==='rank'?ICONS.rank(RANKS[rankIdx(r._pr)][0],38):ICONS.galon(gradeIdx(r.grade),36)}<span class="val">${lbSort==='rank'?`${r._pr}<small> PR</small>`:lbSort==='xp'?`${r.xp}<small> XP</small>`:lbSort==='best_exam'?(r.best_exam==null?'—':fr(+r.best_exam)+'<small> /20</small>'):`${r.best_streak||0}<small> j</small>`}</span></button>`).join('')}</div>`:'<p class="empty neutral">Personne n’a encore rejoint le classement. Sois le premier !</p>'}
-  ${me?`<details class="pset" ${me.pw?'':'open'}><summary>Mon profil</summary>${pwForm()}${pseudoForm(me.pseudo)}<button class="ghost" id="leave" style="margin-top:10px">Supprimer mon profil du classement</button> <button class="ghost" id="logout" style="margin-top:10px">Déconnecter cet appareil</button></details>`:''}`;
+`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
-  on('back',setup);bindPseudo(me?me.pseudo:'');bindPw();
-  on('logout',()=>{const b=document.getElementById('logout');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=me.pw?'Confirmer (tu pourras te reconnecter avec ton mot de passe)':'Confirmer : sans mot de passe, ce profil sera perdu';return}
-    me=null;LS.set('emhar-me',null);sess=null;LS.set('emhar-sb',null);leaderboard()});
+  on('back',setup);on('toacc',accountView);
   app.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{lbSort=b.dataset.sort;leaderboard()});
   app.querySelectorAll('[data-promo]').forEach(b=>b.onclick=()=>{lbPromo=b.dataset.promo;leaderboard()});
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>playerView(rows.find(r=>r.id===b.dataset.p),rows));
-  on('leave',async()=>{const b=document.getElementById('leave');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : supprimer mon profil du classement';return}
-    try{const r=await authed('/rest/v1/players?id=eq.'+pid(),{method:'DELETE'});if(r.ok){me=null;LS.set('emhar-me',null);leaderboard()}}catch(e){}});
+}
+// ===== Mon compte =====
+function accountView(){
+  view='account';clearInterval(timerId);S=null;
+  app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Accueil</button></div><h1>Mon compte</h1>
+  ${me?`<div class="acard">${avDeco(myAv,56,myOrn,myLastRank())}<div><b>${esc(me.pseudo)}</b><span>${me.promo?'Promo '+esc(me.promo)+' · ':''}connecté sur cet appareil</span></div></div>
+   ${me.pw?'':`<p class="why mine"><b>Ajoute un mot de passe</b> pour retrouver ton compte et ta progression sur ton téléphone ou un autre appareil.</p>`}
+   <div class="asec">${pseudoForm(me.pseudo)}</div>
+   <div class="asec">${pwForm()}</div>
+   <div class="asec"><button class="ghost" id="toav">Changer mon icône et mon ornement</button></div>
+   <div class="abtns"><button class="ghost" id="logout">Se déconnecter de cet appareil</button><button class="ghost danger" id="leave">Supprimer mon compte du classement</button></div>`
+  :`${gateNext?`<p class="why mine"><b>Crée ton compte pour commencer.</b> Il faut un compte pour lancer un entraînement ou un test blanc. Tu peux aussi te connecter à un compte existant.</p>`:`<p class="sub">Crée ton compte ou connecte-toi pour apparaître au classement et retrouver ta progression sur tous tes appareils.</p>`}${pseudoForm('')}`}`;
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on('back',setup);bindPseudo(me?me.pseudo:'');bindPw();on('toav',()=>avatarView(accountView));
+  on('logout',()=>{const b=document.getElementById('logout');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=me.pw?'Confirmer (tu pourras te reconnecter avec ton mot de passe)':'Confirmer : sans mot de passe, ce compte sera perdu';return}
+    me=null;LS.set('emhar-me',null);sess=null;LS.set('emhar-sb',null);accountView()});
+  on('leave',async()=>{const b=document.getElementById('leave');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : supprimer mon compte du classement';return}
+    try{const r=await authed('/rest/v1/players?id=eq.'+pid(),{method:'DELETE'});if(r.ok){me=null;LS.set('emhar-me',null);accountView()}}catch(e){}});
+  window.scrollTo({top:0});
 }
 function playerView(r,rows){
   if(!r)return;view='player';
@@ -1863,7 +1883,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.43';
+const APP_VERSION='1.44';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2121,7 +2141,7 @@ function setup(keep){const y0=window.scrollY;
   view='home';clearInterval(timerId);S=null;const ln=liveNote;setTimeout(()=>{if(liveNote===ln)liveNote=''},0);
   const K=keys(),exam=cfg.mode==='exam',split=examSplit(K),sum=exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
   app.innerHTML=`
-  <div class="head"><div><h1>Révisions EMHAR</h1><p class="sub">CMA 2043</p></div><div class="hbtn"><button class="ghost small" id="prog">Mes progrès</button><button class="ghost small" id="board">Classement</button><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button></div></div>
+  <div class="head"><div class="htop"><div><h1>Révisions EMHAR</h1><p class="sub">CMA 2043</p></div><button class="accbtn" id="acc">${ICONS.avatar(myAv,30)}<span>Mon compte</span>${me&&!me.pw?'<span class="qnew" aria-label="Mot de passe à ajouter">!</span>':''}</button></div><div class="hbtn"><button class="ghost small" id="prog">Mes progrès</button><button class="ghost small" id="board">Classement</button><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button></div></div>
   <div class="rail"></div>
   ${liveNote?`<p class="why mine">${esc(liveNote)}</p>`:''}
   ${profileCard(profile())}
@@ -2157,7 +2177,7 @@ function setup(keep){const y0=window.scrollY;
   <p class="credit">Site créé par <b>DE OLIVEIRA</b> · 2643 FS1 CMA<br><span>Version ${APP_VERSION}</span></p>`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   paintNews();loadNews();bindInst();
-  on('prog',progress);on('quests',questsView);on('badges',badgesView);on('board',()=>{lbSort='xp';leaderboard()});on('rkopen',()=>{lbSort='rank';leaderboard()});on('avpick',()=>avatarView(setup));
+  on('prog',progress);on('acc',accountView);on('quests',questsView);on('badges',badgesView);on('board',()=>{lbSort='xp';leaderboard()});on('rkopen',()=>{lbSort='rank';leaderboard()});on('avpick',()=>avatarView(setup));
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{cfg.test=b.dataset.test;save();setup(true)});
   app.querySelectorAll('[data-inc],[data-dec]').forEach(b=>b.onclick=()=>{const k=b.dataset.inc||b.dataset.dec;cfg.n[k]=Math.max(0,Math.min(total(k),cfg.n[k]+(b.dataset.inc?1:-1)));save();setup(true)});
   app.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>{const k=b.dataset.max;cfg.n[k]=total(k);save();setup(true)});
@@ -2177,7 +2197,7 @@ function setup(keep){const y0=window.scrollY;
 
 /* ---------- Session ---------- */
 function start(qs,kind){
-  if(!me){gateNext=()=>start(qs,kind);leaderboard();return}
+  if(!me){gateNext=()=>start(qs,kind);accountView();return}
   clearInterval(timerId);view='quiz';
   S={qs:qs.map(q=>({q:pickForm(q),order:shuffle([0,1,2])})),i:0,ans:[],reach:0,kind:kind||'libre',exam:cfg.mode==='exam',timed:cfg.mode==='exam'||cfg.chrono,t0:Date.now(),budget:qs.length*PER_Q,left:qs.length*PER_Q,timeout:false};
   if(S.timed)timerId=setInterval(tick,1000);
