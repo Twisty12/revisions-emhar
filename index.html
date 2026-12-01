@@ -97,6 +97,7 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .pcf{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}.pcf .linkbtn{margin:0 0 0 auto;min-height:30px}.srp{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
 .ref .linkbtn{display:inline;margin:0;min-height:0;font-size:inherit;padding:0}
 .mbox.memo{width:min(560px,100%);text-align:left;max-height:86vh;overflow:auto}.memo h2{margin:4px 0}.memo .mmn{color:var(--mute);margin:0 0 10px}.memo ul{margin:0;padding-left:20px;line-height:1.55}.memo li{margin:6px 0}.memo li small{color:var(--mute)}.memo li.bad{color:var(--ko);font-weight:600}.mred{color:var(--ko)}
+.svres{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px;margin:12px 0}.svh{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.svh b{font-size:24px}.svrec{background:#ffd23f;color:#111;font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px}.svdots{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 8px}.svdots i{width:13px;height:13px;border-radius:50%;background:var(--ok)}.svdots i.x{background:var(--ko)}.svres .lab{color:var(--mute);font-size:13px}
 .abbr{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.92em;line-height:1.5}.abbr p{margin:2px 0}.abbr .abt{display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
 .whynot{margin:12px 0}
 .a.sel{border-color:var(--ink);background:var(--card)}.a.sel .k{background:var(--ink);color:var(--bg)}
@@ -1735,7 +1736,7 @@ async function authed(path,opt={}){const s=await session();return sbFetch(path,{
 function myStats(){
   const p=profile(),rk=rankState(),ex=P.history.filter(h=>h.mode==='exam'&&h.n>=5).map(note);
   const courses={};Object.keys(COURSES).forEach(k=>courses[k]=Math.round(progressPct(k)*100));
-  return{avatar:myAv,ornament:myOrn,play_time:Math.round(P.history.reduce((a,h)=>a+Math.max(0,+h.used||0),0)),xp:p.xp,grade:p.grade,badges:earned(p),best_exam:ex.length?Math.max(...ex):null,sessions:p.sessions,answered:p.answered,streak:p.streak,best_streak:p.bestStreak,courses,rank_pr:rk.pr,rank_week:rk.week,rank_best:rk.best,rank_hist:rk.hist.slice(-12).map(x=>({w:x.w,pr:x.pr,b:x.best,n:x.n})),badge_dates:badgeDates(),updated_at:new Date().toISOString()};
+  return{surv_best:survBest(),avatar:myAv,ornament:myOrn,play_time:Math.round(P.history.reduce((a,h)=>a+Math.max(0,+h.used||0),0)),xp:p.xp,grade:p.grade,badges:earned(p),best_exam:ex.length?Math.max(...ex):null,sessions:p.sessions,answered:p.answered,streak:p.streak,best_streak:p.bestStreak,courses,rank_pr:rk.pr,rank_week:rk.week,rank_best:rk.best,rank_hist:rk.hist.slice(-12).map(x=>({w:x.w,pr:x.pr,b:x.best,n:x.n})),badge_dates:badgeDates(),updated_at:new Date().toISOString()};
 }
 const pid=()=>me&&(me.pid||(sess&&sess.uid));
 async function rpc(fn,args){const r=await authed('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(args)});if(!r.ok)throw new Error('rpc');return r.json()}
@@ -1777,7 +1778,7 @@ let pushing=null;
 function pushStats(){if(!me)return;if(pushing)return;pushing=Promise.all([pushStatsNow(),pushHistory()]).finally(()=>{pushing=null})}
 async function syncOnStart(){if(!me)return;const n=await pullHistory();if(n&&view==='home')setup(true);pushStats()}
 async function loadBoard(){
-  const r=await sbFetch('/rest/v1/players?select=id,pseudo,promo,avatar,ornament,play_time,xp,grade,badges,best_exam,sessions,answered,streak,best_streak,courses,rank_pr,rank_week,rank_best,rank_hist,badge_dates,updated_at&order=xp.desc&limit=200');
+  const r=await sbFetch('/rest/v1/players?select=id,pseudo,promo,avatar,ornament,play_time,surv_best,xp,grade,badges,best_exam,sessions,answered,streak,best_streak,courses,rank_pr,rank_week,rank_best,rank_hist,badge_dates,updated_at&order=xp.desc&limit=200');
   if(!r.ok)throw new Error('board');lbCache=await r.json();return lbCache;
 }
 const validPseudo=s=>/^[\p{L}\p{N} _.\-]{2,20}$/u.test(s);
@@ -1823,7 +1824,7 @@ function bindPw(){const f=document.getElementById('pwf');if(!f)return;f.onsubmit
   try{const r=await setPassword(v);if(r==='ok'){me.pw=1;LS.set('emhar-me',me);m.textContent='Mot de passe enregistré. Sur ton autre appareil : Mon compte → « J’ai déjà un compte ».';document.getElementById('npw').value=''}else m.textContent='Impossible pour le moment.'}
   catch(err){m.textContent='Pas de connexion au classement.'}}}
 let lbPromo=(LS.get('emhar-me',null)||{}).promo||'2643',gateNext=null;
-const SORTS={xp:['XP','xp'],rank:['Classé','rank_pr'],best_streak:['Meilleure série','best_streak']};
+const SORTS={xp:['XP','xp'],rank:['Classé','rank_pr'],surv_best:['Survie','surv_best'],best_streak:['Meilleure série','best_streak']};
 async function leaderboard(){
   view='board';clearInterval(timerId);S=null;
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Accueil</button></div><h1>Classement de la promo</h1><p class="sub">Chargement…</p>`;
@@ -1852,7 +1853,7 @@ async function leaderboard(){
   ${rows.length?`<div class="lb">${rows.map((r,i)=>`<button class="lbr ${r.id===mine?'me':''}" data-p="${esc(r.id)}">
     <span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span>${r.id===mine?avDeco(myAv,44,myOrn,myLastRank()):avDeco(avOf(r.avatar),44,r.ornament,lastRankOf(r))}
     <span class="who"><b>${esc(r.pseudo)}${r.id===mine?' (toi)':''}</b><small>${lbPromo==='all'&&r.promo?'Promo '+esc(r.promo)+' · ':''}${esc(r.grade||'')} · ${(r.badges||[]).length} badge${(r.badges||[]).length>1?'s':''}</small></span>
-    ${lbSort==='rank'?ICONS.rank(RANKS[rankIdx(r._pr)][0],38):ICONS.galon(gradeIdx(r.grade),36)}<span class="val">${lbSort==='rank'?`${r._pr}<small> PR</small>`:lbSort==='xp'?`${r.xp}<small> XP</small>`:lbSort==='best_exam'?(r.best_exam==null?'—':fr(+r.best_exam)+'<small> /20</small>'):`${r.best_streak||0}<small> j</small>`}</span></button>`).join('')}</div>`:'<p class="empty neutral">Personne n’a encore rejoint le classement. Sois le premier !</p>'}
+    ${lbSort==='rank'?ICONS.rank(RANKS[rankIdx(r._pr)][0],38):ICONS.galon(gradeIdx(r.grade),36)}<span class="val">${lbSort==='rank'?`${r._pr}<small> PR</small>`:lbSort==='xp'?`${r.xp}<small> XP</small>`:lbSort==='best_exam'?(r.best_exam==null?'—':fr(+r.best_exam)+'<small> /20</small>'):lbSort==='surv_best'?`${r.surv_best||0}<small> d’affilée</small>`:`${r.best_streak||0}<small> j</small>`}</span></button>`).join('')}</div>`:'<p class="empty neutral">Personne n’a encore rejoint le classement. Sois le premier !</p>'}
 `;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   on('back',setup);on('toacc',accountView);
@@ -1909,7 +1910,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.49';
+const APP_VERSION='1.50';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2180,7 +2181,7 @@ function countdownCard(){
   <div class="mast"><i style="width:${seen/qs.length*100}%;background:var(--D)"></i></div><span class="lab">${seen} / ${qs.length} questions vues${rem?` · ${rem} restantes`:''}</span><div class="cdt">${tip}</div></div>`}
 function setup(keep){const y0=window.scrollY;
   view='home';clearInterval(timerId);S=null;const ln=liveNote;setTimeout(()=>{if(liveNote===ln)liveNote=''},0);
-  const K=keys(),exam=cfg.mode==='exam',split=examSplit(K),sum=exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
+  const K=keys(),exam=cfg.mode==='exam',surv=cfg.mode==='surv',split=examSplit(K),sum=surv?1:exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
   app.innerHTML=`
   <div class="head"><div class="htop"><div><h1>Révisions EMHAR</h1><p class="sub">CMA 2043</p></div><button class="accbtn" id="acc">${SIL(32)}<span>Mon compte</span>${me&&!me.pw?'<span class="qnew" aria-label="Mot de passe à ajouter">!</span>':''}</button></div><div class="hbtn"><button class="ghost small" id="prog">Mes progrès</button><button class="ghost small" id="board">Classement</button><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button></div></div>
   <div class="rail"></div>
@@ -2194,11 +2195,16 @@ function setup(keep){const y0=window.scrollY;
   <div class="modes">
     <button class="mode" data-mode="train" aria-pressed="${cfg.mode==='train'}"><b>Entraînement</b><span>Correction détaillée après chaque question validée</span></button>
     <button class="mode" data-mode="exam" aria-pressed="${cfg.mode==='exam'}"><b>Test blanc</b><span>Conditions réelles : ${examN()} questions, ${Math.round(examN()*PER_Q/60)} min, correction à la fin</span></button>
+    <button class="mode" data-mode="surv" aria-pressed="${cfg.mode==='surv'}"><b>💀 Survie</b><span>Jusqu’à la première erreur${survBest(cfg.test)?` · record : ${survBest(cfg.test)}`:''}</span></button>
   </div>
   ${cfg.mode==='train'?`<label class="opt"><input type="checkbox" id="chrono" ${cfg.chrono?'checked':''}> Activer le temps global en entraînement (mis en pause pendant la lecture des corrections)</label>`:''}
 
 
-  ${exam?`
+  ${surv?`
+  <h2>Mode survie</h2>
+  <p class="small-note">Des questions au hasard de tous les cours de l’${esc(TESTS[cfg.test].n)}, avec ${SURV_T} s par question. La partie s’arrête à la première erreur ou si le temps est écoulé. Ton record compte dans le classement « Survie ».</p>
+  <div class="srbox"><div><b>${survBest(cfg.test)?`Ton record : ${survBest(cfg.test)} bonnes réponses d’affilée`:'Pas encore de record'}</b><span>${esc(TESTS[cfg.test].n)}</span></div></div>
+`:exam?`
   <h2>Questions par cours</h2>
   <p class="small-note">${sum} questions${TESTS[cfg.test].real?', comme le vrai test':''}, réparties selon le guide DSAE (${esc(TESTS[cfg.test].mod||'')}).${split.some(r=>!r.n)?` Pas de question au test pour ${split.filter(r=>!r.n).map(r=>esc(COURSES[r.k].n)).join(', ')} (entraînement seulement).`:''} Test classé (${Math.min(rankState().today,RANK_DAY)}/${RANK_DAY} aujourd’hui). Quitter la page pendant le test le compte comme rendu.</p>
   ${split.filter(r=>r.n).map(r=>`<div class="course cfix"><span class="dot" style="background:${COURSES[r.k].c}"></span><div><b>${COURSES[r.k].n}</b><small>${COURSES[r.k].ref}</small></div><span class="exn">${r.n}</span></div>`).join('')}
@@ -2209,8 +2215,8 @@ function setup(keep){const y0=window.scrollY;
     <div class="step"><button class="mx" data-min="${k}" aria-pressed="${cfg.n[k]===0}" aria-label="Aucune question ${COURSES[k].n}">Min</button><button data-dec="${k}" aria-label="Moins de questions ${COURSES[k].n}">−</button><input class="num" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${total(k)}" value="${cfg.n[k]}" data-num="${k}" aria-label="Nombre de questions ${COURSES[k].n}, de 0 à ${total(k)}"><button data-inc="${k}" aria-label="Plus de questions ${COURSES[k].n}">+</button><button class="mx" data-max="${k}" aria-pressed="${cfg.n[k]===total(k)}" aria-label="Toutes les questions ${COURSES[k].n}">Max</button></div></div>`).join('')}
   <div class="quick"><button class="chip" data-all="max">Tout prendre</button><button class="chip" data-all="5">5 par cours</button><button class="chip" data-all="0">Tout vider</button></div>
 `}
-  <button class="go" id="start" ${sum?'':'disabled'}>Commencer ${TESTS[cfg.test].n} · ${sum} question${sum>1?'s':''}</button>
-  <p class="summary">${sum?`Temps global : ${exam?Math.round(sum*PER_Q/60)+' min':mmss(sum*PER_Q)} (${sum} × 75 s)`:'Choisis au moins une question'}</p>
+  <button class="go" id="start" ${sum?'':'disabled'}>${surv?`Commencer la survie · ${TESTS[cfg.test].n}`:`Commencer ${TESTS[cfg.test].n} · ${sum} question${sum>1?'s':''}`}</button>
+  <p class="summary">${surv?`${SURV_T} s par question`:sum?`Temps global : ${exam?Math.round(sum*PER_Q/60)+' min':mmss(sum*PER_Q)} (${sum} × 75 s)`:'Choisis au moins une question'}</p>
   <div class="foot">
     <button class="fbk" id="fbk"><span class="fbi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span><span><b>Une idée ou un bug ?</b><small>Propose une amélioration ou signale un problème</small></span></button>
     <div id="news"></div>
@@ -2233,7 +2239,7 @@ function setup(keep){const y0=window.scrollY;
   app.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{K.forEach(k=>cfg.n[k]=b.dataset.all==='max'?total(k):Math.min(total(k),+b.dataset.all));save();setup(true)});
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;save();setup(true)});
   const ch=document.getElementById('chrono');if(ch)ch.onchange=()=>{cfg.chrono=ch.checked;save()};
-  on('start',()=>{if(exam)return start(examPick(K),'libre');const st=statsFor();let qs=[];K.forEach(k=>{const L=shuffle(BANK.filter(q=>q.c===k));qs=qs.concat(L.filter(q=>isDue(st[q.id])).concat(L.filter(q=>!isDue(st[q.id]))).slice(0,cfg.n[k]))});start(shuffle(qs),'libre')});
+  on('start',()=>{if(surv)return start(shuffle(BANK.filter(q=>K.includes(q.c))),'survie');if(exam)return start(examPick(K),'libre');const st=statsFor();let qs=[];K.forEach(k=>{const L=shuffle(BANK.filter(q=>q.c===k));qs=qs.concat(L.filter(q=>isDue(st[q.id])).concat(L.filter(q=>!isDue(st[q.id]))).slice(0,cfg.n[k]))});start(shuffle(qs),'libre')});
   window.scrollTo({top:keep===true?y0:0});
 }
 
@@ -2241,7 +2247,8 @@ function setup(keep){const y0=window.scrollY;
 function start(qs,kind){
   if(!me){gateNext=()=>start(qs,kind);accountView();return}
   clearInterval(timerId);view='quiz';
-  S={qs:qs.map(q=>({q:pickForm(q),order:shuffle([0,1,2])})),i:0,ans:[],reach:0,kind:kind||'libre',exam:cfg.mode==='exam',timed:cfg.mode==='exam'||cfg.chrono,t0:Date.now(),budget:qs.length*PER_Q,left:qs.length*PER_Q,timeout:false};
+  const sv=kind==='survie';
+  S={qs:qs.map(q=>({q:pickForm(q),order:shuffle([0,1,2])})),i:0,ans:[],reach:0,kind:kind||'libre',surv:sv,exam:!sv&&cfg.mode==='exam',timed:sv||cfg.mode==='exam'||cfg.chrono,t0:Date.now(),budget:sv?SURV_T:qs.length*PER_Q,left:sv?SURV_T:qs.length*PER_Q,timeout:false,used:0};
   if(S.timed)timerId=setInterval(tick,1000);
   liveSave();
   question();
@@ -2250,10 +2257,17 @@ const answeredN=()=>S.ans.filter(Boolean).length;
 function tick(){
   if(!S||view!=='quiz'||S.locked)return clearInterval(timerId);
   if(!S.exam&&(S.answered||S.reporting))return; // pause pendant la correction ou un signalement
-  S.left--;paintTimer();
-  if(S.left<=0){S.timeout=true;finish(true)}
+  S.left--;if(S.surv)S.used++;paintTimer();
+  if(S.left<=0){if(S.surv)return survTimeout();S.timeout=true;finish(true)}
 }
 /* Fin du quiz : plus aucune réponse ne peut changer */
+const SURV_T=30;
+const survBest=(t,H=P.history)=>H.filter(h=>h.mode==='surv'&&(!t||h.test===t)).reduce((a,h)=>Math.max(a,h.g),0);
+function survTimeout(){
+  const it=S.qs[S.i],q=it.q;if(S.answered)return;
+  const vb=document.getElementById('valbox');if(vb)vb.remove();
+  S.ans[S.i]={q,chosen:-1,ok:false};S.answered=true;showCorrection(true);
+}
 function finish(fill){
   clearInterval(timerId);S.locked=true;if(S.exam)LS.set(LIVE,null);
   S.final=[];S.qs.forEach((it,i)=>{if(S.ans[i])S.final.push(S.ans[i]);else if(fill)S.final.push({q:it.q,chosen:-1,ok:false})});
@@ -2268,7 +2282,7 @@ function paintTimer(){
   const tm=document.getElementById('timer');if(!tm)return;
   document.getElementById('tt').textContent=mmss(S.left);
   document.getElementById('tb').style.width=(S.left/S.budget*100)+'%';
-  const n=S.qs.length-answeredN();tm.classList.toggle('low',S.left<n*PER_Q*0.5||S.left<=30);
+  const n=S.qs.length-answeredN();tm.classList.toggle('low',S.surv?S.left<=10:(S.left<n*PER_Q*0.5||S.left<=30));
 }
 const timerHTML=()=>S.timed?`<div class="timer" id="timer"><span>Temps restant</span><b id="tt">${mmss(S.left)}</b><span class="t"><i id="tb"></i></span></div>`:'';
 function quizTop(label,tag){
@@ -2279,20 +2293,22 @@ function quizTop(label,tag){
 function bindTop(){
   const h=document.getElementById('hand');if(h)h.onclick=hand;
   const qt=document.getElementById('quit');if(qt)qt.onclick=()=>{if(answeredN())finish(false);else{clearInterval(timerId);setup()}};
+  if(S.surv){const b=app.querySelector('.bar');if(b)b.style.display='none'}
   if(S.timed)paintTimer();
 }
 function question(){
   const it=S.qs[S.i],q=it.q,C=COURSES[q.c],n=S.qs.length,prev=S.ans[S.i];
   const review=!S.exam&&!!prev; // entraînement : question déjà corrigée, on la relit
+  if(S.surv&&!prev){S.left=SURV_T;S.budget=SURV_T}
   S.answered=review;S.reporting=false;S.sel=S.exam&&prev?it.order.indexOf(prev.chosen):null;
   app.innerHTML=`
-  ${quizTop(`${S.i+1} / ${n}`,`<span class="tag ${q.c}" style="background:${C.c}">${C.n}</span>${q.s?'<span class="syn">Synthèse</span>':''}`)}
+  ${quizTop(S.surv?`💀 Série : ${S.ans.filter(a=>a&&a.ok).length}`:`${S.i+1} / ${n}`,`<span class="tag ${q.c}" style="background:${C.c}">${C.n}</span>${q.s?'<span class="syn">Synthèse</span>':''}`)}
   <p class="q">${esc(q.q)}</p>
   ${q.sv&&QSVG[q.sv]?`<div class="qfig">${QSVG[q.sv]}</div>`:''}
   <div class="ans" role="radiogroup">${it.order.map((oi,k)=>`<button class="a${S.sel===k?' sel':''}" role="radio" aria-checked="${S.sel===k}" data-k="${k}"><span class="k">${'ABC'[k]}</span><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
   ${review?'':`<div class="next" id="valbox"><button class="go" id="val" ${S.sel==null?'disabled':''}>${prev?'Confirmer ma réponse':'Valider ma réponse'}</button></div>`}
   <div id="fb"></div>
-  ${S.exam||S.i?`<div class="qnav">
+  ${!S.surv&&(S.exam||S.i)?`<div class="qnav">
     <button class="ghost small" id="prev" ${S.i?'':'disabled'}>← Précédente</button>
     ${S.exam?`<button class="ghost small" id="rv">Relecture · ${answeredN()}/${n}</button><button class="ghost small" id="skip">Suivante →</button>`:''}
   </div>`:''}
@@ -2334,7 +2350,7 @@ function showCorrection(scroll){
   const it=S.qs[S.i],q=it.q,chosen=S.ans[S.i].chosen;
   const vb=document.getElementById('valbox');if(vb)vb.remove();
   app.querySelectorAll('.a').forEach(b=>{const oi=it.order[+b.dataset.k];b.disabled=true;b.classList.remove('sel');if(oi===q.a)b.classList.add('good');else if(oi===chosen)b.classList.add('bad');else b.classList.add('dim')});
-  document.getElementById('fb').innerHTML=correction(q,chosen,true,it.order)+`<div class="next"><button class="go" id="nx">${S.i+1<S.qs.length?'Question suivante':'Voir mes résultats'}</button></div>`;
+  document.getElementById('fb').innerHTML=correction(q,chosen,true,it.order)+`<div class="next"><button class="go" id="nx">${S.surv&&!S.ans[S.i].ok?'Voir mon résultat':S.i+1<S.qs.length?'Question suivante':'Voir mes résultats'}</button></div>`;
   const nx=document.getElementById('nx');nx.onclick=next;
   if(scroll){nx.focus({preventScroll:true});document.getElementById('fb').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'})}
 }
@@ -2397,6 +2413,8 @@ function correction(q,chosen,box,order){
 }
 function next(){
   if(S.locked)return;
+  if(S.surv&&S.ans[S.i]&&!S.ans[S.i].ok)return finish(false);
+  if(S.surv&&S.i+1>=S.qs.length){S.qs=S.qs.concat(shuffle(S.qs.map(x=>x.q)).map(q=>({q:pickForm(q),order:shuffle([0,1,2])})))}
   if(S.i+1<S.qs.length){S.i++;question()}else finish(false);
 }
 /* Test blanc : relecture de la copie avant de la rendre */
@@ -2450,7 +2468,7 @@ function questionContext(){
   return L.join('\n');
 }
 
-const modeLabel=h=>(h.mode==='exam'?'Test blanc':'Entraînement')+(h.kind==='cible'?' ciblé':h.kind==='erreurs'?' · erreurs':'');
+const modeLabel=h=>h.mode==='surv'?'Survie':(h.mode==='exam'?'Test blanc':'Entraînement')+(h.kind==='cible'?' ciblé':h.kind==='erreurs'?' · erreurs':'');
 
 /* ---------- Recommandations d'entraînement après un test ---------- */
 function buildRecos(rec,A,errs){
@@ -2482,7 +2500,8 @@ function results(){
   const errs=A.filter(a=>!a.ok);
   const used=S.timed?S.budget-S.left:Math.round((Date.now()-S.t0)/1000);
   const prev=testHistory().slice(-1)[0];
-  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),test:cfg.test,mode:S.exam?'exam':'train',kind:S.kind,n,g:good,used,budget:S.timed?S.budget:0,timeout:S.timeout?1:0,res:A.map(a=>[a.q.id,a.ok?1:(a.chosen<0?-1:0)])};
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),test:cfg.test,mode:S.surv?'surv':S.exam?'exam':'train',kind:S.kind,n,g:good,used:S.surv?Math.round((Date.now()-S.t0)/1000):used,budget:S.timed&&!S.surv?S.budget:0,timeout:S.timeout?1:0,res:A.map(a=>[a.q.id,a.ok?1:(a.chosen<0?-1:0)])};
+  const best0=S.surv?survBest(cfg.test):0;
   const p0=profile(),had=new Set(earned(p0)),q0=questsNow();
   if(n&&!S.saved){S.saved=true;P.history.push(rec);persist();pushStats()}
   const p1=profile(),newB=BADGES.filter(b=>b[3](p1)&&!had.has(b[0])),gUp=p1.gi>p0.gi,xpGain=p1.xp-p0.xp;
@@ -2498,6 +2517,15 @@ function results(){
   const by=Object.keys(COURSES).map(k=>{const l=A.filter(a=>a.q.c===k);return{k,n:l.length,g:l.filter(a=>a.ok).length}}).filter(r=>r.n);
   const skipped=A.filter(a=>a.chosen<0).length;
   const recos=buildRecos(rec,A,errs);
+  if(S.surv){const last=A[A.length-1],rec2=good>best0&&good>0;
+    app.innerHTML=`<h1>Fin de la survie</h1><p class="sub">${TESTS[cfg.test].n} · ${dur(rec.used)}</p>
+    <div class="svres"><div class="svh"><b>${good} bonne${good>1?'s':''} réponse${good>1?'s':''} d’affilée</b>${rec2?'<span class="svrec">Nouveau record !</span>':''}</div>
+    <div class="svdots">${A.map(a=>`<i class="${a.ok?'':'x'}"></i>`).join('')}</div><span class="lab">${rec2?(best0?`Ancien record : ${best0}`:'Premier record'):`Ton record : ${best0}`}</span></div>
+    ${S.saved&&xpGain?`<div class="unlock"><div class="xpg">+${xpGain} XP</div>${newB.length?`<div class="nb"><span class="lab">Succès débloqué${newB.length>1?'s':''}</span>${newB.map(b=>`<div class="nbi">${badgeIcon(b,1)}<div><b>${esc(b[1])}</b><span>${esc(b[2])}</span></div></div>`).join('')}</div>`:''}</div>`:''}
+    <div class="btns" style="margin-top:14px"><button class="go" id="again" style="flex:1">Rejouer</button><button class="ghost" id="new" style="flex:1">Accueil</button></div>
+    ${last&&!last.ok?`<h2>La question qui t’a arrêté</h2><details class="err" open><summary><span class="dot" style="background:${COURSES[last.q.c].c}"></span><span>${esc(last.q.q)}</span></summary><div class="body"><h3 class="nok" style="margin:0 0 6px;font-size:17px">${last.chosen<0?'Temps écoulé':'Mauvaise réponse'}</h3>${correction(last.q,last.chosen,false)}</div></details>`:''}`;
+    const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+    on('new',setup);on('again',()=>start(shuffle(BANK.filter(q=>keys().includes(q.c))),'survie'));S.done=true;window.scrollTo({top:0});return}
   app.innerHTML=`
   <h1>${S.exam?'Résultat du test blanc':'Résultat de l’entraînement'}</h1>
   <p class="sub">${TESTS[cfg.test].n} · ${modeLabel(rec)} · ${n} question${n>1?'s':''} · temps ${S.timed?`${mmss(used)} sur ${mmss(S.budget)}`:dur(used)}${S.qs.length>n?` · arrêté avant la fin (${S.qs.length} prévues)`:''}</p>
@@ -2535,7 +2563,7 @@ function progress(){
   const totalTime=H.reduce((a,h)=>a+(h.used||0),0);
   const exams=H.filter(h=>h.mode==='exam');
   const best=exams.length?Math.max(...exams.map(note)):null;
-  const l10=R.slice(0,10),avg=l10.length?Math.round(l10.reduce((a,h)=>a+note(h),0)/l10.length*10)/10:null;
+  const Rn=R.filter(h=>h.mode!=='surv'),l10=Rn.slice(0,10),avg=l10.length?Math.round(l10.reduce((a,h)=>a+note(h),0)/l10.length*10)/10:null;
   const due=Object.entries(st).filter(([,s])=>isDue(s)).map(([id])=>BY_ID[id]).filter(Boolean);
   const worst=Object.entries(st).filter(([,s])=>s.w>0&&!s.m).sort((a,b)=>(b[1].w/b[1].s)-(a[1].w/a[1].s)||b[1].w-a[1].w).slice(0,6);
   app.innerHTML=`
@@ -2571,7 +2599,7 @@ function progress(){
   <h2>Historique</h2>
   <div class="hist">${R.map((h,i)=>`<div class="hrow"${i>=5?' hidden':''}>
     <div class="hd"><b>${esc(when(h.t))}</b><span class="badge ${h.mode==='exam'?'ex':''}">${modeLabel(h)}</span></div>
-    <div class="hn">${fr(note(h))}<small> / 20</small></div>
+    <div class="hn">${h.mode==='surv'?`${h.g}<small> d’affilée</small>`:`${fr(note(h))}<small> / 20</small>`}</div>
     <div class="hs">${h.g} / ${h.n} · ${h.budget?`${mmss(h.used)} sur ${mmss(h.budget)}`:dur(h.used)}${h.timeout?' · temps écoulé':''}</div>
   </div>`).join('')}</div>
   ${R.length>5?`<div class="hmore"><button class="ghost small" id="hmore">Voir 5 de plus</button><button class="ghost small" id="hless" hidden>Réduire</button><span class="lab" id="hcount"></span></div>`:''}
@@ -2589,7 +2617,7 @@ function progress(){
   app.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>start([BY_ID[b.dataset.wq]],'cible'));
   on('clear',()=>{const c=document.getElementById('clr');c.innerHTML=`<p style="flex:1 1 100%;margin:0">Effacer définitivement les ${H.length} sessions ${TESTS[cfg.test].n} ? Cette action est irréversible.</p><button class="go danger" id="yes">Oui, tout effacer</button><button class="ghost" id="no">Annuler</button>`;
     on('no',progress);on('yes',()=>{P.history=P.history.filter(h=>h.test!==cfg.test);persist();progress()})});
-  if(H.length)drawChart(H.slice(-30));
+  {const Hc=H.filter(h=>h.mode!=='surv');if(Hc.length)drawChart(Hc.slice(-30))}
   window.scrollTo({top:0});
 }
 function drawChart(pts){
