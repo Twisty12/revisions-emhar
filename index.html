@@ -1445,14 +1445,16 @@ function statsFor(){
   const set=new Set(keys()),st={};
   for(const h of P.history)for(const [id,r] of h.res||[]){
     const q=BY_ID[id];if(!q||!set.has(q.c))continue;
-    const s=st[id]||(st[id]={s:0,w:0,streak:0,lastOk:true});
-    s.s++;if(r===1){s.streak++;s.lastOk=true}else{s.w++;s.streak=0;s.lastOk=false}
+    const s=st[id]||(st[id]={s:0,w:0,streak:0,lastOk:true,el:0,m:false});
+    stUpd(s,r)
   }
   return st;
 }
+// Maîtrisée : 2 bonnes réponses de suite. Elle ne se perd qu'après 2 erreurs de suite.
+function stUpd(s,r){s.s++;if(r===1){s.streak++;s.lastOk=true;s.el=0;if(s.streak>=2)s.m=true}else{s.w++;s.streak=0;s.lastOk=false;s.el++;if(s.el>=2)s.m=false}}
 function courseStats(st,k){
   const qs=BANK.filter(q=>q.c===k);let seen=0,mast=0,rev=0,ans=0,wr=0;
-  qs.forEach(q=>{const s=st[q.id];if(!s)return;seen++;ans+=s.s;wr+=s.w;if(!s.lastOk)rev++;else if(s.streak>=2)mast++});
+  qs.forEach(q=>{const s=st[q.id];if(!s)return;seen++;ans+=s.s;wr+=s.w;if(s.m)mast++;else if(!s.lastOk)rev++});
   return{k,tot:qs.length,seen,mast,rev,mid:seen-mast-rev,news:qs.length-seen,ans,wr,rate:ans?wr/ans:null};
 }
 // Priorité d'une question : souvent ratée ou ratée la dernière fois → revient plus ; réussie 3 fois de suite → revient moins.
@@ -1522,8 +1524,8 @@ const prevDay=k=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-1);retur
 const mastGroup=K=>{const st=statsAll();let m=0,t=0;K.forEach(k=>{const c=courseStats(st,k);m+=c.mast;t+=c.tot});return t?m/t:0};
 const masteryPct=k=>{const c=courseStats(statsAll(),k);return c.tot?c.mast/c.tot:0};
 // Avancement affiché : question réussie 2 fois de suite = 1, réussie à la dernière tentative = 0,5, sinon 0
-const progressPct=k=>{const st=statsAll(),qs=BANK.filter(q=>q.c===k);if(!qs.length)return 0;let s=0;qs.forEach(q=>{const x=st[q.id];if(!x||!x.lastOk)return;s+=x.streak>=2?1:.5});return s/qs.length};
-function statsAll(){const st={};for(const h of P.history)for(const [id,r] of h.res||[]){if(!BY_ID[id])continue;const s=st[id]||(st[id]={s:0,w:0,streak:0,lastOk:true});s.s++;if(r===1){s.streak++;s.lastOk=true}else{s.w++;s.streak=0;s.lastOk=false}}return st}
+const progressPct=k=>{const st=statsAll(),qs=BANK.filter(q=>q.c===k);if(!qs.length)return 0;let s=0;qs.forEach(q=>{const x=st[q.id];if(!x)return;s+=x.m?1:x.lastOk?.5:0});return s/qs.length};
+function statsAll(){const st={};for(const h of P.history)for(const [id,r] of h.res||[]){if(!BY_ID[id])continue;const s=st[id]||(st[id]={s:0,w:0,streak:0,lastOk:true,el:0,m:false});stUpd(s,r)}return st}
 function profile(){
   const H=P.history.slice().sort((a,b)=>a.t-b.t),last={},days={};
   let xp=0,fixes=0,answered=0,run=0,bestRun=0,synOk=0,exams=0,prevExam=null,maxJump=0,perfect=0,early=0,firstExamOk=0,bestNote=0,bestNote10=0,bestEarly=0;
@@ -1884,7 +1886,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.45';
+const APP_VERSION='1.46';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2448,7 +2450,7 @@ function progress(){
   const exams=H.filter(h=>h.mode==='exam');
   const best=exams.length?Math.max(...exams.map(note)):null;
   const l10=R.slice(0,10),avg=l10.length?Math.round(l10.reduce((a,h)=>a+note(h),0)/l10.length*10)/10:null;
-  const worst=Object.entries(st).filter(([,s])=>s.w>0&&!(s.lastOk&&s.streak>=2)).sort((a,b)=>(b[1].w/b[1].s)-(a[1].w/a[1].s)||b[1].w-a[1].w).slice(0,6);
+  const worst=Object.entries(st).filter(([,s])=>s.w>0&&!s.m).sort((a,b)=>(b[1].w/b[1].s)-(a[1].w/a[1].s)||b[1].w-a[1].w).slice(0,6);
   app.innerHTML=`
   <div class="top"><button class="ghost small" id="back">← Accueil</button></div>
   <h1>Mes progrès</h1>
@@ -2471,7 +2473,7 @@ function progress(){
     <div class="mast" role="img" aria-label="${Math.round(c.mast/c.tot*100)} % maîtrisé"><i style="width:${c.mast/c.tot*100}%;background:${COURSES[c.k].c}"></i></div>
     ${c.news?`<div class="pcs"><span><b>${c.seen}</b>vue${c.seen>1?'s':''}</span><span><b>${c.news}</b>jamais vue${c.news>1?'s':''}</span><span><b>${c.tot}</b>au total</span></div>`:`<p class="pdone">${c.mast===c.tot?'🏆 Bravo, tu connais ce cours par cœur !':`✓ Bravo, tu as vu les ${c.tot} questions ! Plus que ${c.tot-c.mast} à maîtriser.`}</p>`}
   </div>`).join('')}
-  <p class="small-note">Une question est maîtrisée quand tu l’as réussie au moins 2 fois de suite.</p>
+  <p class="small-note">Une question est maîtrisée quand tu l’as réussie 2 fois de suite. Une seule erreur ne te la fait pas perdre, il en faut 2 de suite.</p>
 
   ${worst.length?`<h2>Questions non maîtrisées</h2>
   <div class="worst">${worst.map(([id,s])=>{const q=BY_ID[id],p=Math.round(s.w/s.s*100);return`<div class="wq"><span class="wc" style="color:${COURSES[q.c].c}">${esc(COURSES[q.c].n)}</span><span class="wt">${esc(q.q)}</span><span class="wr"><span class="wbar" aria-hidden="true"><i style="width:${p}%;background:${COURSES[q.c].c}"></i></span><span class="wp"><b>${p} %</b> d’erreurs</span><button class="wgo" data-wq="${id}"><span aria-hidden="true">↻</span> Retravailler</button></span></div>`}).join('')}</div>
