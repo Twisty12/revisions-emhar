@@ -98,6 +98,8 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .ref .linkbtn{display:inline;margin:0;min-height:0;font-size:inherit;padding:0}
 .mbox.memo{width:min(560px,100%);text-align:left;max-height:86vh;overflow:auto}.memo h2{margin:4px 0}.memo .mmn{color:var(--mute);margin:0 0 10px}.memo ul{margin:0;padding-left:20px;line-height:1.55}.memo li{margin:6px 0}.memo li small{color:var(--mute)}.memo li.bad{color:var(--ko);font-weight:600}.mred{color:var(--ko)}
 .svres{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px;margin:12px 0}.svh{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.svh b{font-size:24px}.svrec{background:#ffd23f;color:#111;font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px}.svdots{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 8px}.svdots i{width:13px;height:13px;border-radius:50%;background:var(--ok)}.svdots i.x{background:var(--ko)}.svres .lab{color:var(--mute);font-size:13px}
+.ttl{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:light-dark(#a16207,#ffd23f);margin:1px 0 2px}.phead .ttl{font-size:13px;margin:2px 0}
+.tlist{display:grid;gap:8px}.tli{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.tli b,.tli small{display:block}.tli small{color:var(--mute)}.tli .tic{font-size:20px;width:26px;text-align:center}.tli[aria-disabled=true]{opacity:.55;cursor:default}.tli.on{border:2px solid var(--ink)}.tsel{margin-left:auto;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--ink);color:var(--bg)}
 .abbr{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.92em;line-height:1.5}.abbr p{margin:2px 0}.abbr .abt{display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
 .whynot{margin:12px 0}
 .a.sel{border-color:var(--ink);background:var(--card)}.a.sel .k{background:var(--ink);color:var(--bg)}
@@ -1687,12 +1689,36 @@ function badgeIcon(b,on,size=48){return ICONS.badge(b[0],size,!on)}
 function ring(v){const r=20,c=2*Math.PI*r,f=Math.min(1,v/GOAL);return `<svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="${r}" stroke="var(--line)"/><circle cx="24" cy="24" r="${r}" stroke="${f>=1?'var(--ok)':'var(--D)'}" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 24 24)"/></svg>`}
 function rankStrip(){const st=rankState(),b=rankBar(st);
   return `<button class="rstrip rl-${RANKS[st.ri][0]}" id="rkopen">${ICONS.rank(RANKS[st.ri][0],44)}<span class="rs-t"><span class="lab">Mode classé · fin de saison dans ${untilTxt(seasonEnd())}</span><b>${RANKS[st.ri][1]} · ${st.pr} PR</b><span class="xpb"><i style="width:${b.pct}%"></i></span><span class="lab">${b.next?`${b.next[2]-st.pr} PR avant ${b.next[1]}`:'Rang maximal'} · ${Math.min(st.today,RANK_DAY)}/${RANK_DAY} test${RANK_DAY>1?'s':''} classés aujourd’hui</span></span></button>`}
+
+/* ---------- Titres affichés sous le pseudo ---------- */
+const hourN=(a,b)=>P.history.reduce((n,h)=>{const x=new Date(h.t).getHours();return n+(x>=a&&x<b?(h.n||0):0)},0);
+const TITLES=[
+ ['assidu','Assidu','7 jours de série',p=>p.bestStreak>=7],
+ ['pilier','Pilier de la promo','30 jours de série',p=>p.bestStreak>=30],
+ ['marathon','Marathonien','1 000 questions répondues',p=>p.answered>=1000],
+ ['sansfaute','Sans faute','Un test blanc à 20/20',p=>!!p.perfect],
+ ['survivant','Survivant','25 d’affilée en mode survie',()=>survBest()>=25],
+ ['increvable','Increvable','50 d’affilée en mode survie',()=>survBest()>=50],
+ ['quetes','Chasseur de quêtes','50 quêtes récupérées',p=>p.quests>=50],
+ ['encyclo','Encyclopédie','100 % maîtrisé sur un EMHAR',()=>TKEYS.some(t=>TESTS[t].courses.every(k=>!total(k)||masteryPct(k)>=1))],
+ ['hamar','Roi du classé','Atteindre le rang HamarKing',()=>{const r=rankState();return r.ri>=6||r.hist.some(x=>x.best>=6)}],
+ ['nuit','Couche-tard','50 questions entre minuit et 5 h',()=>hourN(0,5)>=50],
+ ['matin','Lève-tôt','50 questions entre 5 h et 7 h',()=>hourN(5,7)>=50],
+];
+const TTK='emhar-title';let myTitle=LS.get(TTK,'');
+const titleName=id=>{const t=TITLES.find(x=>x[0]===id);return t?t[1]:''};
+const titleOK=(id,p)=>{const t=TITLES.find(x=>x[0]===id);return!!(t&&t[3](p))};
+const curTitle=p=>myTitle&&titleOK(myTitle,p||profile())?myTitle:'';
+const titleTag=id=>id&&titleName(id)?`<span class="ttl">🏅 ${esc(titleName(id))}</span>`:'';
+function titlePicker(){const p=profile(),cur=curTitle(p);
+  return`<div class="tlist">${TITLES.map(([id,n,c,f])=>{const ok=f(p);return`<button class="tli${cur===id?' on':''}" data-title="${id}" ${ok?'':'aria-disabled="true"'}><span class="tic">${ok?'🏅':'🔒'}</span><span><b>${esc(n)}</b><small>${esc(c)}</small></span>${cur===id?'<span class="tsel">Choisi</span>':''}</button>`}).join('')}
+  ${cur?`<button class="tli" data-title=""><span class="tic">✕</span><span><b>Aucun titre</b><small>Ne rien afficher sous ton pseudo</small></span></button>`:''}</div>`}
 function profileCard(p){
   const pct=p.next?(p.xp-p.floor)/(p.next[0]-p.floor)*100:100,got=earned(p).length;
   const lr=myLastRank();
   return `<div class="pcard">
    <div class="pg"><span class="avbtn">${avDeco(myAv,58,myOrn,lr)}</span>
-    <div><span class="lab">Grade</span><b>${esc(p.grade)}</b><div class="xpb"><i style="width:${pct}%"></i></div><span class="lab">${p.xp} XP${p.next?` · ${p.next[0]-p.xp} XP avant ${esc(p.next[1])}`:' · grade maximal'}</span></div>${ICONS.galon(p.gi,72)}</div>
+    <div><span class="lab">Grade</span><b>${esc(p.grade)}</b>${titleTag(curTitle(p))}<div class="xpb"><i style="width:${pct}%"></i></div><span class="lab">${p.xp} XP${p.next?` · ${p.next[0]-p.xp} XP avant ${esc(p.next[1])}`:' · grade maximal'}</span></div>${ICONS.galon(p.gi,72)}</div>
    <div class="pstats">
     <div><span class="lab">Série</span><b>${p.streak} jour${p.streak>1?'s':''}</b></div>
     <div class="goal">${ring(p.today)}<div><span class="lab">Objectif du jour</span><b>${Math.min(p.today,GOAL)} / ${GOAL}</b></div></div>
@@ -1736,7 +1762,7 @@ async function authed(path,opt={}){const s=await session();return sbFetch(path,{
 function myStats(){
   const p=profile(),rk=rankState(),ex=P.history.filter(h=>h.mode==='exam'&&h.n>=5).map(note);
   const courses={};Object.keys(COURSES).forEach(k=>courses[k]=Math.round(progressPct(k)*100));
-  return{surv_best:survBest(),avatar:myAv,ornament:myOrn,play_time:Math.round(P.history.reduce((a,h)=>a+Math.max(0,+h.used||0),0)),xp:p.xp,grade:p.grade,badges:earned(p),best_exam:ex.length?Math.max(...ex):null,sessions:p.sessions,answered:p.answered,streak:p.streak,best_streak:p.bestStreak,courses,rank_pr:rk.pr,rank_week:rk.week,rank_best:rk.best,rank_hist:rk.hist.slice(-12).map(x=>({w:x.w,pr:x.pr,b:x.best,n:x.n})),badge_dates:badgeDates(),updated_at:new Date().toISOString()};
+  return{title:curTitle(p)||null,surv_best:survBest(),avatar:myAv,ornament:myOrn,play_time:Math.round(P.history.reduce((a,h)=>a+Math.max(0,+h.used||0),0)),xp:p.xp,grade:p.grade,badges:earned(p),best_exam:ex.length?Math.max(...ex):null,sessions:p.sessions,answered:p.answered,streak:p.streak,best_streak:p.bestStreak,courses,rank_pr:rk.pr,rank_week:rk.week,rank_best:rk.best,rank_hist:rk.hist.slice(-12).map(x=>({w:x.w,pr:x.pr,b:x.best,n:x.n})),badge_dates:badgeDates(),updated_at:new Date().toISOString()};
 }
 const pid=()=>me&&(me.pid||(sess&&sess.uid));
 async function rpc(fn,args){const r=await authed('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(args)});if(!r.ok)throw new Error('rpc');return r.json()}
@@ -1778,7 +1804,7 @@ let pushing=null;
 function pushStats(){if(!me)return;if(pushing)return;pushing=Promise.all([pushStatsNow(),pushHistory()]).finally(()=>{pushing=null})}
 async function syncOnStart(){if(!me)return;const n=await pullHistory();if(n&&view==='home')setup(true);pushStats()}
 async function loadBoard(){
-  const r=await sbFetch('/rest/v1/players?select=id,pseudo,promo,avatar,ornament,play_time,surv_best,xp,grade,badges,best_exam,sessions,answered,streak,best_streak,courses,rank_pr,rank_week,rank_best,rank_hist,badge_dates,updated_at&order=xp.desc&limit=200');
+  const r=await sbFetch('/rest/v1/players?select=id,pseudo,promo,avatar,ornament,play_time,surv_best,title,xp,grade,badges,best_exam,sessions,answered,streak,best_streak,courses,rank_pr,rank_week,rank_best,rank_hist,badge_dates,updated_at&order=xp.desc&limit=200');
   if(!r.ok)throw new Error('board');lbCache=await r.json();return lbCache;
 }
 const validPseudo=s=>/^[\p{L}\p{N} _.\-]{2,20}$/u.test(s);
@@ -1852,7 +1878,7 @@ async function leaderboard(){
   ${lbSort==='rank'?`<div class="season"><div><span class="lab">Saison ${weekTxt(weekKey(Date.now()))}</span><b>Fin dans ${untilTxt(seasonEnd())}</b></div>${myRk?`<div class="me-rk">${ICONS.rank(RANKS[myRk.ri][0],40)}<span><b>${RANKS[myRk.ri][1]}</b><small>${myRk.pr} PR</small></span></div>`:''}</div>${rankRules()}`:''}
   ${rows.length?`<div class="lb">${rows.map((r,i)=>`<button class="lbr ${r.id===mine?'me':''}" data-p="${esc(r.id)}">
     <span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span>${r.id===mine?avDeco(myAv,44,myOrn,myLastRank()):avDeco(avOf(r.avatar),44,r.ornament,lastRankOf(r))}
-    <span class="who"><b>${esc(r.pseudo)}${r.id===mine?' (toi)':''}</b><small>${lbPromo==='all'&&r.promo?'Promo '+esc(r.promo)+' · ':''}${esc(r.grade||'')} · ${(r.badges||[]).length} badge${(r.badges||[]).length>1?'s':''}</small></span>
+    <span class="who"><b>${esc(r.pseudo)}${r.id===mine?' (toi)':''}</b>${titleTag(r.id===mine?curTitle():r.title)}<small>${lbPromo==='all'&&r.promo?'Promo '+esc(r.promo)+' · ':''}${esc(r.grade||'')} · ${(r.badges||[]).length} badge${(r.badges||[]).length>1?'s':''}</small></span>
     ${lbSort==='rank'?ICONS.rank(RANKS[rankIdx(r._pr)][0],38):ICONS.galon(gradeIdx(r.grade),36)}<span class="val">${lbSort==='rank'?`${r._pr}<small> PR</small>`:lbSort==='xp'?`${r.xp}<small> XP</small>`:lbSort==='best_exam'?(r.best_exam==null?'—':fr(+r.best_exam)+'<small> /20</small>'):lbSort==='surv_best'?`${r.surv_best||0}<small> d’affilée</small>`:`${r.best_streak||0}<small> j</small>`}</span></button>`).join('')}</div>`:'<p class="empty neutral">Personne n’a encore rejoint le classement. Sois le premier !</p>'}
 `;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
@@ -1871,10 +1897,12 @@ function accountView(){
    <div class="asec">${pseudoForm(me.pseudo)}</div>
    <div class="asec">${pwForm()}</div>
    <div class="asec"><button class="ghost" id="toav">Changer mon icône et mon ornement</button></div>
+   <div class="asec"><b class="fl">Mon titre</b><p class="small-note" style="margin:4px 0 10px">Affiché sous ton pseudo dans le classement. Débloque-les en jouant.</p>${titlePicker()}</div>
    <div class="abtns"><button class="ghost" id="logout">Se déconnecter de cet appareil</button><button class="ghost danger" id="leave">Supprimer mon compte du classement</button></div>`
   :`${gateNext?`<p class="why mine"><b>Crée ton compte pour commencer.</b> Il faut un compte pour lancer un entraînement ou un test blanc. Tu peux aussi te connecter à un compte existant.</p>`:`<p class="sub">Crée ton compte ou connecte-toi pour apparaître au classement et retrouver ta progression sur tous tes appareils.</p>`}${pseudoForm('')}`}`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   on('back',setup);bindPseudo(me?me.pseudo:'');bindPw();on('toav',()=>avatarView(accountView));
+  app.querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;myTitle=b.dataset.title;LS.set(TTK,myTitle);pushStats();const y=window.scrollY;accountView();window.scrollTo({top:y})});
   on('logout',()=>{const b=document.getElementById('logout');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=me.pw?'Confirmer (tu pourras te reconnecter avec ton mot de passe)':'Confirmer : sans mot de passe, ce compte sera perdu';return}
     me=null;LS.set('emhar-me',null);sess=null;LS.set('emhar-sb',null);accountView()});
   on('leave',async()=>{const b=document.getElementById('leave');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : supprimer mon compte du classement';return}
@@ -1885,7 +1913,7 @@ function playerView(r,rows){
   if(!r)return;view='player';
   const rank=rows.findIndex(x=>x.id===r.id)+1,got=new Set(r.badges||[]);
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Classement</button></div>
-  <div class="phead">${me&&r.id===pid()?avDeco(myAv,72,myOrn,myLastRank()):avDeco(avOf(r.avatar),72,r.ornament,lastRankOf(r))}<div><h1>${esc(r.pseudo)}</h1><p class="sub">${rank}${rank===1?'er':'e'} du classement${r.promo?' · promo '+esc(r.promo):''} · ${esc(r.grade||'')}</p></div>${ICONS.galon(gradeIdx(r.grade),80)}</div>
+  <div class="phead">${me&&r.id===pid()?avDeco(myAv,72,myOrn,myLastRank()):avDeco(avOf(r.avatar),72,r.ornament,lastRankOf(r))}<div><h1>${esc(r.pseudo)}</h1>${titleTag(me&&r.id===pid()?curTitle():r.title)}<p class="sub">${rank}${rank===1?'er':'e'} du classement${r.promo?' · promo '+esc(r.promo):''} · ${esc(r.grade||'')}</p></div>${ICONS.galon(gradeIdx(r.grade),80)}</div>
   <div class="tiles">
     <div class="rkt">${ICONS.rank(RANKS[rankIdx(r._pr||0)][0],40)}<span>Mode classé</span><b>${RANKS[rankIdx(r._pr||0)][1]}<small> · ${r._pr||0} PR</small></b></div>
     <div><span>XP</span><b>${r.xp}</b></div>
@@ -1910,7 +1938,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.50';
+const APP_VERSION='1.51';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
