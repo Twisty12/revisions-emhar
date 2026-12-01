@@ -1853,7 +1853,7 @@ function bindPw(){const f=document.getElementById('pwf');if(!f)return;f.onsubmit
   try{const r=await setPassword(v);if(r==='ok'){me.pw=1;LS.set('emhar-me',me);m.textContent='Mot de passe enregistré. Sur ton autre appareil : Mon compte → « J’ai déjà un compte ».';document.getElementById('npw').value=''}else m.textContent='Impossible pour le moment.'}
   catch(err){m.textContent='Pas de connexion au classement.'}}}
 let lbPromo=(LS.get('emhar-me',null)||{}).promo||'2643',gateNext=null;
-const SORTS={xp:['XP','xp'],rank:['Classé','rank_pr'],surv_best:['Survie','surv_best'],best_streak:['Meilleure série','best_streak']};
+const SORTS={xp:['XP','xp'],rank:['Classé','rank_pr'],surv_best:['Survie','surv_best']};
 async function leaderboard(){
   view='board';clearInterval(timerId);S=null;
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Accueil</button></div><h1>Classement de la promo</h1><p class="sub">Chargement…</p>`;
@@ -1939,7 +1939,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.52';
+const APP_VERSION='1.53';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
