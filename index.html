@@ -2102,9 +2102,12 @@ async function remEnable(){
   if(!me)return'Crée ton compte d’abord.';
   if(!pushOK())return /iPhone|iPad|iPod/.test(navigator.userAgent)&&!isStandalone()?'Sur iPhone, installe d’abord l’app sur ton écran d’accueil (iOS 16.4 ou plus), puis active le rappel depuis l’app.':'Ce navigateur ne gère pas les notifications.';
   if(!PWA_OK)return'Les notifications marchent seulement sur le site (twisty12.github.io) ou l’app installée.';
+  // La demande d'autorisation doit partir tout de suite après le toucher (sinon iPhone la refuse sans rien afficher)
+  const perm=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(perm!=='granted')return Notification.permission==='denied'?(/iPhone|iPad|iPod/.test(navigator.userAgent)?'Notifications bloquées pour l’app. Va dans Réglages → Notifications → Révisions EMHAR et active « Autoriser les notifications », puis réessaie.':'Notifications bloquées. Autorise-les dans les réglages du site (icône à gauche de l’adresse) ou du téléphone, puis réessaie.'):'Tu n’as pas autorisé les notifications. Réessaie et touche « Autoriser ».';
   let pub='';try{const r=await sbFetch('/rest/v1/app_config?select=value&key=eq.vapid_pub');const d=await r.json();pub=d&&d[0]&&d[0].value||''}catch(e){}
   if(!pub)return'Le rappel n’est pas encore disponible : réessaie un peu plus tard.';
-  const perm=await Notification.requestPermission();if(perm!=='granted')return'Notifications refusées. Autorise-les dans les réglages du téléphone ou du navigateur.';
+
   try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)});
     REM.on=true;LS.set(REMK,REM);await remSync(sub.toJSON());return''}catch(e){return'Impossible d’activer les notifications sur cet appareil.'}}
 function settingsView(){
@@ -2150,7 +2153,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.57';
+const APP_VERSION='1.58';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
