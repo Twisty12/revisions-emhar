@@ -1744,7 +1744,7 @@ function profileCard(p){
    <div class="pg"><button class="avbtn" id="avpick" aria-label="Changer mon icône, mon ornement et mon titre">${avDeco(myAv,58,myOrn,lr)}<span class="avedit" aria-hidden="true">✎</span></button>
     <div><span class="lab">Grade</span><b>${esc(p.grade)}</b>${titleTag(curTitle(p))}<div class="xpb"><i style="width:${pct}%"></i></div><span class="lab">${p.xp} XP${p.next?` · ${p.next[0]-p.xp} XP avant ${esc(p.next[1])}`:' · grade maximal'}</span></div>${ICONS.galon(p.gi,72)}</div>
    <div class="pstats">
-    <div><span class="lab">Série</span><b>${p.streak} jour${p.streak>1?'s':''}</b></div>
+    <div><span class="lab">Série</span><b>🔥 ${p.streak} jour${p.streak>1?'s':''}</b></div>
     <div class="goal">${ring(p.today)}<div><span class="lab">Objectif du jour</span><b>${Math.min(p.today,GOAL)} / ${GOAL}</b></div></div>
     <button class="ghost small" id="badges">Succès ${got}/${BADGES.length}</button>
    </div>${rankStrip()}</div>`;
@@ -2150,7 +2150,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.55';
+const APP_VERSION='1.56';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2434,8 +2434,8 @@ function setup(keep){const y0=window.scrollY;
   <div class="quick">${TKEYS.map(t=>`<button class="chip test" data-test="${t}" aria-pressed="${cfg.test===t}">${TESTS[t].n}</button>`).join('')}</div>
   <h2>Mode</h2>
   <div class="modes">
-    <button class="mode" data-mode="train" aria-pressed="${cfg.mode==='train'}"><b>Entraînement</b><span>Correction détaillée après chaque question validée</span></button>
-    <button class="mode" data-mode="exam" aria-pressed="${cfg.mode==='exam'}"><b>Test blanc</b><span>Conditions réelles : ${examN()} questions, ${Math.round(examN()*PER_Q/60)} min, correction à la fin</span></button>
+    <button class="mode" data-mode="train" aria-pressed="${cfg.mode==='train'}"><b>🎯 Entraînement</b><span>Correction détaillée après chaque question validée</span></button>
+    <button class="mode" data-mode="exam" aria-pressed="${cfg.mode==='exam'}"><b>📝 Test blanc</b><span>Conditions réelles : ${examN()} questions, ${Math.round(examN()*PER_Q/60)} min, correction à la fin</span></button>
     <button class="mode" data-mode="surv" aria-pressed="${cfg.mode==='surv'}"><b>💀 Survie</b><span>Jusqu’à la première erreur${survBest(cfg.test)?` · record : ${survBest(cfg.test)}`:''}</span></button>
     <button class="mode" data-mode="duel" aria-pressed="${cfg.mode==='duel'}"><b>⚔️ Défis</b><span id="onlineN">${(()=>{const n=Object.values(ONLINE).filter(p=>p.id!==pid()&&p.st==='online').length;return n?`🟢 ${n} en ligne`:'Personne en ligne'})()}</span></button>
   </div>
