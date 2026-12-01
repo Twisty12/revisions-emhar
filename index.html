@@ -93,6 +93,10 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .why.mine{background:var(--kobg);border-color:var(--ko)}
 .why .you{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--ko);border-radius:8px;padding:1px 8px;margin-right:8px}
 .cdown{border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 18px;background:var(--card,var(--bg))}.cdh{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}.cdh b{display:block;font-size:20px;margin:2px 0}.cdown .lab{display:block;color:var(--mute);font-size:13px}.cdi{font-size:34px}.cdown .mast{margin:12px 0 6px}.cdt{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}.cdt b,.cdt span{display:block}.cdt span{color:var(--mute);font-size:.9em}
+.srbox{display:flex;align-items:center;gap:12px;justify-content:space-between;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:12px}.srbox b,.srbox span{display:block}.srbox span{color:var(--mute);font-size:.9em}.srbox .go{width:auto;margin:0;padding:10px 18px}
+.pcf{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}.pcf .linkbtn{margin:0 0 0 auto;min-height:30px}.srp{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.ref .linkbtn{display:inline;margin:0;min-height:0;font-size:inherit;padding:0}
+.mbox.memo{width:min(560px,100%);text-align:left;max-height:86vh;overflow:auto}.memo h2{margin:4px 0}.memo .mmn{color:var(--mute);margin:0 0 10px}.memo ul{margin:0;padding-left:20px;line-height:1.55}.memo li{margin:6px 0}.memo li small{color:var(--mute)}.memo li.bad{color:var(--ko);font-weight:600}.mred{color:var(--ko)}
 .abbr{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.92em;line-height:1.5}.abbr p{margin:2px 0}.abbr .abt{display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
 .whynot{margin:12px 0}
 .a.sel{border-color:var(--ink);background:var(--card)}.a.sel .k{background:var(--ink);color:var(--bg)}
@@ -1449,19 +1453,22 @@ function statsFor(){
   for(const h of P.history)for(const [id,r] of h.res||[]){
     const q=BY_ID[id];if(!q||!set.has(q.c))continue;
     const s=st[id]||(st[id]={s:0,w:0,streak:0,lastOk:true,el:0,m:false});
-    stUpd(s,r)
+    stUpd(s,r,h.t)
   }
   return st;
 }
 // Maîtrisée : 2 bonnes réponses de suite. Elle ne se perd qu'après 2 erreurs de suite.
-function stUpd(s,r){s.s++;if(r===1){s.streak++;s.lastOk=true;s.el=0;if(s.streak>=2)s.m=true}else{s.w++;s.streak=0;s.lastOk=false;s.el++;if(s.el>=2)s.m=false}}
+function stUpd(s,r,t){s.t=t||0;s.s++;if(r===1){s.streak++;s.lastOk=true;s.el=0;if(s.streak>=2)s.m=true}else{s.w++;s.streak=0;s.lastOk=false;s.el++;if(s.el>=2)s.m=false}}
+// Répétition espacée : une question maîtrisée revient après 3, 7, 21 puis 60 jours de réussites
+const SR_DAYS=[0,0,3,7,21,60];
+const isDue=(s,now=Date.now())=>!!(s&&s.m&&s.lastOk&&s.t&&now-s.t>=SR_DAYS[Math.min(s.streak,5)]*864e5);
 function courseStats(st,k){
   const qs=BANK.filter(q=>q.c===k);let seen=0,mast=0,rev=0,ans=0,wr=0;
   qs.forEach(q=>{const s=st[q.id];if(!s)return;seen++;ans+=s.s;wr+=s.w;if(s.m)mast++;else if(!s.lastOk)rev++});
   return{k,tot:qs.length,seen,mast,rev,mid:seen-mast-rev,news:qs.length-seen,ans,wr,rate:ans?wr/ans:null};
 }
 // Priorité d'une question : souvent ratée ou ratée la dernière fois → revient plus ; réussie 3 fois de suite → revient moins.
-function priority(s){if(!s)return .7;let p=(s.w+.5)/(s.s+1);if(!s.lastOk)p+=.7;if(s.streak>=3)p*=.35;return p+.05}
+function priority(s){if(!s)return .7;let p=(s.w+.5)/(s.s+1);if(isDue(s))p+=.9;if(!s.lastOk)p+=.7;if(s.streak>=3)p*=.35;return p+.05}
 function pickTargeted(N,courses){
   const st=statsFor();let pool=BANK.filter(q=>courses.includes(q.c)).map(q=>({q,w:priority(st[q.id])**2}));
   const out=[];
@@ -1528,7 +1535,7 @@ const mastGroup=K=>{const st=statsAll();let m=0,t=0;K.forEach(k=>{const c=course
 const masteryPct=k=>{const c=courseStats(statsAll(),k);return c.tot?c.mast/c.tot:0};
 // Avancement affiché : question réussie 2 fois de suite = 1, réussie à la dernière tentative = 0,5, sinon 0
 const progressPct=k=>{const st=statsAll(),qs=BANK.filter(q=>q.c===k);if(!qs.length)return 0;let s=0;qs.forEach(q=>{const x=st[q.id];if(!x)return;s+=x.m?1:x.lastOk?.5:0});return s/qs.length};
-function statsAll(){const st={};for(const h of P.history)for(const [id,r] of h.res||[]){if(!BY_ID[id])continue;const s=st[id]||(st[id]={s:0,w:0,streak:0,lastOk:true,el:0,m:false});stUpd(s,r)}return st}
+function statsAll(){const st={};for(const h of P.history)for(const [id,r] of h.res||[]){if(!BY_ID[id])continue;const s=st[id]||(st[id]={s:0,w:0,streak:0,lastOk:true,el:0,m:false});stUpd(s,r,h.t)}return st}
 function profile(){
   const H=P.history.slice().sort((a,b)=>a.t-b.t),last={},days={};
   let xp=0,fixes=0,answered=0,run=0,bestRun=0,synOk=0,exams=0,prevExam=null,maxJump=0,perfect=0,early=0,firstExamOk=0,bestNote=0,bestNote10=0,bestEarly=0;
@@ -1647,6 +1654,19 @@ function badgeProg(id,p){const M={D:['D'],T:['T'],A:['A'],S:['S'],Calc:['CA','NU
   const k=id.slice(1);if(id[0]==='m'&&M[k]){const[m,need]=mastNeed(M[k]);return[m,need,'maîtrisées']}
   return null}
 const playTxt=sec=>{if(sec==null)return'—';const m=Math.round(sec/60);return m<60?`${m}<small> min</small>`:`${Math.floor(m/60)}<small> h </small>${String(m%60).padStart(2,'0')}`};
+function memoModal(k){
+  const old=document.querySelector('.modal');if(old)old.remove();
+  const st=statsAll(),C=COURSES[k],seen=new Set(),L=[];
+  BANK.filter(q=>q.c===k).sort((a,b)=>(a.p||0)-(b.p||0)).forEach(q=>{const r=(q.r||'').trim();if(!r||seen.has(r))return;seen.add(r);const s=st[q.id];L.push([r,s&&!s.lastOk,q.p])});
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="mbox memo" role="dialog" aria-modal="true" aria-label="Fiche mémo ${esc(C.n)}"><button class="mclose" aria-label="Fermer">✕</button>
+    <span class="lab">${esc(C.ref)}</span><h2>📄 ${esc(C.n)}</h2><p class="mmn">Les points à retenir des ${BANK.filter(q=>q.c===k).length} questions du cours${L.some(x=>x[1])?' · <span class="mred">●</span> ratée à ta dernière tentative':''}</p>
+    <ul>${L.map(([r,bad,p])=>`<li${bad?' class="bad"':''}>${esc(r)}${p?` <small>p. ${p}</small>`:''}</li>`).join('')}</ul></div>`;
+  const close=()=>{m.remove();document.removeEventListener('keydown',esck)};const esck=e=>{if(e.key==='Escape')close()};
+  m.onclick=e=>{if(e.target===m)close()};m.querySelector('.mclose').onclick=close;document.addEventListener('keydown',esck);
+  document.body.appendChild(m);m.querySelector('.mclose').focus();
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-memo]');if(b){e.preventDefault();memoModal(b.dataset.memo)}});
 function badgeModal(b,on,t){
   const old=document.querySelector('.modal');if(old)old.remove();
   const m=document.createElement('div');m.className='modal';
@@ -1889,7 +1909,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.48';
+const APP_VERSION='1.49';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2213,7 +2233,7 @@ function setup(keep){const y0=window.scrollY;
   app.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{K.forEach(k=>cfg.n[k]=b.dataset.all==='max'?total(k):Math.min(total(k),+b.dataset.all));save();setup(true)});
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;save();setup(true)});
   const ch=document.getElementById('chrono');if(ch)ch.onchange=()=>{cfg.chrono=ch.checked;save()};
-  on('start',()=>{if(exam)return start(examPick(K),'libre');let qs=[];K.forEach(k=>qs=qs.concat(shuffle(BANK.filter(q=>q.c===k)).slice(0,cfg.n[k])));start(shuffle(qs),'libre')});
+  on('start',()=>{if(exam)return start(examPick(K),'libre');const st=statsFor();let qs=[];K.forEach(k=>{const L=shuffle(BANK.filter(q=>q.c===k));qs=qs.concat(L.filter(q=>isDue(st[q.id])).concat(L.filter(q=>!isDue(st[q.id]))).slice(0,cfg.n[k]))});start(shuffle(qs),'libre')});
   window.scrollTo({top:keep===true?y0:0});
 }
 
@@ -2372,7 +2392,7 @@ function correction(q,chosen,box,order){
   const good=`<p class="goodbox"><span class="you okt">${ok?'Ta réponse : bonne':'La bonne réponse'}</span><b>${letter(q.a)}${esc(q.o[q.a])}</b></p>`;
   const others=[0,1,2].filter(i=>i!==q.a).sort((a,b)=>(b===chosen)-(a===chosen));
   const whyNot=`<div class="whynot"><b>Pourquoi pas les autres réponses :</b>${others.map(i=>`<p class="why${i===chosen?' mine':''}">${i===chosen?'<span class="you">Ta réponse</span>':''}<b>${letter(i)}${esc(q.o[i])}</b><br>${esc(q.w[i])}</p>`).join('')}</div>`;
-  const inner=`${box?head:''}${good}<p><b>Explication :</b> ${esc(q.x)}</p>${figHTML(q)}${whyNot}<p class="keep">À retenir : ${esc(q.r)}</p>${abbrHTML(q)}<p class="ref">${C.ref} · ${C.n} · page ${q.p}</p>`;
+  const inner=`${box?head:''}${good}<p><b>Explication :</b> ${esc(q.x)}</p>${figHTML(q)}${whyNot}<p class="keep">À retenir : ${esc(q.r)}</p>${abbrHTML(q)}<p class="ref">${C.ref} · ${C.n} · page ${q.p}${ok?'':` · <button class="linkbtn" data-memo="${q.c}">📄 Fiche mémo du cours</button>`}</p>`;
   return box?`<div class="fb ${ok?'':'ko'}">${inner}</div>`:inner;
 }
 function next(){
@@ -2516,6 +2536,7 @@ function progress(){
   const exams=H.filter(h=>h.mode==='exam');
   const best=exams.length?Math.max(...exams.map(note)):null;
   const l10=R.slice(0,10),avg=l10.length?Math.round(l10.reduce((a,h)=>a+note(h),0)/l10.length*10)/10:null;
+  const due=Object.entries(st).filter(([,s])=>isDue(s)).map(([id])=>BY_ID[id]).filter(Boolean);
   const worst=Object.entries(st).filter(([,s])=>s.w>0&&!s.m).sort((a,b)=>(b[1].w/b[1].s)-(a[1].w/a[1].s)||b[1].w-a[1].w).slice(0,6);
   app.innerHTML=`
   <div class="top"><button class="ghost small" id="back">← Accueil</button></div>
@@ -2534,12 +2555,14 @@ function progress(){
   <p class="legend"><span><i style="background:var(--ink)"></i>Entraînement</span><span><i style="background:var(--T)"></i>Test blanc</span><span><i class="dash"></i>10 / 20</span></p>
 
   <h2>Par cours</h2>
-  ${cs.map(c=>`<div class="pc">
+  ${due.length?`<div class="srbox"><div><b>🔁 ${due.length} question${due.length>1?'s':''} à revoir aujourd’hui</b><span>Des questions maîtrisées à revoir pour ne pas les oublier.</span></div><button class="go" id="dueGo">Revoir</button></div>`:''}
+  ${cs.map(c=>{const dn=due.filter(q=>q.c===c.k).length;return`<div class="pc">
     <div class="pch"><span class="dot" style="background:${COURSES[c.k].c}"></span><b>${COURSES[c.k].n}</b><span class="pm"><b>${Math.round(c.mast/c.tot*100)} %</b> maîtrisé</span></div>
     <div class="mast" role="img" aria-label="${Math.round(c.mast/c.tot*100)} % maîtrisé"><i style="width:${c.mast/c.tot*100}%;background:${COURSES[c.k].c}"></i></div>
     ${c.news?`<div class="pcs"><span><b>${c.seen}</b>vue${c.seen>1?'s':''}</span><span><b>${c.news}</b>jamais vue${c.news>1?'s':''}</span><span><b>${c.tot}</b>au total</span></div>`:`<p class="pdone">${c.mast===c.tot?'🏆 Bravo, tu connais ce cours par cœur !':`✓ Bravo, tu as vu les ${c.tot} questions ! Plus que ${c.tot-c.mast} à maîtriser.`}</p>`}
-  </div>`).join('')}
-  <p class="small-note">Une question est maîtrisée quand tu l’as réussie 2 fois de suite. Une seule erreur ne te la fait pas perdre, il en faut 2 de suite.</p>
+    <div class="pcf">${dn?`<span class="srp">🔁 ${dn} à revoir</span>`:''}<button class="linkbtn" data-memo="${c.k}">📄 Fiche mémo</button></div>
+  </div>`}).join('')}
+  <p class="small-note">Une question est maîtrisée quand tu l’as réussie 2 fois de suite. Une seule erreur ne te la fait pas perdre, il en faut 2 de suite. Une question maîtrisée revient ensuite après 3, 7, 21 puis 60 jours pour ne pas l’oublier.</p>
 
   ${worst.length?`<h2>Questions non maîtrisées</h2>
   <div class="worst">${worst.map(([id,s])=>{const q=BY_ID[id],p=Math.round(s.w/s.s*100);return`<div class="wq"><span class="wc" style="color:${COURSES[q.c].c}">${esc(COURSES[q.c].n)}</span><span class="wt">${esc(q.q)}</span><span class="wr"><span class="wbar" aria-hidden="true"><i style="width:${p}%;background:${COURSES[q.c].c}"></i></span><span class="wp"><b>${p} %</b> d’erreurs</span><button class="wgo" data-wq="${id}"><span aria-hidden="true">↻</span> Retravailler</button></span></div>`}).join('')}</div>
@@ -2561,6 +2584,7 @@ function progress(){
    if(mb){mb.onclick=()=>{hn+=5;paint()};lb.onclick=()=>{hn=5;paint();document.querySelector('.hist').scrollIntoView({block:'nearest',behavior:'smooth'})}}paint()}
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{cfg.test=b.dataset.test;save();progress()});
   app.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{const k=b.dataset.target;start(pickTargeted(Math.min(15,total(k)),[k]),'cible')});
+  on('dueGo',()=>start(shuffle(due).slice(0,30),'cible'));
   on('worstGo',()=>start(shuffle(worst.map(([id])=>BY_ID[id])),'cible'));
   app.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>start([BY_ID[b.dataset.wq]],'cible'));
   on('clear',()=>{const c=document.getElementById('clr');c.innerHTML=`<p style="flex:1 1 100%;margin:0">Effacer définitivement les ${H.length} sessions ${TESTS[cfg.test].n} ? Cette action est irréversible.</p><button class="go danger" id="yes">Oui, tout effacer</button><button class="ghost" id="no">Annuler</button>`;
