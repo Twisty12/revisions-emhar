@@ -336,7 +336,7 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .themes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.themes .lab{margin-right:4px}
 .fta{min-height:140px;padding:12px;line-height:1.5;resize:vertical}
 .avbtn{display:inline-grid;place-items:center;flex:none;position:relative;border:0;background:none;padding:0;border-radius:50%;min-width:58px;min-height:58px}
-.avbtn img,.avbtn svg{display:block}.avedit{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.avbtn .avw.deco+.avedit{right:8px;bottom:8px}.avbtn img,.avbtn svg{display:block}.avedit{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
 .avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px}
 .avc{display:grid;justify-items:center;gap:8px;padding:14px 6px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:center;min-height:120px}
 .avc span{font-size:13px;color:var(--mute);line-height:1.2}.avc[aria-pressed=true]{border-color:var(--ink);background:var(--card)}
@@ -1519,13 +1519,16 @@ function ornPicker(){const nq=profile().quests,lr=myLastRank();
 function avatarView(back){
   view='avatar';clearInterval(timerId);S=null;
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Retour</button></div>
-  <h1>Mon icône de profil</h1><p class="sub">Elle apparaît sur ta carte et dans le classement de la promo.</p>
+  <h1>Mon profil</h1><p class="sub">Ton icône, ton ornement et ton titre apparaissent sur ta carte et dans le classement de la promo.</p>
   <h2>Ornement</h2>${ornPicker()}
+  <h2>Titre</h2><p class="small-note" style="margin:-4px 0 10px">Affiché sous ton pseudo. Débloque-les en jouant.</p>${titlePicker()}
   <h2>Icône</h2>
   <div class="avgrid">${ICONS.AV.map(a=>`<button class="avc" data-av="${a.id}" aria-pressed="${a.id===myAv}">${ICONS.avatar(a.id,64)}<span>${esc(a.n)}</span></button>`).join('')}</div>`;
-  app.querySelectorAll('[data-orn]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;myOrn=b.dataset.orn;LS.set(ORK,myOrn);pushStats();avatarView(back)});
+  const keep=()=>{const y=window.scrollY;avatarView(back);window.scrollTo({top:y})};
+  app.querySelectorAll('[data-orn]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;myOrn=b.dataset.orn;LS.set(ORK,myOrn);pushStats();keep()});
+  app.querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;myTitle=b.dataset.title;LS.set(TTK,myTitle);pushStats();keep()});
   document.getElementById('back').onclick=()=>back();
-  app.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{myAv=b.dataset.av;LS.set(AVK,myAv);pushStats();back()});
+  app.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{myAv=b.dataset.av;LS.set(AVK,myAv);pushStats();keep()});
   window.scrollTo({top:0});
 }
 /* ---------- Récompenses : XP, grades, série de jours, objectif du jour, succès ---------- */
@@ -1717,7 +1720,7 @@ function profileCard(p){
   const pct=p.next?(p.xp-p.floor)/(p.next[0]-p.floor)*100:100,got=earned(p).length;
   const lr=myLastRank();
   return `<div class="pcard">
-   <div class="pg"><span class="avbtn">${avDeco(myAv,58,myOrn,lr)}</span>
+   <div class="pg"><button class="avbtn" id="avpick" aria-label="Changer mon icône, mon ornement et mon titre">${avDeco(myAv,58,myOrn,lr)}<span class="avedit" aria-hidden="true">✎</span></button>
     <div><span class="lab">Grade</span><b>${esc(p.grade)}</b>${titleTag(curTitle(p))}<div class="xpb"><i style="width:${pct}%"></i></div><span class="lab">${p.xp} XP${p.next?` · ${p.next[0]-p.xp} XP avant ${esc(p.next[1])}`:' · grade maximal'}</span></div>${ICONS.galon(p.gi,72)}</div>
    <div class="pstats">
     <div><span class="lab">Série</span><b>${p.streak} jour${p.streak>1?'s':''}</b></div>
@@ -1896,13 +1899,11 @@ function accountView(){
    ${me.pw?'':`<p class="why mine"><b>Ajoute un mot de passe</b> pour retrouver ton compte et ta progression sur ton téléphone ou un autre appareil.</p>`}
    <div class="asec">${pseudoForm(me.pseudo)}</div>
    <div class="asec">${pwForm()}</div>
-   <div class="asec"><button class="ghost" id="toav">Changer mon icône et mon ornement</button></div>
-   <div class="asec"><b class="fl">Mon titre</b><p class="small-note" style="margin:4px 0 10px">Affiché sous ton pseudo dans le classement. Débloque-les en jouant.</p>${titlePicker()}</div>
    <div class="abtns"><button class="ghost" id="logout">Se déconnecter de cet appareil</button><button class="ghost danger" id="leave">Supprimer mon compte du classement</button></div>`
   :`${gateNext?`<p class="why mine"><b>Crée ton compte pour commencer.</b> Il faut un compte pour lancer un entraînement ou un test blanc. Tu peux aussi te connecter à un compte existant.</p>`:`<p class="sub">Crée ton compte ou connecte-toi pour apparaître au classement et retrouver ta progression sur tous tes appareils.</p>`}${pseudoForm('')}`}`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   on('back',setup);bindPseudo(me?me.pseudo:'');bindPw();on('toav',()=>avatarView(accountView));
-  app.querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;myTitle=b.dataset.title;LS.set(TTK,myTitle);pushStats();const y=window.scrollY;accountView();window.scrollTo({top:y})});
+
   on('logout',()=>{const b=document.getElementById('logout');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=me.pw?'Confirmer (tu pourras te reconnecter avec ton mot de passe)':'Confirmer : sans mot de passe, ce compte sera perdu';return}
     me=null;LS.set('emhar-me',null);sess=null;LS.set('emhar-sb',null);accountView()});
   on('leave',async()=>{const b=document.getElementById('leave');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : supprimer mon compte du classement';return}
@@ -1938,7 +1939,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.51';
+const APP_VERSION='1.52';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2253,7 +2254,7 @@ function setup(keep){const y0=window.scrollY;
   <p class="credit">Site créé par <b>DE OLIVEIRA</b> · 2643 FS1 CMA<br><span>Version ${APP_VERSION}</span></p>`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   paintNews();loadNews();bindInst();
-  on('prog',progress);on('acc',accountView);on('quests',questsView);on('badges',badgesView);on('board',()=>{lbSort='xp';leaderboard()});on('rkopen',()=>{lbSort='rank';leaderboard()});0;
+  on('prog',progress);on('acc',accountView);on('quests',questsView);on('badges',badgesView);on('board',()=>{lbSort='xp';leaderboard()});on('rkopen',()=>{lbSort='rank';leaderboard()});on('avpick',()=>avatarView(setup));
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{cfg.test=b.dataset.test;save();setup(true)});
   app.querySelectorAll('[data-inc],[data-dec]').forEach(b=>b.onclick=()=>{const k=b.dataset.inc||b.dataset.dec;cfg.n[k]=Math.max(0,Math.min(total(k),cfg.n[k]+(b.dataset.inc?1:-1)));save();setup(true)});
   app.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>{const k=b.dataset.max;cfg.n[k]=total(k);save();setup(true)});
