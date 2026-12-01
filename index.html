@@ -109,6 +109,16 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .dbar{height:7px;background:var(--line);border-radius:5px;margin:10px 0 6px}.dbar i{display:block;height:7px;border-radius:5px;background:#f59e0b;transition:width .2s linear}.dinfo{display:flex;justify-content:space-between;color:var(--mute);font-size:13.5px}
 .okt{color:var(--ok)}.kot{color:var(--ko)}.dres{display:flex;justify-content:space-between;font-weight:700;margin:12px 0}
 .dvs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px;margin:12px 0}.dvs b{display:block;font-size:30px}.dvs small{color:var(--mute)}.dvs img{display:block;margin:0 auto 6px}
+.sh{margin:22px 0 8px;font-size:12.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.sgrp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.sgrp>*+*{border-top:1px solid var(--line)}
+.sit{display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;width:100%}.sic{font-size:19px;width:26px;display:grid;place-items:center;flex:none}.stx{flex:1;min-width:0}.stx b{display:block;font-size:15px}.stx small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.sgrp>*+.sbtn{border-top:1px solid var(--line)!important}.sbtn{display:block;width:100%;border:0;background:none;color:inherit;padding:0;font:inherit;cursor:pointer}.sred b{color:var(--ko)}.chev{color:var(--mute);font-size:20px}
+.sdet>summary{list-style:none;cursor:pointer}.sdet>summary::-webkit-details-marker{display:none}.sdet[open] .chev{transform:rotate(90deg)}.sin{padding:0 14px 14px}.sin .pform{margin:0}
+.tg{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;border:0;padding:0;cursor:pointer}.tg:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}.tg.on{background:#22c55e}.tg.on:after{left:21px}
+.sseg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;flex:none}.sseg button{border:0;background:none;color:var(--mute);padding:6px 10px;border-radius:8px;font-weight:600;font-size:13px}.sseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stime{font:inherit;font-weight:700;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.snote{margin:0;padding:10px 14px;color:var(--mute);font-size:12.5px}
+.gear{font-size:18px;line-height:1}
+[data-rm="1"] *,[data-rm="1"] *:before,[data-rm="1"] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}[data-rm="1"] button:hover{transform:none!important}
 .abbr{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.92em;line-height:1.5}.abbr p{margin:2px 0}.abbr .abt{display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
 .whynot{margin:12px 0}
 .a.sel{border-color:var(--ink);background:var(--card)}.a.sel .k{background:var(--ink);color:var(--bg)}
@@ -1815,7 +1825,7 @@ async function pullHistory(){
 // N'écrase jamais un score plus élevé (ex. progression faite sur un ancien appareil non synchronisé)
 async function pushStatsNow(){if(!me)return;const st=myStats();try{await authed('/rest/v1/players?id=eq.'+pid()+'&xp=lte.'+st.xp,{method:'PATCH',body:JSON.stringify(st)})}catch(e){}}
 let pushing=null;
-function pushStats(){if(!me)return;if(pushing)return;pushing=Promise.all([pushStatsNow(),pushHistory()]).finally(()=>{pushing=null})}
+function pushStats(){if(!me)return;if(REM.on)remSync();if(pushing)return;pushing=Promise.all([pushStatsNow(),pushHistory()]).finally(()=>{pushing=null})}
 async function syncOnStart(){if(!me)return;const n=await pullHistory();if(n&&view==='home')setup(true);pushStats()}
 async function loadBoard(){
   const r=await sbFetch('/rest/v1/players?select=id,pseudo,promo,avatar,ornament,play_time,surv_best,title,xp,grade,badges,best_exam,sessions,answered,streak,best_streak,courses,rank_pr,rank_week,rank_best,rank_hist,badge_dates,updated_at&order=xp.desc&limit=200');
@@ -1853,7 +1863,7 @@ function bindPseudo(cur){
     m.textContent=mode==='login'?'Connexion…':'Enregistrement…';
     try{const r=mode==='rename'?await renameProfile(v):mode==='new'?await createProfile(v,pw,promo.trim()):await loginProfile(v,pw);
       const msg={pris:'Ce pseudo est déjà pris. Si c’est le tien, choisis « J’ai déjà un compte ».',invalid:'Pseudo ou mot de passe incorrect. Un profil sans mot de passe ne peut pas être retrouvé : ajoutes-en un depuis l’appareil où il a été créé.',locked:'Trop d’essais. Réessaie dans 15 minutes.',already:'Cet appareil a déjà son propre profil. Déconnecte-le d’abord (Mon profil, en bas du classement).'};
-      if(r==='ok'){if(gateNext){const g=gateNext;gateNext=null;g()}else if(view==='account')accountView();else leaderboard()}else m.textContent=msg[r]||'Impossible pour le moment. Réessaie plus tard.'}
+      if(r==='ok'){if(gateNext){const g=gateNext;gateNext=null;g()}else if(view==='account')accountView();else if(view==='settings')settingsView();else leaderboard()}else m.textContent=msg[r]||'Impossible pour le moment. Réessaie plus tard.'}
     catch(err){m.textContent=err.message==='session'?'Ta session a expiré sur cet appareil.':'Pas de connexion au classement. Vérifie ta connexion internet.'}};
 }
 function pwForm(){return `<form id="pwf" class="pform"><label class="fl" for="npw"><b>${me&&me.pw?'Changer mon mot de passe':'Ajouter un mot de passe'}</b></label>
@@ -1979,9 +1989,7 @@ function showToastMsg(t){let box=document.getElementById('toasts');if(!box){box=
 function lobbyHTML(){
   if(!me)return`<p class="small-note">Crée ton compte pour défier les autres joueurs.</p>`;
   const L=Object.values(ONLINE).filter(p=>p.id!==pid()).sort((a,b)=>(a.st==='online'?0:1)-(b.st==='online'?0:1)||a.pseudo.localeCompare(b.pseudo));
-  return`<div class="seg2" role="group" aria-label="Mon statut"><button class="chip test" data-st="online" aria-pressed="${myStatus==='online'}">🟢 En ligne</button><button class="chip test" data-st="busy" aria-pressed="${myStatus==='busy'}">🟠 Occupé</button></div>
-  <p class="small-note" style="margin:8px 0 12px">En « Occupé », personne ne peut te défier. Tu passes hors ligne quand tu fermes le site ou l’app.</p>
-  <div class="pc lobby"><b>Joueurs en ligne${L.length?` (${L.length})`:''}</b>${!lobby?'<p class="small-note">Connexion…</p>':L.length?L.map(p=>`<div class="lrow"><span class="avs">${ICONS.avatar(avOf(p.av),40)}<i class="stdot" style="background:${ST_COL[p.st]}"></i></span><span><b>${esc(p.pseudo)}</b>${titleTag(p.title)}<small>${ST_TXT[p.st]}</small></span>${p.st==='online'&&myStatus==='online'?`<button class="dbtn" data-duel="${esc(p.id)}">⚔️ Défier</button>`:`<span class="dbtn off">${p.st==='online'?'Défier':'Occupé'}</span>`}</div>`).join(''):'<p class="small-note">Personne d’autre n’est en ligne pour le moment. Reviens plus tard ou partage le lien du site à ta promo.</p>'}</div>
+  return`${myStatus==='busy'?'<p class="small-note">Tu es en « Occupé » : personne ne peut te défier et tu ne peux pas défier. Change ton statut dans Paramètres.</p>':''}<div class="pc lobby"><b>Joueurs en ligne${L.length?` (${L.length})`:''}</b>${!lobby?'<p class="small-note">Connexion…</p>':L.length?L.map(p=>`<div class="lrow"><span class="avs">${ICONS.avatar(avOf(p.av),40)}<i class="stdot" style="background:${ST_COL[p.st]}"></i></span><span><b>${esc(p.pseudo)}</b>${titleTag(p.title)}<small>${ST_TXT[p.st]}</small></span>${p.st==='online'&&myStatus==='online'?`<button class="dbtn" data-duel="${esc(p.id)}">⚔️ Défier</button>`:`<span class="dbtn off">${p.st==='online'?'Défier':'Occupé'}</span>`}</div>`).join(''):'<p class="small-note">Personne d’autre n’est en ligne pour le moment. Reviens plus tard ou partage le lien du site à ta promo.</p>'}</div>
   <p class="small-note">${DUEL_N} questions de l’${esc(TESTS[cfg.test].n)}, ${DUEL_T} s par question, en même temps pour vous deux. Victoire : +80 XP · défaite : +20 XP.</p>`}
 function paintLobby(){const box=document.getElementById('lobby');if(box&&view==='home'){box.innerHTML=lobbyHTML();bindLobby()}
   const c=document.getElementById('onlineN');if(c){const n=Object.values(ONLINE).filter(p=>p.id!==pid()&&p.st==='online').length;c.textContent=n?`🟢 ${n} en ligne`:'Personne en ligne'}
@@ -2083,9 +2091,66 @@ window.addEventListener('beforeunload',()=>{if(D&&!D.over&&D.ch)D.ch.send({type:
 let theme=LS.get('emhar-theme','auto');
 function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-theme',theme);if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme}
 setTheme(theme);
+/* ---------- Paramètres ---------- */
+const RMK='emhar-rm';let reducedMo=!!LS.get(RMK,0);const applyRM=()=>{if(reducedMo)document.documentElement.dataset.rm='1';else delete document.documentElement.dataset.rm};applyRM();
+const REMK='emhar-rem';let REM=LS.get(REMK,null);if(!REM||typeof REM!=='object')REM={on:false,at:'19:00'};
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+async function remSync(sub){if(!me)return;const p=profile();const body={on:!!REM.on,at:REM.at,today:dayKey(Date.now()),n:p.today,streak:p.streak,updated_at:new Date().toISOString()};if(sub!==undefined)body.sub=sub;
+  try{await authed('/rest/v1/push_subs?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)})}catch(e){}}
+async function remEnable(){
+  if(!me)return'Crée ton compte d’abord.';
+  if(!pushOK())return /iPhone|iPad|iPod/.test(navigator.userAgent)&&!isStandalone()?'Sur iPhone, installe d’abord l’app sur ton écran d’accueil (iOS 16.4 ou plus), puis active le rappel depuis l’app.':'Ce navigateur ne gère pas les notifications.';
+  if(!PWA_OK)return'Les notifications marchent seulement sur le site (twisty12.github.io) ou l’app installée.';
+  let pub='';try{const r=await sbFetch('/rest/v1/app_config?select=value&key=eq.vapid_pub');const d=await r.json();pub=d&&d[0]&&d[0].value||''}catch(e){}
+  if(!pub)return'Le rappel n’est pas encore disponible : réessaie un peu plus tard.';
+  const perm=await Notification.requestPermission();if(perm!=='granted')return'Notifications refusées. Autorise-les dans les réglages du téléphone ou du navigateur.';
+  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)});
+    REM.on=true;LS.set(REMK,REM);await remSync(sub.toJSON());return''}catch(e){return'Impossible d’activer les notifications sur cet appareil.'}}
+function settingsView(){
+  view='settings';clearInterval(timerId);S=null;
+  const row=(ic,t,sub,right,attr='')=>`<div class="sit"${attr}><span class="sic" aria-hidden="true">${ic}</span><span class="stx"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${right||''}</div>`;
+  const tg=(id,on,lab)=>`<button class="tg${on?' on':''}" id="${id}" role="switch" aria-checked="${on}" aria-label="${lab}"></button>`;
+  const seg=(name,opts,cur)=>`<span class="sseg" role="group">${opts.map(([v,l])=>`<button data-${name}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</span>`;
+  app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Accueil</button></div><h1>Paramètres</h1>
+  <h3 class="sh">Compte</h3><div class="sgrp">${me?`${row(SIL(40),esc(me.pseudo),`${me.promo?'Promo '+esc(me.promo)+' · ':''}connecté sur cet appareil`)}
+   <details class="sdet"><summary>${row('✏️','Changer de pseudo','','<span class="chev">›</span>')}</summary><div class="sin">${pseudoForm(me.pseudo)}</div></details>
+   <details class="sdet"${me.pw?'':' open'}><summary>${row('🔑','Mot de passe',me.pw?'Pour retrouver ton compte sur un autre appareil':'<span class="kot">Pas encore de mot de passe : ajoute-en un pour ne pas perdre ton compte</span>','<span class="chev">›</span>')}</summary><div class="sin">${pwForm()}</div></details>`
+   :`${row(SIL(40),'Pas de compte','Crée ton compte ou connecte-toi pour apparaître au classement','<button class="dbtn" id="toacc">Mon compte</button>')}`}</div>
+  <h3 class="sh">Rappel quotidien</h3><div class="sgrp">
+   ${row('🔔','Me rappeler de réviser',`Seulement si l’objectif du jour (${GOAL} questions) n’est pas fait`,tg('remon',REM.on,'Rappel quotidien'))}
+   ${row('🕖','Heure du rappel','',`<input type="time" class="stime" id="remat" value="${esc(REM.at)}" step="900">`)}
+   <p class="snote" id="remmsg">${isStandalone()?'':'Fonctionne avec l’app installée. Sur iPhone : iOS 16.4 ou plus.'} Il faudra autoriser les notifications une fois.</p></div>
+  <h3 class="sh">Apparence</h3><div class="sgrp">
+   ${row('🌗','Thème','',seg('th',[['auto','Auto'],['light','Clair'],['dark','Sombre']],theme))}
+   ${row('✨','Animations réduites','Moins de mouvements et de transitions',tg('rmo',reducedMo,'Animations réduites'))}</div>
+  <h3 class="sh">Défis</h3><div class="sgrp">
+   ${row(myStatus==='busy'?'🟠':'🟢','Statut','En « Occupé », personne ne peut te défier',seg('st',[['online','En ligne'],['busy','Occupé']],myStatus))}</div>
+  <h3 class="sh">Aide</h3><div class="sgrp">
+   <button class="sbtn" id="fbk">${row('💬','Une idée ou un bug ?','','<span class="chev">›</span>')}</button>
+   ${PWA_OK&&!isStandalone()?`<button class="sbtn" id="inst">${row('📲','Installer l’app','Sur ton écran d’accueil','<span class="chev">›</span>')}</button>`:''}
+   <button class="sbtn" id="allnews">${row('📰','Notes de version','Version '+APP_VERSION,'<span class="chev">›</span>')}</button></div>
+  ${me?`<h3 class="sh">Session</h3><div class="sgrp"><button class="sbtn" id="logout">${row('↩️','Se déconnecter de cet appareil','')}</button><button class="sbtn sred" id="leave">${row('🗑️','Supprimer mon compte du classement','')}</button></div>`:''}`;
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  const keep=()=>{const y=window.scrollY;settingsView();window.scrollTo({top:y})};
+  on('back',setup);on('toacc',accountView);on('fbk',feedbackView);on('allnews',newsView);on('inst',()=>{if(instEvt){instEvt.prompt();instEvt=null}else instHelp()});
+  if(me){bindPseudo(me.pseudo);bindPw()}
+  app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.th);keep()});
+  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{myStatus=b.dataset.st;LS.set(STK,myStatus);retrack();keep()});
+  on('rmo',()=>{reducedMo=!reducedMo;LS.set(RMK,reducedMo?1:0);applyRM();keep()});
+  on('remon',async()=>{const m=document.getElementById('remmsg');if(REM.on){REM.on=false;LS.set(REMK,REM);remSync();keep();return}
+    m.textContent='Activation…';const err=await remEnable();if(err){m.innerHTML=`<span class="kot">${esc(err)}</span>`;return}keep();showToastMsg(`Rappel activé à ${REM.at}`)});
+  const at=document.getElementById('remat');if(at)at.onchange=()=>{if(!/^\d\d:\d\d$/.test(at.value))return;REM.at=at.value;LS.set(REMK,REM);remSync()};
+  on('logout',()=>{const b=document.getElementById('logout');if(b.dataset.c!=='1'){b.dataset.c='1';b.querySelector('b').textContent=me.pw?'Confirmer la déconnexion':'Confirmer : sans mot de passe, ce compte sera perdu';return}
+    me=null;LS.set('emhar-me',null);sess=null;LS.set('emhar-sb',null);settingsView()});
+  on('leave',async()=>{const b=document.getElementById('leave');if(b.dataset.c!=='1'){b.dataset.c='1';b.querySelector('b').textContent='Confirmer : supprimer mon compte du classement';return}
+    try{const r=await authed('/rest/v1/players?id=eq.'+pid(),{method:'DELETE'});if(r.ok){me=null;LS.set('emhar-me',null);settingsView()}}catch(e){}});
+  window.scrollTo({top:0});
+}
+
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.54';
+const APP_VERSION='1.55';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2116,19 +2181,20 @@ function paintNews(){
   const b=document.getElementById('allnews');if(b)b.onclick=newsView;
 }
 function newsView(){
-  view='news';clearInterval(timerId);S=null;
+  if(view!=='news')newsFrom=view;view='news';clearInterval(timerId);S=null;
   const patch=(NEWS||[]).filter(n=>n.kind==='patch'),next=(NEWS||[]).filter(n=>n.kind==='avenir');
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Accueil</button></div>
   <h1>Notes de version</h1><p class="sub">Version actuelle : ${APP_VERSION}</p>
   ${next.length?`<h2>À venir</h2><div class="nlist">${next.map(n=>`<div class="nitem"><b>${esc(n.title)}</b>${n.body?`<p>${esc(n.body)}</p>`:''}</div>`).join('')}</div>`:''}
   <h2>Mises à jour</h2><div class="nlist">${patch.map(n=>`<div class="nitem"><span class="lab">Version ${esc(n.version||'')}${n.published_on?' · '+esc(dfr(n.published_on)):''}</span><b>${esc(n.title)}</b>${nbody(n.body)}</div>`).join('')||'<p class="empty neutral">Aucune note pour le moment.</p>'}</div>`;
-  document.getElementById('back').onclick=setup;window.scrollTo({top:0});
+  document.getElementById('back').onclick=newsFrom==='settings'?settingsView:setup;window.scrollTo({top:0});
 }
+let newsFrom='home';
 
 /* ---------- Boîte à idées ---------- */
 let fbKind='idee',fbLast=0;
 function feedbackView(){
-  view='feedback';clearInterval(timerId);S=null;
+  const from=view;view='feedback';clearInterval(timerId);S=null;
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Accueil</button></div>
   <h1>Une idée ou un bug ?</h1><p class="sub">Ton message arrive directement à l'équipe qui fait l'outil. Il n'est pas visible par la promo.</p>
   <form id="fbf" class="pform" style="margin-top:0">
@@ -2140,7 +2206,7 @@ function feedbackView(){
     <button class="go" type="submit">Envoyer</button>
     <p id="fbmsg" class="small-note" role="status"></p>
   </form>`;
-  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('back',setup);
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('back',from==='settings'?settingsView:setup);
   const ta=document.getElementById('fbm'),msg=document.getElementById('fbmsg');
   app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{fbKind=b.dataset.k;const v=ta.value;feedbackView();document.getElementById('fbm').value=v});
   ta.oninput=()=>{document.getElementById('fbc').textContent=ta.value.length+' / 1500';msg.textContent=''};
@@ -2358,7 +2424,7 @@ function setup(keep){const y0=window.scrollY;
   view='home';clearInterval(timerId);S=null;const ln=liveNote;setTimeout(()=>{if(liveNote===ln)liveNote=''},0);
   const K=keys(),exam=cfg.mode==='exam',surv=cfg.mode==='surv',duel=cfg.mode==='duel',split=examSplit(K),sum=surv?1:exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
   app.innerHTML=`
-  <div class="head"><div class="htop"><div><h1>Révisions EMHAR</h1><p class="sub">CMA 2043</p></div><button class="accbtn" id="acc">${SIL(32)}<span>Mon compte</span>${me&&!me.pw?'<span class="qnew" aria-label="Mot de passe à ajouter">!</span>':''}</button></div><div class="hbtn"><button class="ghost small" id="prog">Mes progrès</button><button class="ghost small" id="board">Classement</button><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button></div></div>
+  <div class="head"><div class="htop"><div><h1>Révisions EMHAR</h1><p class="sub">CMA 2043</p></div><button class="accbtn" id="acc"><span class="gear" aria-hidden="true">⚙️</span><span>Paramètres</span>${me&&!me.pw?'<span class="qnew" aria-label="Mot de passe à ajouter">!</span>':''}</button></div><div class="hbtn"><button class="ghost small" id="prog">Mes progrès</button><button class="ghost small" id="board">Classement</button><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button></div></div>
   <div class="rail"></div>
   ${liveNote?`<p class="why mine">${esc(liveNote)}</p>`:''}
   ${profileCard(profile())}
@@ -2397,14 +2463,12 @@ function setup(keep){const y0=window.scrollY;
   ${duel?'':`<button class="go" id="start" ${sum?'':'disabled'}>${surv?`Commencer la survie · ${TESTS[cfg.test].n}`:`Commencer ${TESTS[cfg.test].n} · ${sum} question${sum>1?'s':''}`}</button>
   <p class="summary">${surv?`${SURV_T} s par question`:sum?`Temps global : ${exam?Math.round(sum*PER_Q/60)+' min':mmss(sum*PER_Q)} (${sum} × 75 s)`:'Choisis au moins une question'}</p>`}
   <div class="foot">
-    <button class="fbk" id="fbk"><span class="fbi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span><span><b>Une idée ou un bug ?</b><small>Propose une amélioration ou signale un problème</small></span></button>
     <div id="news"></div>
-    <div class="themes" role="group" aria-label="Thème"><span class="lab">Thème</span>${[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(([v,l])=>`<button class="chip test" data-th="${v}" aria-pressed="${theme===v}">${l}</button>`).join('')}</div>
   </div>
   <p class="credit">Site créé par <b>DE OLIVEIRA</b> · 2643 FS1 CMA<br><span>Version ${APP_VERSION}</span></p>`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   paintNews();loadNews();bindInst();
-  on('prog',progress);on('acc',accountView);on('quests',questsView);on('badges',badgesView);on('board',()=>{lbSort='xp';leaderboard()});on('rkopen',()=>{lbSort='rank';leaderboard()});on('avpick',()=>avatarView(setup));if(duel){bindLobby();if(!lobby)rtStart()}
+  on('prog',progress);on('acc',settingsView);on('quests',questsView);on('badges',badgesView);on('board',()=>{lbSort='xp';leaderboard()});on('rkopen',()=>{lbSort='rank';leaderboard()});on('avpick',()=>avatarView(setup));if(duel){bindLobby();if(!lobby)rtStart()}
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{cfg.test=b.dataset.test;save();setup(true)});
   app.querySelectorAll('[data-inc],[data-dec]').forEach(b=>b.onclick=()=>{const k=b.dataset.inc||b.dataset.dec;cfg.n[k]=Math.max(0,Math.min(total(k),cfg.n[k]+(b.dataset.inc?1:-1)));save();setup(true)});
   app.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>{const k=b.dataset.max;cfg.n[k]=total(k);save();setup(true)});
