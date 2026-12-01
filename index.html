@@ -92,6 +92,8 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .why{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
 .why.mine{background:var(--kobg);border-color:var(--ko)}
 .why .you{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--ko);border-radius:8px;padding:1px 8px;margin-right:8px}
+.cdown{border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 18px;background:var(--card,var(--bg))}.cdh{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}.cdh b{display:block;font-size:20px;margin:2px 0}.cdown .lab{display:block;color:var(--mute);font-size:13px}.cdi{font-size:34px}.cdown .mast{margin:12px 0 6px}.cdt{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}.cdt b,.cdt span{display:block}.cdt span{color:var(--mute);font-size:.9em}
+.abbr{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.92em;line-height:1.5}.abbr p{margin:2px 0}.abbr .abt{display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
 .whynot{margin:12px 0}
 .a.sel{border-color:var(--ink);background:var(--card)}.a.sel .k{background:var(--ink);color:var(--bg)}
 .mgrp{font-size:14px;margin:14px 0 6px;color:var(--mute)}.chip.test{font-weight:600;padding:6px 18px}.chip.test[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -1887,7 +1889,7 @@ function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-t
 setTheme(theme);
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.47';
+const APP_VERSION='1.48';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2141,6 +2143,21 @@ function examSplit(K){
   return K.map(k=>out.find(x=>x.k===k)||{k,n:0});
 }
 function examPick(K){let qs=[];examSplit(K||keys()).forEach(r=>qs=qs.concat(shuffle(BANK.filter(q=>q.c===r.k)).slice(0,r.n)));return shuffle(qs)}
+
+/* ---------- Compte à rebours avant le prochain EMHAR ---------- */
+const EXAM_DATES={E2:'2026-12-03'};
+function countdownCard(){
+  const today=dayKey(Date.now());
+  const nx=Object.entries(EXAM_DATES).filter(([t,d])=>TESTS[t]&&d>=today).sort((a,b)=>a[1]<b[1]?-1:1)[0];if(!nx)return'';
+  const[t,d]=nx,days=Math.round((Date.parse(d+'T12:00:00')-Date.parse(today+'T12:00:00'))/864e5);
+  const st=statsAll(),qs=BANK.filter(q=>TESTS[t].courses.includes(q.c)),seen=qs.filter(q=>st[q.id]).length,rem=qs.length-seen;
+  const date=new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const per=days>0?Math.ceil(rem/days):rem;
+  const tip=days===0?`<b>C’est aujourd’hui, bon courage !</b><span>Relis tes fiches mémo plutôt que de voir de nouvelles questions.</span>`
+    :rem?`<b>Ton rythme : ${per} nouvelle${per>1?'s':''} question${per>1?'s':''} par jour</b><span>pour avoir tout vu ${days>1?'la veille du test':'avant demain'}</span>`
+    :`<b>Tu as vu toutes les questions</b><span>Termine par un test blanc et les questions non maîtrisées.</span>`;
+  return`<div class="cdown"><div class="cdh"><div><span class="lab">Prochain test</span><b>${esc(TESTS[t].n)} ${days===0?'aujourd’hui':days===1?'demain':`dans ${days} jours`}</b><span class="lab">${esc(date)}</span></div><span class="cdi" aria-hidden="true">⏳</span></div>
+  <div class="mast"><i style="width:${seen/qs.length*100}%;background:var(--D)"></i></div><span class="lab">${seen} / ${qs.length} questions vues${rem?` · ${rem} restantes`:''}</span><div class="cdt">${tip}</div></div>`}
 function setup(keep){const y0=window.scrollY;
   view='home';clearInterval(timerId);S=null;const ln=liveNote;setTimeout(()=>{if(liveNote===ln)liveNote=''},0);
   const K=keys(),exam=cfg.mode==='exam',split=examSplit(K),sum=exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
@@ -2149,6 +2166,7 @@ function setup(keep){const y0=window.scrollY;
   <div class="rail"></div>
   ${liveNote?`<p class="why mine">${esc(liveNote)}</p>`:''}
   ${profileCard(profile())}
+  ${countdownCard()}
   ${instCard()}
   <h2>Test</h2>
   <div class="quick">${TKEYS.map(t=>`<button class="chip test" data-test="${t}" aria-pressed="${cfg.test===t}">${TESTS[t].n}</button>`).join('')}</div>
@@ -2300,6 +2318,53 @@ function showCorrection(scroll){
   const nx=document.getElementById('nx');nx.onclick=next;
   if(scroll){nx.focus({preventScroll:true});document.getElementById('fb').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'})}
 }
+/* ---------- Sigles : définition ajoutée automatiquement dans la correction ---------- */
+const ABBR={
+LED:'Light Emitting Diode (diode électroluminescente)',DEL:'Diode ÉlectroLuminescente',OLED:'Organic Light Emitting Diode (LED organique)',QLED:'Quantum dot LED (LED à boîtes quantiques)',
+AOP:'Amplificateur OPérationnel',A0:'Amplification en boucle ouverte de l’AOP',BP:'Bande Passante',
+IB:'Courant de base',IE:'Courant d’émetteur',VBE:'Tension base-émetteur',VCE:'Tension collecteur-émetteur',
+PNP:'Transistor à couches P, N, P',NPN:'Transistor à couches N, P, N',PN:'Jonction entre une zone P et une zone N',PNPN:'Structure à 4 couches P, N, P, N (thyristor)',
+CTN:'Coefficient de Température Négatif',CTP:'Coefficient de Température Positif',VDR:'Voltage Dependent Resistor (varistance)',
+ARINC:'Aeronautical Radio INCorporated',DITS:'Digital Information Transfer System (autre nom de l’ARINC 429)',SSM:'Sign/Status Matrix (signe et état de la donnée)',SDI:'Source/Destination Identifier',
+'MIL-STD-1553':'MILitary STanDard 1553 (norme militaire américaine de bus de données)',DIGIBUS:'DIGItal BUS (bus de données militaire français)',
+AFDX:'Avionics Full DupleX switched ethernet',FDDI:'Fiber Distributed Data Interface',AVDB:'AVionics Digital video Bus (ARINC 818)',STANAG:'STANdardization AGreement (norme OTAN)',OTAN:'Organisation du Traité de l’Atlantique Nord',
+LP:'Ligne de Procédure',LD:'Ligne de Données',LSB:'Least Significant Bit (bit de poids faible)',MSB:'Most Significant Bit (bit de poids fort)',
+CAN:'Convertisseur Analogique-Numérique',CNA:'Convertisseur Numérique-Analogique',
+ROM:'Read Only Memory (mémoire morte)',RAM:'Random Access Memory (mémoire vive)',PROM:'Programmable ROM',CPU:'Central Processing Unit',
+UC:'Unité Centrale',UCT:'Unité Centrale de Traitement',UM:'Unité Mémoire',UE:'Unité d’Échange',UAL:'Unité Arithmétique et Logique',UIC:'Unité d’Interprétation et de Commande',
+NAND:'Porte NON-ET',NOR:'Porte NON-OU',XOR:'Porte OU exclusif',XNOR:'Porte NON-OU exclusif',AND:'Porte ET',OR:'Porte OU',CEI:'Commission Électrotechnique Internationale',ANSI:'American National Standards Institute',
+LVDT:'Linear Variable Differential Transformer',RVDT:'Rotary Variable Differential Transformer',
+SR:'SynchroRécepteur',SDF:'SynchroDiFférentiel',
+PFD:'Primary Flight Display (écran de vol principal)',ND:'Navigation Display',HUD:'Head Up Display (affichage tête haute)',VTH:'Visualisation Tête Haute',
+'E/WD':'Engine / Warning Display (paramètres moteurs et alarmes)',MFD:'Multi Function Display',MCDU:'Multipurpose Control and Display Unit',
+EFIS:'Electronic Flight Instrument System',ECAM:'Electronic Centralized Aircraft Monitoring',EICAS:'Engine Indication and Crew Alerting System',
+CTH:'Collimateur Tête Haute',HLD:'Visualisation tête moyenne (Rafale)',LHD:'Visualisation latérale gauche (Rafale)',RHD:'Visualisation latérale droite (Rafale)',
+LCD:'Liquid Crystal Display (écran à cristaux liquides)',CRT:'Cathode Ray Tube (tube cathodique)',RVB:'Rouge, Vert, Bleu',
+FMS:'Flight Management System',IRS:'Inertial Reference System (centrale inertielle)',GPS:'Global Positioning System',TCAS:'Traffic alert and Collision Avoidance System',
+ACARS:'Aircraft Communication Addressing and Reporting System',VHF:'Very High Frequency',HF:'Haute Fréquence',SATCOM:'SATellite COMmunication',FBW:'Fly By Wire (commandes de vol électriques)',
+BITE:'Built In Test Equipment (auto-test intégré)','P.BIT':'Power-up Built In Test (test à la mise sous tension)','C.BIT':'Continuous Built In Test (test permanent)','I.BIT':'Initiated Built In Test (test lancé à la demande)',
+CMS:'Central Maintenance System',CMC:'Central Maintenance Computer',TPC:'Test Pilote Court',TPL:'Test Pilote Long',TM:'Test Mécanicien',
+URL:'Unité Remplaçable en Ligne',LRU:'Line Replaceable Unit',SB:'Service Bulletin',ASB:'Alert Service Bulletin (toujours obligatoire)',OE:'Ordre d’Exécution',
+AMI:'Avionique Modulaire Intégrée',ADCN:'Avionics Data Communication Network',IOM:'Input/Output Module',CPIOM:'Core Processing Input/Output Module',
+ESD:'ElectroStatic Discharge (décharge électrostatique)',ESDS:'ElectroStatic Discharge Sensitive (sensible aux décharges)',EPA:'Electrostatic Protected Area (zone protégée)',EPI:'Équipements de Protection Individuelle',
+CEM:'Compatibilité ÉlectroMagnétique',EMI:'ElectroMagnetic Interference',IEM:'Impulsion ÉlectroMagnétique',HIRF:'High Intensity Radiated Field',CHRI:'Champ de Radiation Haute Intensité',THT:'Très Haute Tension',
+IR:'InfraRouge',UNLK:'UNLocKed (non verrouillé)',AC:'Alternating Current (courant alternatif)',DC:'Direct Current (courant continu)',
+};
+// Sigles qui changent de sens selon le cours
+const ABBRC={
+SD:{S:'SynchroDétecteur (comparateur)',AF:'System Display (écran des systèmes)',SA:'System Display (écran des systèmes)',def:'System Display (écran des systèmes)'},
+ST:{S:'SynchroTransmetteur'},TX:{S:'Torque Transmitter (synchrotransmetteur)'},TR:{S:'Torque Receiver (synchrorécepteur)'},
+RT:{S:'Résolveur'},RX:{S:'Résolveur'},LS:{BU:'Low Speed (bas débit)'},HS:{BU:'High Speed (haut débit)'},EM:{def:'ÉlectroMagnétiques'},
+IC:{def:'Courant de collecteur',SA:null},ID:{def:null},AT:{def:null},
+};
+function abbrOf(q){
+  const t=[q.q,...q.o,q.x||'',q.r||'',...(q.w||[])].join(' ');
+  const seen=new Set(),out=[];
+  const add=k=>{if(seen.has(k))return;seen.add(k);let d=ABBR[k];if(ABBRC[k]){const c=ABBRC[k];d=k in ABBR?d:(q.c in c?c[q.c]:c.def)}if(d)out.push([k,d])};
+  for(const m of t.matchAll(/\b[PCI]\.BIT\b|(?<![\w\-\/.])[A-Z][A-Z0-9]{0,6}(?:[\-\/][A-Z0-9]+)*(?![\w])/g)){const k=m[0];if(k.includes('/')&&!ABBR[k])k.split('/').forEach(add);else add(k)}
+  return out;
+}
+const abbrHTML=q=>{const a=abbrOf(q);return a.length?`<div class="abbr"><b class="abt">Sigles</b>${a.map(([k,d])=>`<p><b>${esc(k)}</b> : ${esc(d)}</p>`).join('')}</div>`:''};
 function correction(q,chosen,box,order){
   const ok=chosen===q.a,C=COURSES[q.c];
   const letter=oi=>order?'ABC'[order.indexOf(oi)]+' · ':'';
@@ -2307,7 +2372,7 @@ function correction(q,chosen,box,order){
   const good=`<p class="goodbox"><span class="you okt">${ok?'Ta réponse : bonne':'La bonne réponse'}</span><b>${letter(q.a)}${esc(q.o[q.a])}</b></p>`;
   const others=[0,1,2].filter(i=>i!==q.a).sort((a,b)=>(b===chosen)-(a===chosen));
   const whyNot=`<div class="whynot"><b>Pourquoi pas les autres réponses :</b>${others.map(i=>`<p class="why${i===chosen?' mine':''}">${i===chosen?'<span class="you">Ta réponse</span>':''}<b>${letter(i)}${esc(q.o[i])}</b><br>${esc(q.w[i])}</p>`).join('')}</div>`;
-  const inner=`${box?head:''}${good}<p><b>Explication :</b> ${esc(q.x)}</p>${figHTML(q)}${whyNot}<p class="keep">À retenir : ${esc(q.r)}</p><p class="ref">${C.ref} · ${C.n} · page ${q.p}</p>`;
+  const inner=`${box?head:''}${good}<p><b>Explication :</b> ${esc(q.x)}</p>${figHTML(q)}${whyNot}<p class="keep">À retenir : ${esc(q.r)}</p>${abbrHTML(q)}<p class="ref">${C.ref} · ${C.n} · page ${q.p}</p>`;
   return box?`<div class="fb ${ok?'':'ko'}">${inner}</div>`:inner;
 }
 function next(){
