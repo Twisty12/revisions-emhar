@@ -2189,7 +2189,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.60';
+const APP_VERSION='1.61';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2386,7 +2386,7 @@ function promoHTML(Q){const w=Q.weekKey,P0=PROMO&&PROMO.w===w?PROMO:null,pr=Q.pr
   const sum=Math.max(P0.sum,0),pct=Math.min(100,sum/P0.goal*100),fr=n=>n.toLocaleString('fr-FR');
   return`<div class="quests"><div class="qhead"><span class="lab">Nouvel objectif dans ${untilTxt(seasonEnd())}</span></div>
   <div class="qrow ${pr.claimed?'done':pr.can?'ready':''}"><span class="qchk" aria-hidden="true">${pr.reached?'✓':'🎯'}</span><div class="qbody"><span class="qlab">${fr(P0.goal)} questions à toute la promo cette semaine</span><span class="qbar"><i style="width:${pct}%"></i></span>
-  <span class="qmeta"><b>${fr(Math.min(sum,P0.goal))} / ${fr(P0.goal)}</b> · ${P0.n} joueur${P0.n>1?'s':''} y participe${P0.n>1?'nt':''} · ta part : <b>${fr(pr.mine)}</b></span></div>${pr.can?`<button class="qclaim" data-claim="g:${w}">Récupérer +${QXP.promo} XP</button>`:''}</div>
+  <span class="qmeta"><b>${fr(sum)} / ${fr(P0.goal)}</b>${sum>P0.goal?` · <b class="okt">+${fr(sum-P0.goal)}</b> au-delà de l’objectif`:''} · ${P0.n} joueur${P0.n>1?'s':''} y participe${P0.n>1?'nt':''} · ta part : <b>${fr(pr.mine)}</b></span></div>${pr.can?`<button class="qclaim" data-claim="g:${w}">Récupérer +${QXP.promo} XP</button>`:''}</div>
   <p class="qbonus${pr.claimed?' done':''}">${pr.claimed?`✓ Objectif atteint : +${QXP.promo} XP reçus`:pr.reached?(pr.mine?`Objectif atteint ! Récupère tes +${QXP.promo} XP.`:`Objectif atteint ! Réponds à au moins une question cette semaine pour recevoir les +${QXP.promo} XP.`):`Récompense : +${QXP.promo} XP pour chaque joueur qui a participé, si l’objectif est atteint.`}</p>
   <p class="qnote">Un nouvel objectif chaque lundi, adapté au nombre de joueurs de la promo.</p></div>`}
 let qTab=LS.get('emhar-qtab','day'),view_promoLoading=0;
