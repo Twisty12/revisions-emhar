@@ -1666,7 +1666,7 @@ function profile(){
     if(h.mode==='duel'){xp+=h.win?80:20;if(h.win)duelWins++}
     if(h.mode==='vf')xp+=(h.g||0)*5;
     if(h.mode==='exam'&&h.n>=10){const nt=note(h);if(nt===10)pile=1;if(nt>=16&&h.budget&&!h.timeout&&h.used<=h.budget/2)eclair=1}
-    const ev=EV.find(e=>dk>=e.from&&dk<=e.to);if(ev&&xp>xp0)xp+=Math.round((xp-xp0)*((+ev.mult||2)-1));
+    const ev=EV.find(e=>evOn(e,dk));if(ev&&xp>xp0)xp+=Math.round((xp-xp0)*((+ev.mult||2)-1));
   }
   const dk=Object.keys(days).sort();let best=0,cur=0,p=null;
   const uk=[...new Set(dk.concat(Object.keys(QRR.fz)))].sort();
@@ -2250,10 +2250,12 @@ setTheme(theme);
 
 /* ---------- Événements (double XP…) : définis dans Supabase (app_config « events ») ---------- */
 let EVENTS=LS.get('emhar-events',[]);if(!Array.isArray(EVENTS))EVENTS=[];
-function activeEvents(){return EVENTS.filter(e=>e&&e.from&&e.to)}
-const eventNow=()=>{const d=dayKey(Date.now());return activeEvents().find(e=>d>=e.from&&d<=e.to)};
+function activeEvents(){return EVENTS.filter(e=>e&&e.from&&(e.to||Array.isArray(e.dow)))}
+// e.dow : jours de la semaine (0 = dimanche, 6 = samedi) pour un événement récurrent, à partir de e.from
+const evOn=(e,dk)=>dk>=e.from&&(!e.to||dk<=e.to)&&(!Array.isArray(e.dow)||e.dow.includes(new Date(dk+'T12:00:00').getDay()));
+const eventNow=()=>{const d=dayKey(Date.now());return activeEvents().find(e=>evOn(e,d))};
 async function loadEvents(){try{const r=await sbFetch('/rest/v1/app_config?select=value&key=eq.events');if(!r.ok)return;const d=await r.json();const v=d&&d[0]&&d[0].value;const L=v?JSON.parse(v):[];if(Array.isArray(L)&&JSON.stringify(L)!==JSON.stringify(EVENTS)){EVENTS=L;LS.set('emhar-events',L);if(view==='home')setup(true)}}catch(e){}}
-function eventBanner(){const e=eventNow();if(!e)return'';const end=new Date(e.to+'T23:59:00').toLocaleDateString('fr-FR',{weekday:'long'});
+function eventBanner(){const e=eventNow();if(!e)return'';const end=e.to?new Date(e.to+'T23:59:00').toLocaleDateString('fr-FR',{weekday:'long'}):'dimanche';
   return`<div class="evb"><span class="evi" aria-hidden="true">${esc(e.icon||'⚡')}</span><div><b>${esc(e.title||'Double XP')}</b><span>${esc(e.desc||`Toute l’XP compte ${e.mult||2} fois jusqu’à ${end} 23 h 59`)}</span></div></div>`}
 
 /* ---------- Coffre du jour, protections de série, fonds de carte, prestige ---------- */
@@ -2369,7 +2371,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.66';
+const APP_VERSION='1.67';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
