@@ -145,6 +145,23 @@ html[data-fs=small]{zoom:.9}html[data-fs=large]{zoom:1.12}
 .vfhead{display:flex;align-items:center;gap:12px}.vfhead .lab{margin-left:auto}.vfprop{border:2px solid #a855f7;border-radius:14px;padding:12px 14px;margin:6px 0 12px;background:light-dark(#faf5ff,#1f1530)}.vfprop b{display:block;font-size:1.1em;margin-top:4px}
 .vfbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vfb{padding:18px 10px;border-radius:14px;font-size:1.15em;font-weight:800;border:2px solid transparent;color:#fff}.vfb.vt{background:#15803d}.vfb.vf{background:#b91c1c}.vfb:disabled{opacity:.45}.vfb.right{opacity:1;outline:3px solid #22c55e;outline-offset:2px}.vfb.wrong{opacity:1;outline:3px solid #ef4444;outline-offset:2px}
 .vferr{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}.vferr p{margin:0}
+.accbtn.icon{padding:0;width:46px;height:46px;justify-content:center}.accbtn.icon .gear{font-size:21px}
+.tpick{display:flex;gap:8px;margin:4px 0 6px}.qq{margin:16px 0 10px}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mg{display:grid;justify-items:center;gap:4px;padding:12px 4px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:center}.mg span{font-size:22px;line-height:1}.mg b{font-size:13px}.mg[aria-pressed=true]{border:2px solid var(--ink);padding:11px 3px}.mg[aria-disabled=true]{opacity:.45}
+.mdesc{color:var(--mute);font-size:13.5px;margin:10px 2px 12px;min-height:1.2em}
+.cfgd{border:1px solid var(--line);background:var(--card);border-radius:14px;margin:0 0 14px}.cfgd>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer}.cfgd>summary::-webkit-details-marker{display:none}.cfgd>summary b,.cfgd>summary small{display:block}.cfgd>summary small{color:var(--mute);font-size:12.5px}.cfgd .lnk{color:#3b82f6;font-weight:700;font-size:13.5px;white-space:nowrap}.cfgd .lnk:after{content:' ›';display:inline-block;transition:transform .2s}.cfgd[open] .lnk:after{transform:rotate(90deg)}.cfgd[open]>summary{border-bottom:1px solid var(--line)}.cfgd>.course,.cfgd>.quick{margin-left:10px;margin-right:10px}.cfgd>.quick{margin-bottom:10px}
+.ptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.pt{display:grid;justify-items:center;align-content:center;gap:2px;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:center;min-height:62px}.pt b{font-size:16px}.pt span{color:var(--mute);font-size:12px}.pt.goal{grid-auto-flow:column;gap:8px}.pt.goal>span{display:grid;text-align:left}.pt.goal svg{width:40px;height:40px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;justify-content:space-around;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.bnav button{flex:1;max-width:120px;display:grid;justify-items:center;gap:2px;border:0;background:none;color:var(--mute);font-size:11.5px;font-weight:600;padding:4px 0;min-height:48px}.bnav .bi{position:relative;font-size:20px;line-height:1.1;filter:grayscale(.6);opacity:.8}.bnav [aria-current=page]{color:var(--ink);font-weight:800}.bnav [aria-current=page] .bi{filter:none;opacity:1}.bdot{position:absolute;top:-2px;right:-8px;width:9px;height:9px;border-radius:50%;background:#f5b800;border:2px solid var(--card)}
+body.hasnav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}body.hasnav .offbar{bottom:calc(84px + env(safe-area-inset-bottom))}
+.evb.hot{background:linear-gradient(90deg,#9a3412,#ea580c)}.cfgd>.opt{margin:4px 14px 12px}
+.pcard.avprev{display:flex;flex-direction:row;align-items:center;gap:14px;padding:14px 16px;position:sticky;top:6px;z-index:5;margin:6px 0 12px}.avpi{display:grid;gap:3px;min-width:0}.avpi>b{font-size:19px;overflow-wrap:anywhere}.avpf{display:flex;gap:4px;margin-top:2px}
+.avtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 14px;padding:2px}.avtabs::-webkit-scrollbar{display:none}.avtabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}.avtabs.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.avtabs.grid3 button{padding:8px 4px}.avtabs [aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{color:var(--mute);text-align:center;padding:22px 12px;border:1px dashed var(--line);border-radius:14px}
+.rgh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:18px 0 10px}.rgh b{font-size:16px}.rgh small{color:var(--mute);font-size:12.5px}.rdot{width:10px;height:10px;border-radius:50%;align-self:center;flex:none}
+.pov{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.pov .pc{margin:0;display:grid;gap:4px;align-content:start}.pov b{font-size:20px;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}.povw b{font-size:15.5px}.pov small{color:var(--mute);font-size:12.5px}.povw .go{margin-top:6px;width:100%}@media(max-width:380px){.pov{grid-template-columns:minmax(0,1fr)}}
+.lbpin{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:10px 14px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.25)}.lbpin>span:nth-child(2){flex:1;display:grid;min-width:0}.lbpin small{color:var(--mute);font-size:12.5px}.lbpin .rk{font-weight:800;font-size:18px;min-width:26px;text-align:center}.lbpin .val{font-weight:800;white-space:nowrap}
+.lbr.flash{outline:3px solid #f5b800;outline-offset:2px}
 .abbr{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.92em;line-height:1.5}.abbr p{margin:2px 0}.abbr .abt{display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
 .whynot{margin:12px 0}
 .a.sel{border-color:var(--ink);background:var(--card)}.a.sel .k{background:var(--ink);color:var(--bg)}
@@ -1606,33 +1623,40 @@ const gradeIdx=n=>{const i=GRADES.findIndex(g=>g[1]===n);return i<0?0:i};
 const avOf=id=>ICONS.AV.some(a=>a.id===id)?id:'avion';
 // Rangs atteints en fin de saison (débloqués pour toujours)
 function wonRanks(){const S=new Set();rankState().hist.forEach(x=>{if(x.n>0)S.add(rankIdx(x.pr))});return S}
-function ornPicker(){const nq=profile().quests,lr=myLastRank(),won=wonRanks();
+function ornPicker(cadres){const nq=profile().quests,lr=myLastRank(),won=wonRanks();
   const opt=(id,name,sub,html,ok)=>`<button class="ornc" data-orn="${id}" aria-pressed="${myOrn===id}" aria-disabled="${!ok}">${html}<b>${name}</b><small>${sub}</small></button>`;
-  return`<div class="orngrid">${opt('saison','Saison',lr!=null?`Cadre ${RANKS[lr][1]}`:'Pas de rang la saison passée',avDeco(myAv,56,'saison',lr),true)}
+  if(cadres)return`<p class="small-note" style="margin:0 0 10px">Chaque rang atteint à la fin d’une saison classée est gardé pour toujours.</p><div class="orngrid">${opt('saison','Saison',lr!=null?`Cadre ${RANKS[lr][1]}`:'Pas de rang la saison passée',avDeco(myAv,56,'saison',lr),true)}${RANKS.map(([id,n],i)=>opt('r:'+id,n,won.has(i)?'Débloqué':'À atteindre en fin de saison',avDeco(myAv,56,'r:'+id,null),won.has(i))).join('')}</div>`;
+  return`<div class="orngrid">
   ${ORNS.map(([id,n,need])=>opt(id,n,nq>=need?'Débloqué':`${Math.min(nq,need)} / ${need} quêtes`,avDeco(myAv,56,id,null),nq>=need)).join('')}
-  ${opt('aucun','Aucun','Icône seule',avDeco(myAv,56,'aucun',null),true)}</div>
-  <h3 class="sh" style="margin-top:16px">Cadres de saison</h3><p class="small-note" style="margin:0 0 8px">Chaque rang atteint à la fin d’une saison classée est gardé pour toujours.</p>
-  <div class="orngrid">${RANKS.map(([id,n],i)=>opt('r:'+id,n,won.has(i)?'Débloqué':'À atteindre en fin de saison',avDeco(myAv,56,'r:'+id,null),won.has(i))).join('')}</div>`}
+  ${opt('aucun','Aucun','Icône seule',avDeco(myAv,56,'aucun',null),true)}</div>${cadres?`<p class="small-note" style="margin:0 0 10px">Chaque rang atteint à la fin d’une saison classée est gardé pour toujours.</p>
+  <div class="orngrid">${RANKS.map(([id,n],i)=>opt('r:'+id,n,won.has(i)?'Débloqué':'À atteindre en fin de saison',avDeco(myAv,56,'r:'+id,null),won.has(i))).join('')}</div>`:''}`}
+let avTab=LS.get('emhar-avtab','icone');
 function avatarView(back){
   view='avatar';clearInterval(timerId);S=null;
+  const p=profile(),lr=myLastRank(),ownBg=bgOwned();
+  const TABS=[['icone','Icône'],['orn','Ornement'],['cadre','Cadre'],['fond','Fond'],['titre','Titre'],['badges','Badges']];
+  if(!TABS.some(t=>t[0]===avTab))avTab='icone';
+  const body={
+   icone:()=>`<div class="avgrid">${ICONS.AV.map(a=>`<button class="avc" data-av="${a.id}" aria-pressed="${a.id===myAv}">${ICONS.avatar(a.id,64)}<span>${esc(a.n)}</span></button>`).join('')}</div>`,
+   orn:()=>ornPicker(false),
+   cadre:()=>ornPicker(true),
+   fond:()=>`<p class="small-note" style="margin:0 0 10px">Visible sur ta carte d’accueil et dans le classement.</p><div class="bggrid">${[['aucun','Aucun','']].concat(CBG).map(([id,n,src])=>{const ok=id==='aucun'||ownBg.has(id);return`<button class="bgc${bgCls(id)}" data-bg="${id}" aria-pressed="${myBg===id||(id==='aucun'&&!ownBg.has(myBg))}" aria-disabled="${!ok}"><b>${esc(n)}</b><small>${ok?(id==='aucun'?'Fond normal':'Débloqué'):'🔒 '+esc(src)}</small></button>`}).join('')}</div>`,
+   titre:()=>`<p class="small-note" style="margin:0 0 10px">Affiché sous ton pseudo. Débloque-les en jouant.</p>${titlePicker()}`,
+   badges:()=>{const got=earned(p),L=BADGES.filter(b=>got.includes(b[0]));return`<p class="small-note" style="margin:0 0 10px">Jusqu’à 3 badges affichés sur ton profil (${myFav.length} / 3).</p>${L.length?`<div class="favgrid">${L.map(b=>`<button class="favb" data-fav="${b[0]}" aria-pressed="${myFav.includes(b[0])}" title="${esc(b[1])}">${badgeIcon(b,1,52)}<span>${esc(b[1])}</span></button>`).join('')}</div>`:'<p class="empty">Aucun badge pour le moment. Joue pour en débloquer !</p>'}`}};
+  const favs=myFav.map(id=>BADGES.find(b=>b[0]===id)).filter(Boolean);
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Retour</button></div>
-  <h1>Mon profil</h1><p class="sub">Ton icône, ton ornement et ton titre apparaissent sur ta carte et dans le classement de la promo.</p>
-  <h2>Ornement</h2>${ornPicker()}
-  <h2>Fond de carte</h2><p class="small-note" style="margin:-4px 0 10px">Visible sur ta carte d’accueil et dans le classement.</p>
-  <div class="bggrid">${(()=>{const own=bgOwned();return[['aucun','Aucun','']].concat(CBG).map(([id,n,src])=>{const ok=id==='aucun'||own.has(id);return`<button class="bgc${bgCls(id)}" data-bg="${id}" aria-pressed="${myBg===id||(id==='aucun'&&!own.has(myBg))}" aria-disabled="${!ok}"><b>${esc(n)}</b><small>${ok?(id==='aucun'?'Fond normal':'Débloqué'):'🔒 '+esc(src)}</small></button>`}).join('')})()}</div>
-  <h2>Titre</h2><p class="small-note" style="margin:-4px 0 10px">Affiché sous ton pseudo. Débloque-les en jouant.</p>${titlePicker()}
-  <h2>Badges mis en avant</h2><p class="small-note" style="margin:-4px 0 10px">Choisis jusqu’à 3 badges affichés sur ton profil (${myFav.length} / 3).</p>
-  ${(()=>{const got=earned(profile()),L=BADGES.filter(b=>got.includes(b[0]));return L.length?`<div class="favgrid">${L.map(b=>`<button class="favb" data-fav="${b[0]}" aria-pressed="${myFav.includes(b[0])}" title="${esc(b[1])}">${badgeIcon(b,1,52)}<span>${esc(b[1])}</span></button>`).join('')}</div>`:'<p class="small-note">Aucun badge pour le moment.</p>'})()}
-  <h2>Icône</h2>
-  <div class="avgrid">${ICONS.AV.map(a=>`<button class="avc" data-av="${a.id}" aria-pressed="${a.id===myAv}">${ICONS.avatar(a.id,64)}<span>${esc(a.n)}</span></button>`).join('')}</div>`;
+  <h1>Mon profil</h1>
+  <div class="avprev pcard${myBgCls()}">${avDeco(myAv,76,myOrn,lr)}<div class="avpi"><b>${esc(me?.pseudo||'Moi')}</b>${titleTag(curTitle(p))}<span class="lab">${esc(p.grade)}${p.prest?` · ${prestTag(p.prest)}`:''}</span>${favs.length?`<div class="avpf">${favs.map(b=>badgeIcon(b,1,28)).join('')}</div>`:''}</div></div>
+  <div class="avtabs grid3" role="tablist">${TABS.map(([k,l])=>`<button role="tab" data-avt="${k}" aria-selected="${avTab===k}">${l}</button>`).join('')}</div>
+  <div class="avbody">${body[avTab]()}</div>`;
   const keep=()=>{const y=window.scrollY;avatarView(back);window.scrollTo({top:y})};
+  app.querySelectorAll('[data-avt]').forEach(b=>b.onclick=()=>{avTab=b.dataset.avt;LS.set('emhar-avtab',avTab);keep()});
   app.querySelectorAll('[data-orn]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;myOrn=b.dataset.orn;LS.set(ORK,myOrn);pushStats();keep()});
   app.querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;myTitle=b.dataset.title;LS.set(TTK,myTitle);pushStats();keep()});
   app.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;myBg=b.dataset.bg;LS.set(CBK,myBg);pushStats();keep()});
   app.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const id=b.dataset.fav;if(myFav.includes(id))myFav=myFav.filter(x=>x!==id);else{if(myFav.length>=3)myFav.shift();myFav.push(id)}LS.set(FBK,myFav);pushStats();keep()});
   document.getElementById('back').onclick=()=>back();
   app.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{myAv=b.dataset.av;LS.set(AVK,myAv);pushStats();keep()});
-  window.scrollTo({top:0});
 }
 /* ---------- Récompenses : XP, grades, série de jours, objectif du jour, succès ---------- */
 // Paliers prévus pour ~30 EMHAR : environ 6 000 XP par EMHAR pour un élève assidu, grade maximal vers la fin de la formation
@@ -1810,7 +1834,7 @@ function badgeModal(b,on,t){
 const SECRET_ICO=n=>`<span class="bsecret" style="width:${n}px;height:${n}px" aria-hidden="true">?</span>`;
 const btile=(b,on,t)=>b[5]&&!on?`<button class="btile" data-b="${b[0]}">${SECRET_ICO(84)}<b>Succès secret</b><small>À découvrir</small></button>`:`<button class="btile ${on?'got':''}" data-b="${b[0]}">${badgeIcon(b,on,84)}<b>${esc(b[1])}</b><small>${on?'Obtenu':'À débloquer'}</small></button>`;
 function badgeIcon(b,on,size=48){return ICONS.badge(b[0],size,!on)}
-function ring(v){const r=20,c=2*Math.PI*r,f=Math.min(1,v/GOAL);return `<svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="${r}" stroke="var(--line)"/><circle cx="24" cy="24" r="${r}" stroke="${f>=1?'var(--ok)':'var(--D)'}" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 24 24)"/></svg>`}
+function ring(v){const r=20,c=2*Math.PI*r,f=Math.min(1,v/GOAL);return `<svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="${r}" stroke="var(--line)"/><circle cx="24" cy="24" r="${r}" stroke="var(--ok)" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 24 24)"/></svg>`}
 function rankStrip(){const st=rankState(),b=rankBar(st);
   return `<button class="rstrip rl-${RANKS[st.ri][0]}" id="rkopen">${ICONS.rank(RANKS[st.ri][0],44)}<span class="rs-t"><span class="lab">Mode classé · fin de saison dans ${untilTxt(seasonEnd())}</span><b>${RANKS[st.ri][1]} · ${st.pr} PR</b><span class="xpb"><i style="width:${b.pct}%"></i></span><span class="lab">${b.next?`${b.next[2]-st.pr} PR avant ${b.next[1]}`:'Rang maximal'} · ${Math.min(st.today,RANK_DAY)}/${RANK_DAY} test${RANK_DAY>1?'s':''} classés aujourd’hui</span></span></button>`}
 
@@ -1844,12 +1868,25 @@ function profileCard(p){
   return `<div class="pcard${myBgCls()}">
    <div class="pg"><button class="avbtn" id="avpick" aria-label="Changer mon icône, mon ornement et mon titre">${avDeco(myAv,58,myOrn,lr)}<span class="avedit" aria-hidden="true">✎</span></button>
     <div><span class="lab">Grade</span><b>${esc(p.grade)}</b>${titleTag(curTitle(p))}<div class="xpb"><i style="width:${pct}%"></i></div><span class="lab">${p.gx} XP${p.next?` · ${p.next[0]-p.gx} XP avant ${esc(p.next[1])}`:' · grade maximal'}${p.prest?` · ${prestTag(p.prest)}`:''}</span></div>${ICONS.galon(p.gi,72)}</div>
-   <div class="pstats">
-    <div><span class="lab">Série</span><b>🔥 ${p.streak} jour${p.streak>1?'s':''}</b></div>
-    <div class="goal">${ring(p.today)}<div><span class="lab">Objectif du jour</span><b>${Math.min(p.today,GOAL)} / ${GOAL}</b></div></div>
-    <button class="ghost small" id="badges">Succès ${got}/${BADGES.length}</button>
+   <div class="ptiles">
+    <div class="pt"><b>🔥 ${p.streak} j</b><span>Série${shieldsLeft()?` · 🛡️${shieldsLeft()}`:''}</span></div>
+    <div class="pt goal">${ring(p.today)}<span><b>${Math.min(p.today,GOAL)}/${GOAL}</b><span>Objectif</span></span></div>
+    <button class="pt" id="badges"><b>🏅 ${got}/${BADGES.length}</b><span>Succès</span></button>
    </div>${rankStrip()}</div>`;
 }
+let bFilt='all';
+const RARITY=[['leg','Légendaire','moins de 5 % de la promo','#f59e0b'],['epi','Épique','5 à 20 % de la promo','#a855f7'],['rare','Rare','20 à 50 % de la promo','#3b82f6'],['com','Commun','plus de 50 % de la promo','#94a3b8']];
+function badgeRarity(id){const rows=lbCache;if(!rows||rows.length<3)return null;const k=rows.filter(r=>(r.badges||[]).includes(id)).length/rows.length*100;return k<5?'leg':k<20?'epi':k<50?'rare':'com'}
+function badgeGroups(got,bd){
+  const keep=b=>bFilt==='all'||(bFilt==='got'?got.has(b[0]):!got.has(b[0]));
+  const sec=BADGES.filter(b=>b[5]&&keep(b)),norm=BADGES.filter(b=>!b[5]&&keep(b));
+  const tiles=L=>`<div class="btiles">${L.map(b=>btile(b,got.has(b[0]),bd[b[0]])).join('')}</div>`;
+  const head=(n,sub,c,L)=>`<div class="rgh"><span class="rdot" style="background:${c}"></span><b>${n}</b><small>${L.filter(b=>got.has(b[0])).length}/${L.length} · ${sub}</small></div>`;
+  let out='';
+  if(!lbCache||lbCache.length<3)out=norm.length?tiles(norm):'';
+  else for(const [k,n,sub,c] of RARITY){const L=norm.filter(b=>badgeRarity(b[0])===k);if(L.length)out+=head(n,sub,c,L)+tiles(L)}
+  if(sec.length)out+=head('Secrets','à toi de les trouver','#6d28d9',sec)+tiles(sec);
+  return out||`<p class="empty">${bFilt==='got'?'Aucun badge obtenu pour le moment.':'Tu as tout débloqué, bravo !'}</p>`}
 function badgesView(){
   view='badges';clearInterval(timerId);S=null;
   const p=profile(),got=new Set(earned(p)),bd=badgeDates(true);
@@ -1859,8 +1896,13 @@ function badgesView(){
   ${!p.next&&p.prest<10?`<div class="prestbox"><b>Grade maximal atteint !</b><span>Passe prestige : ton XP de grade repart à zéro, tu gagnes une étoile ★${p.prest?'':' et le fond de carte « Or »'}. Ton XP totale au classement ne change pas. Au 10ᵉ prestige : Maître prestige 👑.</span><button class="go" id="prest">Passer prestige ${p.prest+1}</button></div>`:''}
   <h2>Grades</h2><div class="grades">${GRADES.map((g,i)=>`<div class="${i<=p.gi?'gok':''}">${ICONS.galon(i,84)}<b>${esc(g[1])}</b><span>${g[0]} XP</span></div>`).join('')}</div>
   <p class="small-note">Bonne réponse : 10 XP · question ratée avant puis réussie : +5 XP · test blanc terminé : 50 XP, ou 100 XP avec 12/20 ou plus.</p>
-  <h2>Badges</h2><p class="small-note">Touche un badge pour le voir en grand.</p><div class="btiles">${BADGES.map(b=>btile(b,got.has(b[0]),bd[b[0]])).join('')}</div>`;
-  app.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{const b=BADGES.find(y=>y[0]===x.dataset.b);badgeModal(b,got.has(b[0]),bd[b[0]])});
+  <h2>Badges</h2>
+  <div class="avtabs grid3" role="tablist">${[['all','Tous'],['got','Obtenus'],['todo','À débloquer']].map(([k,l])=>`<button role="tab" data-bf="${k}" aria-selected="${bFilt===k}">${l}</button>`).join('')}</div>
+  <div id="bgroups">${badgeGroups(got,bd)}</div>`;
+  app.querySelectorAll('[data-bf]').forEach(x=>x.onclick=()=>{bFilt=x.dataset.bf;app.querySelectorAll('[data-bf]').forEach(y=>y.setAttribute('aria-selected',y===x));document.getElementById('bgroups').innerHTML=badgeGroups(got,bd);bindB()});
+  const bindB=()=>app.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{const b=BADGES.find(y=>y[0]===x.dataset.b);badgeModal(b,got.has(b[0]),bd[b[0]])});
+  if(!lbCache)loadBoard().then(()=>{if(view==='badges'){document.getElementById('bgroups').innerHTML=badgeGroups(got,bd);bindB()}}).catch(()=>{});
+  bindB();
   {const pb=document.getElementById('prest');if(pb)pb.onclick=()=>{if(pb.dataset.c!=='1'){pb.dataset.c='1';pb.textContent='Confirmer : passer prestige';return}doPrestige()}}
   document.getElementById('back').onclick=setup;{const a=document.getElementById('avpick');if(a)a.onclick=()=>avatarView(badgesView)}window.scrollTo({top:0});
 }
@@ -2018,9 +2060,13 @@ async function leaderboard(){
     <span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span><span class="lbav">${r.id===mine?avDeco(myAv,44,myOrn,myLastRank()):avDeco(avOf(r.avatar),44,r.ornament,lastRankOf(r))}${stDot(r.id)}</span>
     <span class="who"><b>${esc(r.pseudo)}${r.id===mine?' (toi)':''} ${prestTag(r.id===mine?profile().prest:+r.prestige||0)}</b>${titleTag(r.id===mine?curTitle():r.title)}<small>${lbPromo==='all'&&r.promo?'Promo '+esc(r.promo)+' · ':''}${esc(r.grade||'')} · ${(r.badges||[]).length} badge${(r.badges||[]).length>1?'s':''}</small></span>
     ${lbSort==='rank'?ICONS.rank(RANKS[rankIdx(r._pr)][0],38):ICONS.galon(gradeIdx(r.grade),36)}<span class="val">${lbSort==='rank'?`${r._pr}<small> PR</small>`:lbSort==='xp'?`${r.xp}<small> XP</small>`:lbSort==='best_exam'?(r.best_exam==null?'—':fr(+r.best_exam)+'<small> /20</small>'):lbSort==='surv_best'?`${r.surv_best||0}<small> d’affilée</small>`:`${r.best_streak||0}<small> j</small>`}</span></button>`).join('')}</div>`:'<p class="empty neutral">Personne n’a encore rejoint le classement. Sois le premier !</p>'}
+  ${(()=>{const i=rows.findIndex(r=>r.id===mine);if(i<0)return'';const r=rows[i],v=x=>lbSort==='rank'?x._pr:lbSort==='xp'?x.xp:+(x[key]??0),u=lbSort==='rank'?'PR':lbSort==='xp'?'XP':lbSort==='surv_best'?'questions':'points';
+    const gap=i>0?Math.max(1,Math.round((v(rows[i-1])-v(r))*10)/10+(lbSort==='best_exam'?0:1)):0;
+    return`<button class="lbpin" id="lbpin"><span class="rk">${i+1}</span><span><b>Ta place : ${i+1}ᵉ sur ${rows.length}</b><small>${i===0?'Tu es en tête, garde ta place !':lbSort==='best_exam'?`${fr(v(rows[i-1]))} /20 pour égaler la ${i}ᵉ place`:`${gap} ${u} avant la ${i}ᵉ place`}</small></span><span class="val">${v(r)}<small> ${u==='questions'?'':u}</small></span></button>`})()}
 `;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   on('back',setup);on('toacc',accountView);
+  on('lbpin',()=>{const e=app.querySelector('.lbr.me');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1200)}});
   app.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{lbSort=b.dataset.sort;leaderboard()});
   app.querySelectorAll('[data-promo]').forEach(b=>b.onclick=()=>{lbPromo=b.dataset.promo;leaderboard()});
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>playerView(rows.find(r=>r.id===b.dataset.p),rows));
@@ -2258,7 +2304,7 @@ const evOn=(e,dk)=>dk>=e.from&&(!e.to||dk<=e.to)&&(!Array.isArray(e.dow)||e.dow.
 const eventNow=()=>{const d=dayKey(Date.now());return activeEvents().find(e=>evOn(e,d))};
 async function loadEvents(){try{const r=await sbFetch('/rest/v1/app_config?select=value&key=eq.events');if(!r.ok)return;const d=await r.json();const v=d&&d[0]&&d[0].value;const L=v?JSON.parse(v):[];if(Array.isArray(L)&&JSON.stringify(L)!==JSON.stringify(EVENTS)){EVENTS=L;LS.set('emhar-events',L);if(view==='home')setup(true)}}catch(e){}}
 function eventBanner(){const e=eventNow();if(!e)return'';const end=e.to?new Date(e.to+'T23:59:00').toLocaleDateString('fr-FR',{weekday:'long'}):'dimanche';
-  return`<div class="evb"><span class="evi" aria-hidden="true">${esc(e.icon||'⚡')}</span><div><b>${esc(e.title||'Double XP')}</b><span>${esc(e.desc||`Toute l’XP compte ${e.mult||2} fois jusqu’à ${end} 23 h 59`)}</span></div></div>`}
+  return`<div class="evb${(+e.mult||2)>=3?' hot':''}"><span class="evi" aria-hidden="true">${esc(e.icon||'⚡')}</span><div><b>${esc(e.title||'Double XP')}</b><span>${esc(e.desc||`Toute l’XP compte ${e.mult||2} fois jusqu’à ${end} 23 h 59`)}</span></div></div>`}
 
 /* ---------- Coffre du jour, protections de série, fonds de carte, prestige ---------- */
 const CBG=[['carbone','Carbone','coffre'],['camo','Camouflage','coffre'],['ciel','Ciel','coffre'],['piste','Piste','coffre'],['coucher','Coucher de soleil','coffre'],['nuit','Nuit étoilée','25 quêtes'],['or','Or','1er prestige']];
@@ -2274,11 +2320,12 @@ function applyShields(){const days={};P.history.forEach(h=>{if((h.res||[]).lengt
 function chestRoll(d){const r=qRand('coffre'+d+(pid()||'x'))(),own=bgOwned(),free=CBG.filter(x=>x[2]==='coffre'&&!own.has(x[0]));
   if(free.length&&r<.15)return{t:'bg',v:free[Math.floor(qRand('bg'+d)()*free.length)][0]};
   if(r<.3)return{t:'shield'};return{t:'xp',v:[50,75,75,100,100,150][Math.floor(qRand('xp'+d+(pid()||''))()*6)]}}
+const CHEST_SVG=(n=28)=>`<svg viewBox="0 0 32 32" width="${n}" height="${n}" aria-hidden="true"><path d="M4 14v-2a8 6 0 0 1 8-6h8a8 6 0 0 1 8 6v2z" fill="#a0522d"/><rect x="4" y="14" width="24" height="13" rx="2" fill="#8b4513"/><path d="M4 14h24" stroke="#f2b632" stroke-width="2.2"/><path d="M10 6.4V27M22 6.4V27" stroke="#f2b632" stroke-width="2.2"/><rect x="13.5" y="12" width="5" height="6" rx="1.2" fill="#f2b632"/><circle cx="16" cy="15" r="1" fill="#3a2410"/></svg>`;
 const chestToday=()=>!QRR.ch[dayKey(Date.now())];
-function chestCard(){if(!chestToday())return'';return`<button class="chest" id="chest"><span class="chi" aria-hidden="true">🎁</span><span><b>Coffre du jour</b><small>À ouvrir une fois par jour</small></span><span class="chgo">Ouvrir</span></button>`}
+function chestCard(){if(!chestToday())return'';return`<button class="chest" id="chest"><span class="chi">${CHEST_SVG(32)}</span><span><b>Coffre du jour</b><small>À ouvrir une fois par jour</small></span><span class="chgo">Ouvrir</span></button>`}
 function openChest(){const d=dayKey(Date.now());if(QRR.ch[d])return;const g0=profile().gi,c=chestRoll(d);QRR.ch[d]=c;LS.set(QRK,QRR);pushStats();pushHistory();buzz(true);
   const txt=c.t==='xp'?[`+${c.v} XP`,'Ajoutés à ton total']:c.t==='shield'?['🛡️ Protection de série','Si tu oublies de réviser un jour, ta série est sauvée automatiquement']:[`Fond de carte « ${(CBG.find(x=>x[0]===c.v)||[,''])[1]} »`,'À choisir dans Mon profil (touche ton icône)'];
-  const m=invModal(`<div class="chopen" aria-hidden="true">🎁</div><h2>${esc(txt[0])}</h2><p>${esc(txt[1])}</p>${c.t==='bg'?`<div class="cbgprev${bgCls(c.v)}"></div>`:''}<div class="btns"><button class="go" id="chok">Super !</button></div>`);
+  const m=invModal(`<div class="chopen">${CHEST_SVG(72)}</div><h2>${esc(txt[0])}</h2><p>${esc(txt[1])}</p>${c.t==='bg'?`<div class="cbgprev${bgCls(c.v)}"></div>`:''}<div class="btns"><button class="go" id="chok">Super !</button></div>`);
   document.getElementById('chok').onclick=()=>{m.remove();setup(true)}}
 const prestTag=n=>n>=10?'<span class="prest" title="Maître prestige">👑 Maître prestige</span>':n?`<span class="prest" title="Prestige ${n}">${'★'.repeat(n)}</span>`:'';
 function doPrestige(){const p=profile();if(p.next||p.prest>=10)return;QRR.pg.push(p.xp);LS.set(QRK,QRR);pushStats();pushHistory();postEvent(p.prest+1>=10?'est devenu **Maître prestige**':`est passé **Prestige ${p.prest+1}**`);badgesView()}
@@ -2303,6 +2350,17 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 function feedHTML(){return FEED.length?`<div class="feed"><h3 class="sh" style="margin:0 0 6px">Dans la promo</h3>${FEED.map(e=>`<div class="fe">${ICONS.avatar(avOf(e.avatar),32)}<span><button class="flink fp" data-fp="${esc(e.pseudo)}">${esc(e.pseudo)}</button> ${feedTxt(e.text)}<small class="fago">${agoTxt(Date.parse(e.created_at))}</small></span>${e.id?`<button class="clap${MYCLAP.has(e.id)?' on':''}" data-clap="${e.id}" aria-pressed="${MYCLAP.has(e.id)}" aria-label="Applaudir">👏${e.claps?' '+e.claps:''}</button>`:''}</div>`).join('')}</div>`:''}
 function paintFeed(){const b=document.getElementById('feedbox');if(b&&view==='home')b.innerHTML=feedHTML()}
 setInterval(()=>{if(view==='home'&&document.visibilityState==='visible')loadFeed()},60000);
+
+
+/* ---------- Barre de navigation (bas de l'écran) ---------- */
+const NAVV={home:'home',progress:'prog',board:'board',player:'board',quests:'quest',avatar:'me',badges:'home'};
+function navPaint(){let n=document.getElementById('bnav');const act=NAVV[view];const show=!!act||['settings','news','feedback','account'].includes(view);
+  document.body.classList.toggle('hasnav',show);if(!show){if(n)n.remove();return}
+  if(!n){n=document.createElement('nav');n.id='bnav';n.className='bnav';n.setAttribute('aria-label','Navigation');document.body.appendChild(n);
+    n.onclick=e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;if(k==='home')setup();else if(k==='prog')progress();else if(k==='board'){lbSort='xp';leaderboard()}else if(k==='quest')questsView();else if(k==='me'){avatarView(setup);window.scrollTo({top:0})}navPaint()}}
+  const q=questsNew();const key=act+'|'+q;if(n.dataset.k===key)return;n.dataset.k=key;
+  n.innerHTML=[['home','🏠','Accueil'],['prog','📈','Progrès'],['board','🏆','Classement'],['quest','🎯','Quêtes'],['me','👤','Profil']].map(([k,i,l])=>`<button data-nav="${k}" ${act===k?'aria-current="page"':''}><span class="bi" aria-hidden="true">${i}${k==='quest'&&q?'<i class="bdot"></i>':''}</span>${l}</button>`).join('')}
+setInterval(navPaint,250);
 
 /* ---------- Paramètres ---------- */
 const FSK='emhar-fs';let fsz=LS.get(FSK,'normal');const applyFS=()=>{document.documentElement.dataset.fs=fsz};applyFS();
@@ -2373,7 +2431,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.68';
+const APP_VERSION='1.69';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2665,52 +2723,42 @@ function countdownCard(){
     :`<b>Tu as vu toutes les questions</b><span>Termine par un test blanc et les questions non maîtrisées.</span>`;
   return`<div class="cdown"><div class="cdh"><div><span class="lab">Prochain test</span><b>${esc(TESTS[t].n)} ${days===0?'aujourd’hui':days===1?'demain':`dans ${days} jours`}</b><span class="lab">${esc(date)}</span></div><span class="cdi" aria-hidden="true">⏳</span></div>
   <div class="mast"><i style="width:${seen/qs.length*100}%;background:var(--D)"></i></div><span class="lab">${seen} / ${qs.length} questions vues${rem?` · ${rem} restantes`:''}</span><div class="cdt">${tip}</div></div>`}
+const dueList=()=>{const st=statsAll();return Object.entries(st).filter(([,s])=>isDue(s)).map(([id])=>BY_ID[id]).filter(q=>q&&TESTS[cfg.test].courses.includes(q.c))};
 function setup(keep){const y0=window.scrollY;
   view='home';clearInterval(timerId);S=null;const ln=liveNote;setTimeout(()=>{if(liveNote===ln)liveNote=''},0);
   const K=keys(),exam=cfg.mode==='exam',surv=cfg.mode==='surv',duel=cfg.mode==='duel',vf=cfg.mode==='vf',split=examSplit(K),sum=surv||vf?1:exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
   app.innerHTML=`
-  <div class="head"><div class="htop"><div><h1>Révisions EMHAR</h1><p class="sub">CMA 2043</p></div><button class="accbtn" id="acc"><span class="gear" aria-hidden="true">⚙️</span><span>Paramètres</span>${me&&!me.pw?'<span class="qnew" aria-label="Mot de passe à ajouter">!</span>':''}</button></div><div class="hbtn"><button class="ghost small" id="prog">Mes progrès</button><button class="ghost small" id="board">Classement</button><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button></div></div>
-  <div class="rail"></div>
+  <div class="head"><div class="htop"><div><h1>Révisions EMHAR</h1><p class="sub">CMA 2043</p></div><button class="accbtn icon" id="acc" aria-label="Paramètres"><span class="gear" aria-hidden="true">⚙️</span>${me&&!me.pw?'<span class="qnew" aria-label="Mot de passe à ajouter">!</span>':''}</button></div></div>
   ${liveNote?`<p class="why mine">${esc(liveNote)}</p>`:''}
   ${eventBanner()}
   ${profileCard(profile())}
   ${chestCard()}
   ${countdownCard()}
   ${instCard()}
-  <h2>Test</h2>
-  <div class="quick">${TKEYS.map(t=>`<button class="chip test" data-test="${t}" aria-pressed="${cfg.test===t}">${TESTS[t].n}</button>`).join('')}</div>
-  <h2>Mode</h2>
-  <div class="modes">
-    <button class="mode" data-mode="train" aria-pressed="${cfg.mode==='train'}"><b>🎯 Entraînement</b><span>Correction détaillée après chaque question validée</span></button>
-    <button class="mode" data-mode="exam" aria-pressed="${cfg.mode==='exam'}"><b>📝 Test blanc</b><span>Conditions réelles : ${examN()} questions, ${Math.round(examN()*PER_Q/60)} min, correction à la fin</span></button>
-    <button class="mode" data-mode="surv" aria-pressed="${cfg.mode==='surv'}"><b>💀 Survie</b><span>Jusqu’à la première erreur${survBest(cfg.test)?` · record : ${survBest(cfg.test)}`:''}</span></button>
-    <button class="mode" data-mode="vf" aria-pressed="${cfg.mode==='vf'}"><b>⚡ Vrai ou faux</b><span>${VF_N} affirmations, ${VF_T} s chacune${vfBest(cfg.test)?` · record : ${vfBest(cfg.test)}/${VF_N}`:''}</span></button>
-    <button class="mode" data-mode="duel" aria-pressed="${cfg.mode==='duel'}"><b>⚔️ Défis</b><span id="onlineN">${(()=>{const n=Object.values(ONLINE).filter(p=>p.id!==pid()&&p.st==='online').length;return n?`🟢 ${n} en ligne`:'Personne en ligne'})()}</span></button>
-  </div>
-  ${cfg.mode==='train'?`<label class="opt"><input type="checkbox" id="chrono" ${cfg.chrono?'checked':''}> Activer le temps global en entraînement (mis en pause pendant la lecture des corrections)</label>`:''}
+  <div class="tpick" role="group" aria-label="Test">${TKEYS.map(t=>`<button class="chip test" data-test="${t}" aria-pressed="${cfg.test===t}">${TESTS[t].n}</button>`).join('')}</div>
+  <h2 class="qq">Que veux-tu faire ?</h2>
+  <div class="mgrid">${(()=>{const dueN=dueList().length;return[['train','🎯','Entraînement'],['exam','📝','Test blanc'],['surv','💀','Survie'],['vf','⚡','Vrai ou faux'],['duel','⚔️','Défis'],['due','🔁',`À revoir${dueN?` (${dueN})`:''}`]].map(([m,i,l])=>`<button class="mg" data-mode="${m}" aria-pressed="${cfg.mode===m}" ${m==='due'&&!dueN?'aria-disabled="true"':''}><span aria-hidden="true">${i}</span><b>${l}</b></button>`).join('')})()}</div>
+  <p class="mdesc">${({train:'Correction détaillée après chaque question validée.',exam:`Conditions réelles : ${examN()} questions, ${Math.round(examN()*PER_Q/60)} min, correction à la fin.`,surv:`Jusqu’à la première erreur, ${SURV_T} s par question${survBest(cfg.test)?` · ton record : ${survBest(cfg.test)}`:''}.`,vf:`${VF_N} affirmations, ${VF_T} s chacune${vfBest(cfg.test)?` · ton record : ${vfBest(cfg.test)}/${VF_N}`:''}.`,duel:`<span id="onlineN">${(()=>{const n=Object.values(ONLINE).filter(p=>p.id!==pid()&&p.st==='online').length;return n?`🟢 ${n} en ligne`:'Personne en ligne'})()}</span> · défie un joueur en direct.`})[cfg.mode]||''}</p>
+
 
 
   ${vf?`
-  <h2>Vrai ou faux</h2>
-  <p class="small-note">Une question et une réponse proposée : est-ce la bonne ? ${VF_N} affirmations tirées de tous les cours de l’${esc(TESTS[cfg.test].n)}, ${VF_T} s pour chacune. Parfait pour réviser vite.</p>
-  <div class="srbox"><div><b>${vfBest(cfg.test)?`Ton record : ${vfBest(cfg.test)} / ${VF_N}`:'Pas encore de record'}</b><span>+5 XP par bonne réponse</span></div></div>
+  <div class="srbox"><div><b>${vfBest(cfg.test)?`Ton record : ${vfBest(cfg.test)} / ${VF_N}`:'Pas encore de record'}</b><span>+5 XP par bonne réponse · ${esc(TESTS[cfg.test].n)}</span></div></div>
 `:duel?`
-  <h2>Défis en direct</h2>
   <div id="lobby">${lobbyHTML()}</div>
 `:surv?`
-  <h2>Mode survie</h2>
-  <p class="small-note">Des questions au hasard de tous les cours de l’${esc(TESTS[cfg.test].n)}, avec ${SURV_T} s par question. La partie s’arrête à la première erreur ou si le temps est écoulé. Ton record compte dans le classement « Survie ».</p>
   <div class="srbox"><div><b>${survBest(cfg.test)?`Ton record : ${survBest(cfg.test)} bonnes réponses d’affilée`:'Pas encore de record'}</b><span>${esc(TESTS[cfg.test].n)}</span></div></div>
 `:exam?`
-  <h2>Questions par cours</h2>
+  <details class="cfgd"${LS.get('emhar-cfgopen',0)?' open':''}><summary><span><b>${sum} questions · répartition DSAE</b><small>${esc(TESTS[cfg.test].mod||TESTS[cfg.test].n)}</small></span><span class="lnk">Détails</span></summary>
   <p class="small-note">${sum} questions${TESTS[cfg.test].real?', comme le vrai test':''}, réparties selon le guide DSAE (${esc(TESTS[cfg.test].mod||'')}).${split.some(r=>!r.n)?` Pas de question au test pour ${split.filter(r=>!r.n).map(r=>esc(COURSES[r.k].n)).join(', ')} (entraînement seulement).`:''} Test classé (${Math.min(rankState().today,RANK_DAY)}/${RANK_DAY} aujourd’hui). Quitter la page pendant le test le compte comme rendu.</p>
-  ${split.filter(r=>r.n).map(r=>`<div class="course cfix"><span class="dot" style="background:${COURSES[r.k].c}"></span><div><b>${COURSES[r.k].n}</b><small>${COURSES[r.k].ref}</small></div><span class="exn">${r.n}</span></div>`).join('')}
+  ${split.filter(r=>r.n).map(r=>`<div class="course cfix"><span class="dot" style="background:${COURSES[r.k].c}"></span><div><b>${COURSES[r.k].n}</b><small>${COURSES[r.k].ref}</small></div><span class="exn">${r.n}</span></div>`).join('')}</details>
 `:`
-  <h2>Questions par cours</h2>
+  <details class="cfgd"${LS.get('emhar-cfgopen',0)?' open':''}><summary><span><b>${K.filter(k=>cfg.n[k]).length} cours · ${sum} question${sum>1?'s':''}</b><small>${K.filter(k=>cfg.n[k]).length===K.length?'Tous les cours de l’'+esc(TESTS[cfg.test].n):'Sélection personnalisée'}</small></span><span class="lnk">Personnaliser</span></summary>
   ${K.map(k=>`<div class="course"><span class="dot" style="background:${COURSES[k].c}"></span>
     <div><b>${COURSES[k].n}</b><small>${COURSES[k].ref} · ${total(k)} questions disponibles</small></div>
     <div class="step"><button class="mx" data-min="${k}" aria-pressed="${cfg.n[k]===0}" aria-label="Aucune question ${COURSES[k].n}">Min</button><button data-dec="${k}" aria-label="Moins de questions ${COURSES[k].n}">−</button><input class="num" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${total(k)}" value="${cfg.n[k]}" data-num="${k}" aria-label="Nombre de questions ${COURSES[k].n}, de 0 à ${total(k)}"><button data-inc="${k}" aria-label="Plus de questions ${COURSES[k].n}">+</button><button class="mx" data-max="${k}" aria-pressed="${cfg.n[k]===total(k)}" aria-label="Toutes les questions ${COURSES[k].n}">Max</button></div></div>`).join('')}
   <div class="quick"><button class="chip" data-all="max">Tout prendre</button><button class="chip" data-all="0">Tout vider</button></div>
+  ${cfg.mode==='train'?`<label class="opt"><input type="checkbox" id="chrono" ${cfg.chrono?'checked':''}> Activer le temps global en entraînement (mis en pause pendant la lecture des corrections)</label>`:''}</details>
 `}
   ${duel?'':`<button class="go" id="start" ${sum?'':'disabled'}>${vf?`Commencer · Vrai ou faux`:surv?`Commencer la survie · ${TESTS[cfg.test].n}`:`Commencer ${TESTS[cfg.test].n} · ${sum} question${sum>1?'s':''}`}</button>
   <p class="summary">${vf?`${VF_N} × ${VF_T} s`:surv?`${SURV_T} s par question`:sum?`Temps global : ${exam?Math.round(sum*PER_Q/60)+' min':mmss(sum*PER_Q)} (${sum} × 75 s)`:'Choisis au moins une question'}</p>`}
@@ -2720,7 +2768,7 @@ function setup(keep){const y0=window.scrollY;
   <p class="credit">Site créé par <b>DE OLIVEIRA</b> · 2643 FS1 CMA<br><span>Version ${APP_VERSION}</span></p>`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   paintNews();loadNews();bindInst();loadFeed();on('chest',openChest);if(me&&!S)setTimeout(trOffer,300);
-  on('prog',progress);on('acc',settingsView);on('quests',questsView);on('badges',badgesView);on('board',()=>{lbSort='xp';leaderboard()});on('rkopen',()=>{lbSort='rank';leaderboard()});on('avpick',()=>avatarView(setup));if(duel){bindLobby();if(!lobby)rtStart()}
+  on('prog',progress);on('acc',settingsView);on('quests',questsView);on('badges',badgesView);on('board',()=>{lbSort='xp';leaderboard()});on('rkopen',()=>{lbSort='rank';leaderboard()});on('avpick',()=>{avatarView(setup);window.scrollTo({top:0})});if(duel){bindLobby();if(!lobby)rtStart()}
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{cfg.test=b.dataset.test;save();setup(true)});
   app.querySelectorAll('[data-inc],[data-dec]').forEach(b=>b.onclick=()=>{const k=b.dataset.inc||b.dataset.dec;cfg.n[k]=Math.max(0,Math.min(total(k),cfg.n[k]+(b.dataset.inc?1:-1)));save();setup(true)});
   app.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>{const k=b.dataset.max;cfg.n[k]=total(k);save();setup(true)});
@@ -2732,7 +2780,8 @@ function setup(keep){const y0=window.scrollY;
   on('fbk',feedbackView);
   app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.th);setup(true)});
   app.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{K.forEach(k=>cfg.n[k]=b.dataset.all==='max'?total(k):Math.min(total(k),+b.dataset.all));save();setup(true)});
-  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;save();setup(true)});
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.mode==='due'){const L=dueList();if(L.length)start(shuffle(L).slice(0,30),'cible');return}cfg.mode=b.dataset.mode;save();setup(true)});
+  app.querySelectorAll('.cfgd').forEach(d=>d.ontoggle=()=>LS.set('emhar-cfgopen',d.open?1:0));
   const ch=document.getElementById('chrono');if(ch)ch.onchange=()=>{cfg.chrono=ch.checked;save()};
   on('start',()=>{if(vf)return vfStart(K);if(surv)return start(shuffle(BANK.filter(q=>K.includes(q.c))),'survie');if(exam)return start(examPick(K),'libre');const st=statsFor();let qs=[];K.forEach(k=>{const L=shuffle(BANK.filter(q=>q.c===k));qs=qs.concat(L.filter(q=>isDue(st[q.id])).concat(L.filter(q=>!isDue(st[q.id]))).slice(0,cfg.n[k]))});start(shuffle(qs),'libre')});
   window.scrollTo({top:keep===true?y0:0});
@@ -3066,6 +3115,7 @@ function results(){
 
 /* ---------- Mes progrès ---------- */
 let chartObs=null;
+let pTab=LS.get('emhar-ptab','ov');
 function progress(){
   view='progress';clearInterval(timerId);S=null;
   if(chartObs){chartObs.disconnect();chartObs=null}
@@ -3076,6 +3126,7 @@ function progress(){
   const best=exams.length?Math.max(...exams.map(note)):null;
   const Rn=R.filter(h=>!['surv','duel','vf'].includes(h.mode)),l10=Rn.slice(0,10),avg=l10.length?Math.round(l10.reduce((a,h)=>a+note(h),0)/l10.length*10)/10:null;
   const due=Object.entries(st).filter(([,s])=>isDue(s)).map(([id])=>BY_ID[id]).filter(Boolean);
+  const allT=cs.reduce((a,c)=>a+c.tot,0),allM=cs.reduce((a,c)=>a+c.mast,0),allPct=allT?Math.round(allM/allT*100):0,weak=cs.filter(c=>c.seen>0&&c.mast<c.tot).sort((a,b)=>a.mast/a.tot-b.mast/b.tot)[0];
   const worst=Object.entries(st).filter(([,s])=>s.w>0&&!s.m).sort((a,b)=>(b[1].w/b[1].s)-(a[1].w/a[1].s)||b[1].w-a[1].w).slice(0,6);
   app.innerHTML=`
   <div class="top"><button class="ghost small" id="back">← Accueil</button></div>
@@ -3083,18 +3134,29 @@ function progress(){
   <p class="sub">${TESTS[cfg.test].n} · ${cloud?'historique enregistré sur ton compte, visible sur tous tes appareils':'historique enregistré sur cet appareil'}</p>
   ${TKEYS.length>1?`<div class="quick" style="margin-bottom:18px">${TKEYS.map(t=>`<button class="chip test" data-test="${t}" aria-pressed="${cfg.test===t}">${TESTS[t].n}</button>`).join('')}</div>`:''}
   ${!H.length?`<p class="empty neutral">Aucune session pour l'instant. Fais un entraînement ou un test blanc : ton historique, tes points faibles et ton évolution apparaîtront ici.</p><button class="go" id="home2">Commencer</button>`:`
+  <div class="avtabs grid3" role="tablist">${[['ov','Vue d’ensemble'],['cours','Par cours'],['hist','Historique']].map(([k,l])=>`<button role="tab" data-pt="${k}" aria-selected="${pTab===k}">${l}</button>`).join('')}</div>
+  <div class="ptab" data-ptab="ov"${pTab==='ov'?'':' hidden'}>
   <div class="tiles">
     <div><span>Sessions</span><b>${H.length}</b></div>
     <div><span>Temps de révision</span><b>${dur(totalTime)}</b></div>
     <div><span>Moyenne (10 dernières)</span><b>${fr(avg)}<small> / 20</small></b></div>
     <div><span>Meilleur test blanc</span><b>${best==null?'—':fr(best)+'<small> / 20</small>'}</b></div>
   </div>
+  <div class="pov">
+    <div class="pc povm"><span class="lab">${TESTS[cfg.test].n} maîtrisé</span><b>${allPct} %</b><div class="mast"><i style="width:${allPct}%;background:var(--ok)"></i></div><small>${allM} / ${allT} questions</small></div>
+    ${weak?`<div class="pc povw"><span class="lab">Point faible</span><b><span class="dot" style="background:${COURSES[weak.k].c}"></span>${esc(COURSES[weak.k].n)}</b><small>${Math.round(weak.mast/weak.tot*100)} % maîtrisé</small><button class="go alt small" data-target="${weak.k}">Réviser ce cours</button></div>`:''}
+  </div>
+  ${due.length?`<div class="srbox"><div><b>🔁 ${due.length} question${due.length>1?'s':''} à revoir aujourd’hui</b><span>Des questions maîtrisées à revoir pour ne pas les oublier.</span></div><button class="go" id="dueGo">Revoir</button></div>`:''}
   <h2>Évolution de la note</h2>
   <div class="fig" id="chart"><svg role="img" aria-label="Évolution de la note sur 20"></svg></div>
   <p class="legend"><span><i style="background:var(--ink)"></i>Entraînement</span><span><i style="background:var(--T)"></i>Test blanc</span><span><i class="dash"></i>10 / 20</span></p>
 
-  <h2>Par cours</h2>
-  ${due.length?`<div class="srbox"><div><b>🔁 ${due.length} question${due.length>1?'s':''} à revoir aujourd’hui</b><span>Des questions maîtrisées à revoir pour ne pas les oublier.</span></div><button class="go" id="dueGo">Revoir</button></div>`:''}
+  ${worst.length?`<h2>Questions non maîtrisées</h2>
+  <div class="worst">${worst.map(([id,s])=>{const q=BY_ID[id],p=Math.round(s.w/s.s*100);return`<div class="wq"><span class="wc" style="color:${COURSES[q.c].c}">${esc(COURSES[q.c].n)}</span><span class="wt">${esc(q.q)}</span><span class="wr"><span class="wbar" aria-hidden="true"><i style="width:${p}%;background:${COURSES[q.c].c}"></i></span><span class="wp"><b>${p} %</b> d’erreurs</span><button class="wgo" data-wq="${id}"><span aria-hidden="true">↻</span> Retravailler</button></span></div>`}).join('')}</div>
+  <button class="go alt" id="worstGo">Retravailler les ${worst.length} question${worst.length>1?'s':''}</button>`:Object.values(st).some(s=>s.w>0)?`<h2>Questions non maîtrisées</h2><div class="pc"><p class="pdone">🏆 Bravo, toutes les questions que tu avais ratées sont maintenant maîtrisées !</p></div>`:''}
+
+  </div>
+  <div class="ptab" data-ptab="cours"${pTab==='cours'?'':' hidden'}>
   ${cs.map(c=>{const dn=due.filter(q=>q.c===c.k).length;return`<div class="pc">
     <div class="pch"><span class="dot" style="background:${COURSES[c.k].c}"></span><b>${COURSES[c.k].n}</b><span class="pm"><b>${Math.round(c.mast/c.tot*100)} %</b> maîtrisé</span></div>
     <div class="mast" role="img" aria-label="${Math.round(c.mast/c.tot*100)} % maîtrisé"><i style="width:${c.mast/c.tot*100}%;background:${COURSES[c.k].c}"></i></div>
@@ -3103,10 +3165,8 @@ function progress(){
   </div>`}).join('')}
   <p class="small-note">Une question est maîtrisée quand tu l’as réussie 2 fois de suite. Une seule erreur ne te la fait pas perdre, il en faut 2 de suite. Une question maîtrisée revient ensuite après 3, 7, 21 puis 60 jours pour ne pas l’oublier.</p>
 
-  ${worst.length?`<h2>Questions non maîtrisées</h2>
-  <div class="worst">${worst.map(([id,s])=>{const q=BY_ID[id],p=Math.round(s.w/s.s*100);return`<div class="wq"><span class="wc" style="color:${COURSES[q.c].c}">${esc(COURSES[q.c].n)}</span><span class="wt">${esc(q.q)}</span><span class="wr"><span class="wbar" aria-hidden="true"><i style="width:${p}%;background:${COURSES[q.c].c}"></i></span><span class="wp"><b>${p} %</b> d’erreurs</span><button class="wgo" data-wq="${id}"><span aria-hidden="true">↻</span> Retravailler</button></span></div>`}).join('')}</div>
-  <button class="go alt" id="worstGo">Retravailler les ${worst.length} question${worst.length>1?'s':''}</button>`:Object.values(st).some(s=>s.w>0)?`<h2>Questions non maîtrisées</h2><div class="pc"><p class="pdone">🏆 Bravo, toutes les questions que tu avais ratées sont maintenant maîtrisées !</p></div>`:''}
-
+  </div>
+  <div class="ptab" data-ptab="hist"${pTab==='hist'?'':' hidden'}>
   <h2>Historique</h2>
   <div class="hist">${R.map((h,i)=>`<div class="hrow"${i>=5?' hidden':''}>
     <div class="hd"><b>${esc(when(h.t))}</b><span class="badge ${h.mode==='exam'?'ex':''}">${modeLabel(h)}</span></div>
@@ -3114,10 +3174,11 @@ function progress(){
     <div class="hs">${h.g} / ${h.n} · ${h.budget?`${mmss(h.used)} sur ${mmss(h.budget)}`:dur(h.used)}${h.timeout?' · temps écoulé':''}</div>
   </div>`).join('')}</div>
   ${R.length>5?`<div class="hmore"><button class="ghost small" id="hmore">Voir 5 de plus</button><button class="ghost small" id="hless" hidden>Réduire</button><span class="lab" id="hcount"></span></div>`:''}
-  <div id="clr" class="btns"><button class="ghost" id="clear">Effacer l'historique ${TESTS[cfg.test].n}</button></div>`}`;
+  <div id="clr" class="btns"><button class="ghost" id="clear">Effacer l'historique ${TESTS[cfg.test].n}</button></div>  </div>`}`;
 
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   on('back',setup);on('home2',setup);
+  app.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{pTab=b.dataset.pt;LS.set('emhar-ptab',pTab);app.querySelectorAll('[data-pt]').forEach(y=>y.setAttribute('aria-selected',y===b));app.querySelectorAll('[data-ptab]').forEach(t=>t.hidden=t.dataset.ptab!==pTab);if(pTab==='ov'){const Hc=H.filter(h=>!['surv','duel','vf'].includes(h.mode));if(Hc.length)drawChart(Hc.slice(-30))}});
   {let hn=5;const rows=[...app.querySelectorAll('.hist .hrow')],mb=document.getElementById('hmore'),lb=document.getElementById('hless'),ct=document.getElementById('hcount');
    const paint=()=>{rows.forEach((r,i)=>r.hidden=i>=hn);if(mb){mb.hidden=hn>=rows.length;mb.textContent=`Voir ${Math.min(5,rows.length-hn)} de plus`;lb.hidden=hn<=5;ct.textContent=`${Math.min(hn,rows.length)} sur ${rows.length}`}};
    if(mb){mb.onclick=()=>{hn+=5;paint()};lb.onclick=()=>{hn=5;paint();document.querySelector('.hist').scrollIntoView({block:'nearest',behavior:'smooth'})}}paint()}
