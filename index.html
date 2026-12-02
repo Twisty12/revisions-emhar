@@ -153,7 +153,7 @@ html[data-fs=small]{zoom:.9}html[data-fs=large]{zoom:1.12}
 .ptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.pt{display:grid;justify-items:center;align-content:center;gap:2px;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:center;min-height:62px}.pt b{font-size:16px}.pt span{color:var(--mute);font-size:12px}.pt.goal{grid-auto-flow:column;gap:8px}.pt.goal>span{display:grid;text-align:left}.pt.goal svg{width:40px;height:40px}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;justify-content:space-around;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
 .bnav button{flex:1;max-width:120px;display:grid;justify-items:center;gap:2px;border:0;background:none;color:var(--mute);font-size:11.5px;font-weight:600;padding:4px 0;min-height:48px}.bnav .bi{position:relative;font-size:20px;line-height:1.1;filter:grayscale(.6);opacity:.8}.bnav [aria-current=page]{color:var(--ink);font-weight:800}.bnav [aria-current=page] .bi{filter:none;opacity:1}.bdot{position:absolute;top:-2px;right:-8px;width:9px;height:9px;border-radius:50%;background:#f5b800;border:2px solid var(--card)}
-body.hasnav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}body.hasnav .offbar{bottom:calc(84px + env(safe-area-inset-bottom))}
+body.hasnav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}body.hasnav .offbar,body.hasnav .updbar{bottom:calc(84px + env(safe-area-inset-bottom));z-index:60}
 .evb.hot{background:linear-gradient(90deg,#9a3412,#ea580c)}.cfgd>.opt{margin:4px 14px 12px}
 .pcard.avprev{display:flex;flex-direction:row;align-items:center;gap:14px;padding:14px 16px;position:sticky;top:6px;z-index:5;margin:6px 0 12px}.avpi{display:grid;gap:3px;min-width:0}.avpi>b{font-size:19px;overflow-wrap:anywhere}.avpf{display:flex;gap:4px;margin-top:2px}
 .avtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 14px;padding:2px}.avtabs::-webkit-scrollbar{display:none}.avtabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}.avtabs.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.avtabs.grid3 button{padding:8px 4px}.avtabs [aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -2146,7 +2146,7 @@ function vfEnd(){clearInterval(V.tm);const g=V.ans.filter(a=>a.ok).length,n=V.an
   if(rec2&&g>=15)postEvent(`a fait **${g}/${VF_N}** en vrai ou faux`);
   const AA=V.ans,err=AA.filter(a=>!a.ok);view='vfres';const best0=V.best0;V=null;
   app.innerHTML=`<h1>Vrai ou faux</h1><p class="sub">${esc(TESTS[rec.test].n)} · ${dur(rec.used)}</p>
-  <div class="svres"><div class="svh"><b>${g} / ${n}</b>${rec2?'<span class="svrec">Nouveau record !</span>':''}</div><div class="svdots">${AA.map(a=>`<i class="${a.ok?'':'x'}"></i>`).join('')}</div><span class="lab">${best0?`Record précédent : ${best0} / ${VF_N}`:'Premier score'}</span></div>
+  <div class="svres"><div class="svh"><b>${g} / ${n}</b></div><div class="svdots">${AA.map(a=>`<i class="${a.ok?'':'x'}"></i>`).join('')}</div></div>
   ${xpG?`<div class="unlock"><div class="xpg">+${xpG} XP</div></div>`:''}
   <div class="btns" style="margin-top:14px"><button class="go" id="again" style="flex:1">Rejouer</button><button class="ghost" id="new" style="flex:1">Accueil</button></div>
   ${err.length?`<h2>À revoir (${err.length})</h2>${err.map(a=>`<div class="vferr"><p><b>${esc(a.it.q.q)}</b></p><p class="small-note" style="margin:4px 0">Proposée : ${esc(a.it.opt)} → <b class="${a.it.truth?'okt':'kot'}">${a.it.truth?'vrai':'faux'}</b></p><p style="margin:0">Bonne réponse : <b>${esc(a.it.q.o[a.it.q.a])}</b></p></div>`).join('')}`:''}`;
@@ -2431,7 +2431,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.71';
+const APP_VERSION='1.73';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2738,14 +2738,14 @@ function setup(keep){const y0=window.scrollY;
   <div class="tpick" role="group" aria-label="Test">${TKEYS.map(t=>`<button class="chip test" data-test="${t}" aria-pressed="${cfg.test===t}">${TESTS[t].n}</button>`).join('')}</div>
   <h2 class="qq">Que veux-tu faire ?</h2>
   <div class="mgrid">${(()=>{const dueN=dueList().length;return[['train','🎯','Entraînement'],['exam','📝','Test blanc'],['surv','💀','Survie'],['vf','⚡','Vrai ou faux'],['duel','⚔️','Défis'],['due','🔁',`À revoir${dueN?` (${dueN})`:''}`]].map(([m,i,l])=>`<button class="mg" data-mode="${m}" aria-pressed="${cfg.mode===m}" ><span aria-hidden="true">${i}</span><b>${l}</b></button>`).join('')})()}</div>
-  <p class="mdesc">${({train:'Correction détaillée après chaque question validée.',exam:`Conditions réelles : ${examN()} questions, ${Math.round(examN()*PER_Q/60)} min, correction à la fin.`,surv:`Jusqu’à la première erreur, ${SURV_T} s par question${survBest(cfg.test)?` · ton record : ${survBest(cfg.test)}`:''}.`,vf:`${VF_N} affirmations, ${VF_T} s chacune${vfBest(cfg.test)?` · ton record : ${vfBest(cfg.test)}/${VF_N}`:''}.`,due:'Les questions que tu maîtrises, à revoir pour ne pas les oublier.',duel:`<span id="onlineN">${(()=>{const n=Object.values(ONLINE).filter(p=>p.id!==pid()&&p.st==='online').length;return n?`🟢 ${n} en ligne`:'Personne en ligne'})()}</span> · défie un joueur en direct.`})[cfg.mode]||''}</p>
+  <p class="mdesc">${({train:'Correction détaillée après chaque question validée.',exam:`Conditions réelles : ${examN()} questions, ${Math.round(examN()*PER_Q/60)} min, correction à la fin.`,surv:`Jusqu’à la première erreur, ${SURV_T} s par question${survBest(cfg.test)?` · ton record : ${survBest(cfg.test)}`:''}.`,vf:`${VF_N} affirmations, ${VF_T} s chacune : réponds vite et juste.`,due:'Les questions que tu maîtrises, à revoir pour ne pas les oublier.',duel:`<span id="onlineN">${(()=>{const n=Object.values(ONLINE).filter(p=>p.id!==pid()&&p.st==='online').length;return n?`🟢 ${n} en ligne`:'Personne en ligne'})()}</span> · défie un joueur en direct.`})[cfg.mode]||''}</p>
 
 
 
   ${due?`
   <div class="srbox"><div><b>🔁 ${dueQ.length?`${dueQ.length} question${dueQ.length>1?'s':''} à revoir aujourd’hui`:'Rien à revoir aujourd’hui'}</b><span>${dueQ.length?`Correction après chaque question${dueQ.length>30?' · 30 par session':''}`:'Reviens demain, ou fais un entraînement !'}</span></div></div>
 `:vf?`
-  <div class="srbox"><div><b>${vfBest(cfg.test)?`Ton record : ${vfBest(cfg.test)} / ${VF_N}`:'Pas encore de record'}</b><span>+5 XP par bonne réponse · ${esc(TESTS[cfg.test].n)}</span></div></div>
+  <div class="srbox"><div><b>⚡ ${VF_N} affirmations · ${esc(TESTS[cfg.test].n)}</b><span>+5 XP par bonne réponse</span></div></div>
 `:duel?`
   <div id="lobby">${lobbyHTML()}</div>
 `:surv?`
