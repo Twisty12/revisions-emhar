@@ -2431,7 +2431,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.70';
+const APP_VERSION='1.71';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2726,7 +2726,7 @@ function countdownCard(){
 const dueList=()=>{const st=statsAll();return Object.entries(st).filter(([,s])=>isDue(s)).map(([id])=>BY_ID[id]).filter(q=>q&&TESTS[cfg.test].courses.includes(q.c))};
 function setup(keep){const y0=window.scrollY;
   view='home';clearInterval(timerId);S=null;const ln=liveNote;setTimeout(()=>{if(liveNote===ln)liveNote=''},0);
-  const K=keys(),exam=cfg.mode==='exam',surv=cfg.mode==='surv',duel=cfg.mode==='duel',vf=cfg.mode==='vf',split=examSplit(K),sum=surv||vf?1:exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
+  const K=keys(),exam=cfg.mode==='exam',surv=cfg.mode==='surv',duel=cfg.mode==='duel',vf=cfg.mode==='vf',due=cfg.mode==='due',dueQ=due?dueList():[],split=examSplit(K),sum=surv||vf?1:due?Math.min(30,dueQ.length):exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
   app.innerHTML=`
   <div class="head"><div class="htop"><div><h1>Révisions EMHAR</h1><p class="sub">CMA 2043</p></div><button class="accbtn icon" id="acc" aria-label="Paramètres"><span class="gear" aria-hidden="true">⚙️</span>${me&&!me.pw?'<span class="qnew" aria-label="Mot de passe à ajouter">!</span>':''}</button></div></div>
   ${liveNote?`<p class="why mine">${esc(liveNote)}</p>`:''}
@@ -2737,12 +2737,14 @@ function setup(keep){const y0=window.scrollY;
   ${instCard()}
   <div class="tpick" role="group" aria-label="Test">${TKEYS.map(t=>`<button class="chip test" data-test="${t}" aria-pressed="${cfg.test===t}">${TESTS[t].n}</button>`).join('')}</div>
   <h2 class="qq">Que veux-tu faire ?</h2>
-  <div class="mgrid">${(()=>{const dueN=dueList().length;return[['train','🎯','Entraînement'],['exam','📝','Test blanc'],['surv','💀','Survie'],['vf','⚡','Vrai ou faux'],['duel','⚔️','Défis'],['due','🔁',`À revoir${dueN?` (${dueN})`:''}`]].map(([m,i,l])=>`<button class="mg" data-mode="${m}" aria-pressed="${cfg.mode===m}" ${m==='due'&&!dueN?'aria-disabled="true"':''}><span aria-hidden="true">${i}</span><b>${l}</b></button>`).join('')})()}</div>
-  <p class="mdesc">${({train:'Correction détaillée après chaque question validée.',exam:`Conditions réelles : ${examN()} questions, ${Math.round(examN()*PER_Q/60)} min, correction à la fin.`,surv:`Jusqu’à la première erreur, ${SURV_T} s par question${survBest(cfg.test)?` · ton record : ${survBest(cfg.test)}`:''}.`,vf:`${VF_N} affirmations, ${VF_T} s chacune${vfBest(cfg.test)?` · ton record : ${vfBest(cfg.test)}/${VF_N}`:''}.`,duel:`<span id="onlineN">${(()=>{const n=Object.values(ONLINE).filter(p=>p.id!==pid()&&p.st==='online').length;return n?`🟢 ${n} en ligne`:'Personne en ligne'})()}</span> · défie un joueur en direct.`})[cfg.mode]||''}</p>
+  <div class="mgrid">${(()=>{const dueN=dueList().length;return[['train','🎯','Entraînement'],['exam','📝','Test blanc'],['surv','💀','Survie'],['vf','⚡','Vrai ou faux'],['duel','⚔️','Défis'],['due','🔁',`À revoir${dueN?` (${dueN})`:''}`]].map(([m,i,l])=>`<button class="mg" data-mode="${m}" aria-pressed="${cfg.mode===m}" ><span aria-hidden="true">${i}</span><b>${l}</b></button>`).join('')})()}</div>
+  <p class="mdesc">${({train:'Correction détaillée après chaque question validée.',exam:`Conditions réelles : ${examN()} questions, ${Math.round(examN()*PER_Q/60)} min, correction à la fin.`,surv:`Jusqu’à la première erreur, ${SURV_T} s par question${survBest(cfg.test)?` · ton record : ${survBest(cfg.test)}`:''}.`,vf:`${VF_N} affirmations, ${VF_T} s chacune${vfBest(cfg.test)?` · ton record : ${vfBest(cfg.test)}/${VF_N}`:''}.`,due:'Les questions que tu maîtrises, à revoir pour ne pas les oublier.',duel:`<span id="onlineN">${(()=>{const n=Object.values(ONLINE).filter(p=>p.id!==pid()&&p.st==='online').length;return n?`🟢 ${n} en ligne`:'Personne en ligne'})()}</span> · défie un joueur en direct.`})[cfg.mode]||''}</p>
 
 
 
-  ${vf?`
+  ${due?`
+  <div class="srbox"><div><b>🔁 ${dueQ.length?`${dueQ.length} question${dueQ.length>1?'s':''} à revoir aujourd’hui`:'Rien à revoir aujourd’hui'}</b><span>${dueQ.length?`Correction après chaque question${dueQ.length>30?' · 30 par session':''}`:'Reviens demain, ou fais un entraînement !'}</span></div></div>
+`:vf?`
   <div class="srbox"><div><b>${vfBest(cfg.test)?`Ton record : ${vfBest(cfg.test)} / ${VF_N}`:'Pas encore de record'}</b><span>+5 XP par bonne réponse · ${esc(TESTS[cfg.test].n)}</span></div></div>
 `:duel?`
   <div id="lobby">${lobbyHTML()}</div>
@@ -2760,8 +2762,8 @@ function setup(keep){const y0=window.scrollY;
   <div class="quick"><button class="chip" data-all="max">Tout prendre</button><button class="chip" data-all="0">Tout vider</button></div>
   ${cfg.mode==='train'?`<label class="opt"><input type="checkbox" id="chrono" ${cfg.chrono?'checked':''}> Activer le temps global en entraînement (mis en pause pendant la lecture des corrections)</label>`:''}</details>
 `}
-  ${duel?'':`<button class="go" id="start" ${sum?'':'disabled'}>${vf?`Commencer · Vrai ou faux`:surv?`Commencer la survie · ${TESTS[cfg.test].n}`:`Commencer ${TESTS[cfg.test].n} · ${sum} question${sum>1?'s':''}`}</button>
-  <p class="summary">${vf?`${VF_N} × ${VF_T} s`:surv?`${SURV_T} s par question`:sum?`Temps global : ${exam?Math.round(sum*PER_Q/60)+' min':mmss(sum*PER_Q)} (${sum} × 75 s)`:'Choisis au moins une question'}</p>`}
+  ${duel?'':`<button class="go" id="start" ${sum?'':'disabled'}>${due?(sum?`Commencer la révision · ${sum} question${sum>1?'s':''}`:'Rien à revoir pour l’instant'):vf?`Commencer · Vrai ou faux`:surv?`Commencer la survie · ${TESTS[cfg.test].n}`:`Commencer ${TESTS[cfg.test].n} · ${sum} question${sum>1?'s':''}`}</button>
+  <p class="summary">${due?'':vf?`${VF_N} × ${VF_T} s`:surv?`${SURV_T} s par question`:sum?`Temps global : ${exam?Math.round(sum*PER_Q/60)+' min':mmss(sum*PER_Q)} (${sum} × 75 s)`:'Choisis au moins une question'}</p>`}
   <div class="foot">
     <div id="feedbox">${feedHTML()}</div>
   </div>
@@ -2780,10 +2782,10 @@ function setup(keep){const y0=window.scrollY;
   on('fbk',feedbackView);
   app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.th);setup(true)});
   app.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{K.forEach(k=>cfg.n[k]=b.dataset.all==='max'?total(k):Math.min(total(k),+b.dataset.all));save();setup(true)});
-  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.mode==='due'){const L=dueList();if(L.length)start(shuffle(L).slice(0,30),'cible');return}cfg.mode=b.dataset.mode;save();setup(true)});
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;save();setup(true)});
   app.querySelectorAll('.cfgd').forEach(d=>d.ontoggle=()=>LS.set('emhar-cfgopen',d.open?1:0));
   const ch=document.getElementById('chrono');if(ch)ch.onchange=()=>{cfg.chrono=ch.checked;save()};
-  on('start',()=>{if(vf)return vfStart(K);if(surv)return start(shuffle(BANK.filter(q=>K.includes(q.c))),'survie');if(exam)return start(examPick(K),'libre');const st=statsFor();let qs=[];K.forEach(k=>{const L=shuffle(BANK.filter(q=>q.c===k));qs=qs.concat(L.filter(q=>isDue(st[q.id])).concat(L.filter(q=>!isDue(st[q.id]))).slice(0,cfg.n[k]))});start(shuffle(qs),'libre')});
+  on('start',()=>{if(due)return start(shuffle(dueQ).slice(0,30),'cible');if(vf)return vfStart(K);if(surv)return start(shuffle(BANK.filter(q=>K.includes(q.c))),'survie');if(exam)return start(examPick(K),'libre');const st=statsFor();let qs=[];K.forEach(k=>{const L=shuffle(BANK.filter(q=>q.c===k));qs=qs.concat(L.filter(q=>isDue(st[q.id])).concat(L.filter(q=>!isDue(st[q.id]))).slice(0,cfg.n[k]))});start(shuffle(qs),'libre')});
   window.scrollTo({top:keep===true?y0:0});
 }
 
