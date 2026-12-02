@@ -141,6 +141,10 @@ html[data-fs=small]{zoom:.9}html[data-fs=large]{zoom:1.12}
 .cbg-coucher{background-image:linear-gradient(135deg,rgba(255,120,60,.45),rgba(200,60,120,.35) 55%,rgba(60,40,120,.4))!important}
 .cbg-nuit{background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 60% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 80% 60%,#fff,transparent),radial-gradient(1px 1px at 35% 75%,#fff,transparent),radial-gradient(1px 1px at 90% 85%,#fff,transparent),linear-gradient(180deg,rgba(12,20,60,.75),rgba(40,30,90,.6))!important}
 .cbg-or{background-image:linear-gradient(135deg,rgba(245,184,0,.35),rgba(255,230,140,.15) 45%,rgba(200,140,0,.35))!important;border-color:#f5b800!important}
+.annotfig{gap:6px;overflow:visible}.annotfig svg{overflow:visible}.annotfig .lab{justify-self:start;color:var(--mute);font-size:12.5px}
+.vfhead{display:flex;align-items:center;gap:12px}.vfhead .lab{margin-left:auto}.vfprop{border:2px solid #a855f7;border-radius:14px;padding:12px 14px;margin:6px 0 12px;background:light-dark(#faf5ff,#1f1530)}.vfprop b{display:block;font-size:1.1em;margin-top:4px}
+.vfbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vfb{padding:18px 10px;border-radius:14px;font-size:1.15em;font-weight:800;border:2px solid transparent;color:#fff}.vfb.vt{background:#15803d}.vfb.vf{background:#b91c1c}.vfb:disabled{opacity:.45}.vfb.right{opacity:1;outline:3px solid #22c55e;outline-offset:2px}.vfb.wrong{opacity:1;outline:3px solid #ef4444;outline-offset:2px}
+.vferr{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}.vferr p{margin:0}
 .abbr{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.92em;line-height:1.5}.abbr p{margin:2px 0}.abbr .abt{display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
 .whynot{margin:12px 0}
 .a.sel{border-color:var(--ink);background:var(--card)}.a.sel .k{background:var(--ink);color:var(--bg)}
@@ -1456,6 +1460,54 @@ fig('S61',IMG('6f1ec6c1-026-067','Le synchrotransmetteur'));
 fig('S64 S65',IMG('6f1ec6c1-028-071','Le téléaffichage : transmetteur ST + récepteur SR'));
 fig('S66',IMG('6f1ec6c1-029-075','Le montage comparateur (SD)'));
 fig('S16 S17',IMG('6f1ec6c1-031-085','Un résolveur : deux enroulements en quadrature'));
+
+/* ---------- Schéma annoté dans la correction (rouge : entouré, souligné, fléché) ---------- */
+const AN=(()=>{const R='#e5484d',g=b=>`<g class="annot" stroke="${R}" fill="none" stroke-width="3" stroke-linecap="round">${b}</g>`,
+ t=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="${R}" stroke="none" font-size="13" font-weight="800">${s}</text>`,
+ el=(cx,cy,rx,ry)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" stroke-dasharray="6 4"/>`,
+ rc=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" stroke-width="3.5"/>`,
+ ar=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=9;return`<path d="M${x1} ${y1}L${x2} ${y2}M${x2} ${y2}L${x2-h*Math.cos(a-.45)} ${y2-h*Math.sin(a-.45)}M${x2} ${y2}L${x2-h*Math.cos(a+.45)} ${y2-h*Math.sin(a+.45)}"/>`},
+ ln=d=>`<path d="${d}" stroke-width="4.5"/>`;
+ return{
+ D35:g(el(141,60,16,34)+t(120,104,'barre en forme de Z')),
+ D36:g(el(136,22,28,18)+t(120,104,'flèches sortantes : émet')),
+ D37:g(el(138,22,28,18)+t(120,104,'flèches entrantes : reçoit')),
+ D38:g(el(158,96,22,20)+t(80,112,'gâchette G')),
+ D39:g(ln('M98 89h44')+t(120,107,'symbole sans ajout')),
+ D40:g(el(72,170,22,22)+t(228,200,'zone 3 : claquage (Uc)')),
+ D41:g(el(192,112,18,16)+t(235,150,'seuil Uo')),
+ D42:g(el(212,186,22,14)+t(242,72,'silicium','start')),
+ D43:g(el(140,40,14,16)+el(156,96,12,12)+t(150,145,'+ sur la cathode : bloquée')),
+ T17:g(el(118,116,16,16)+t(175,100,'sortante','middle')),
+ T18:g(el(93,101,16,16)+t(160,100,'entrante','middle')),
+ T19:g(ar(36,92,70,92)+ar(160,22,160,50)+ar(160,112,160,140)+t(52,110,'IB')+t(172,40,'IC','start')+t(172,132,'IE','start')),
+ T20:g(ar(70,92,36,92)+ar(160,50,160,22)+ar(160,140,160,112)+t(52,110,'IB')+t(172,40,'IC','start')+t(172,132,'IE','start')),
+ T21:g(el(147,141,14,14)+el(118,116,15,15)+t(58,152,'flèche = émetteur')),
+ T22:g(ln('M246 203h36')+t(150,14,'IC = f(VCE) : sortie')),
+ A23:g(ln('M195 75V15H60v35')+el(92,52,11,11)+t(130,145,'retour sur l’entrée −')),
+ A24:g(ln('M195 75v62H60v-37')+el(92,102,11,11)+t(130,12,'retour sur l’entrée +')),
+ A25:g(`<path d="M195 75V15H60v35" stroke-dasharray="7 6"/>`+t(130,10,'aucun retour : boucle ouverte')),
+ A26:g(ln('M135 170L165 40')+el(182,100,20,20)+t(232,146,'zone linéaire')),
+ A27:g(ln('M165 40H275')+el(118,41,30,13)+t(220,30,'Vs = +Vcc')),
+ S75:g(ln('M48 169v14M64 79v104M48 196h16')+t(172,205,'de 10 % à 90 % : temps de montée')),
+ S76:g(ln('M128 72v111M30 196h98')+`<path d="M30 60H285M30 76H285" stroke-width="2" stroke-dasharray="4 4"/>`+t(218,140,'entre dans ±5 % : Tr5%')),
+ S77:g(ar(250,83,250,55)+ar(250,55,250,83)+t(200,130,'écart statique εs')),
+ S78:g(el(135,88,82,68)+t(150,200,'oscillations → stabilité')),
+ S79:g(ln('M45 30C70 110 120 150 265 165')+t(190,60,'T ↑ → R ↓ : CTN')),
+ S80:g(ln('M45 165C190 150 240 110 265 30')+t(110,60,'T ↑ → R ↑ : CTP')),
+ LO14:g(el(120,62,20,18)+t(120,116,'& = ET')),
+ LO15:g(el(120,62,22,18)+t(120,116,'≥1 = OU')),
+ LO16:g(el(120,62,22,18)+t(120,116,'=1 = OU exclusif')),
+ LO17:g(el(120,62,20,18)+el(167,60,11,11)+t(120,116,'& + rond = NON ET')),
+ LO18:g(el(120,62,22,18)+el(167,60,11,11)+t(120,116,'≥1 + rond = NON OU')),
+ LO19:g(el(120,62,16,18)+el(167,60,11,11)+t(120,116,'1 + rond = NON')),
+ LO20:g(ln('M80 20v80')+t(120,116,'dos plat = ET')),
+ LO21:g(ln('M78 20q20 40 0 80')+t(120,116,'dos courbé = OU')),
+ BU33:g(rc(186,40,44,44)),BU34:g(rc(30,40,36,44)),BU35:g(rc(150,40,36,44)),
+ IS19:g(rc(86,10,68,44)),IS20:g(rc(86,68,68,44)),IS21:g(rc(8,10,68,44))};
+})();
+function annotFig(q){if(!q.sv||!QSVG[q.sv])return'';const id=(BY_ID[q.id]||q).id,a=AN[id];if(!a)return'';
+  return`<div class="qfig annotfig"><span class="lab">Sur le schéma</span>${QSVG[q.sv].replace(/<\/svg>$/,a+'</svg>')}</div>`}
 function figHTML(q){const f=FIGS[q.id];if(!f)return'';return`<div class="figs">${f.map(x=>`<figure>${x.svg?SVGS[x.svg]:`<img src="${x.f}" alt="${esc(x.c)}" loading="lazy">`}<figcaption>${esc(x.c)}</figcaption></figure>`).join('')}</div>`}
 
 /* ---------- Historique : sur le compte (db) si possible, sinon sur l'appareil ---------- */
@@ -1612,6 +1664,7 @@ function profile(){
       if(!h.timeout&&h.budget&&h.n>=10&&h.budget-h.used>=600)early=1;
       if(prevExam!=null)maxJump=Math.max(maxJump,nt-prevExam);prevExam=nt}
     if(h.mode==='duel'){xp+=h.win?80:20;if(h.win)duelWins++}
+    if(h.mode==='vf')xp+=(h.g||0)*5;
     if(h.mode==='exam'&&h.n>=10){const nt=note(h);if(nt===10)pile=1;if(nt>=16&&h.budget&&!h.timeout&&h.used<=h.budget/2)eclair=1}
     const ev=EV.find(e=>dk>=e.from&&dk<=e.to);if(ev&&xp>xp0)xp+=Math.round((xp-xp0)*((+ev.mult||2)-1));
   }
@@ -2019,12 +2072,47 @@ function playerView(r,rows,back){
 }
 
 
+
+/* ---------- Mode Vrai ou faux ---------- */
+const VF_N=20,VF_T=5;
+const vfBest=(t,H=P.history)=>H.filter(h=>h.mode==='vf'&&(!t||h.test===t)).reduce((a,h)=>Math.max(a,h.g),0);
+let V=null;
+function vfStart(K){if(!me){gateNext=()=>vfStart(K);accountView();return}
+  const L=shuffle(BANK.filter(q=>K.includes(q.c)&&q.o.length===3)).slice(0,VF_N).map(q=>{const truth=Math.random()<.5,wr=[0,1,2].filter(i=>i!==q.a);return{q,truth,opt:truth?q.o[q.a]:q.o[wr[Math.floor(Math.random()*2)]]}});
+  V={L,i:0,ans:[],t0:Date.now(),best0:vfBest(cfg.test),test:cfg.test};view='vf';clearInterval(timerId);S=null;vfQ()}
+function vfQ(){const it=V.L[V.i],q=it.q;V.qt=Date.now();V.lock=false;
+  app.innerHTML=`<div class="vfhead"><b>⚡ ${V.i+1} / ${V.L.length}</b><span class="lab">${V.ans.filter(a=>a.ok).length} bonne${V.ans.filter(a=>a.ok).length>1?'s':''}</span><button class="ghost small" id="vfq">Arrêter</button></div>
+  <div class="dbar"><i id="vfb" style="width:100%;background:#a855f7"></i></div>
+  <p class="q">${esc(q.q)}</p>${q.sv&&QSVG[q.sv]?`<div class="qfig">${QSVG[q.sv]}</div>`:''}
+  <div class="vfprop"><span class="lab">Réponse proposée</span><b>${esc(it.opt)}</b></div>
+  <div class="vfbtns"><button class="vfb vt" data-v="1">Vrai</button><button class="vfb vf" data-v="0">Faux</button></div><div id="vffb" aria-live="polite"></div>
+  <p class="hint">Raccourcis : V pour vrai, F pour faux</p>`;
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>vfAnswer(b.dataset.v==='1'));
+  document.getElementById('vfq').onclick=()=>{if(V.ans.length)vfEnd();else{clearInterval(V.tm);V=null;setup()}};
+  clearInterval(V.tm);V.tm=setInterval(()=>{if(!V||V.lock)return;const left=Math.max(0,VF_T-(Date.now()-V.qt)/1000),b=document.getElementById('vfb');if(b)b.style.width=left/VF_T*100+'%';if(!left)vfAnswer(null)},100);window.scrollTo({top:0})}
+function vfAnswer(v){if(!V||V.lock)return;V.lock=true;clearInterval(V.tm);const it=V.L[V.i],ok=v!==null&&v===it.truth;V.ans.push({ok,v,it});buzz(ok);
+  app.querySelectorAll('[data-v]').forEach(b=>{b.disabled=true;const bv=b.dataset.v==='1';if(bv===it.truth)b.classList.add('right');else if(v!==null&&bv===v)b.classList.add('wrong')});
+  document.getElementById('vffb').innerHTML=`<p class="${ok?'okt':'kot'}" style="font-weight:800;margin:10px 0 4px">${ok?'✓ Bien vu':v===null?'⏱ Trop tard':'✗ Raté'}</p>${it.truth?'':`<p class="small-note" style="margin:0">La bonne réponse : <b>${esc(it.q.o[it.q.a])}</b></p>`}`;
+  setTimeout(()=>{if(!V)return;if(V.i+1<V.L.length){V.i++;vfQ()}else vfEnd()},it.truth&&ok?700:1500)}
+function vfEnd(){clearInterval(V.tm);const g=V.ans.filter(a=>a.ok).length,n=V.ans.length;
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),test:V.test,mode:'vf',kind:'vf',n,g,used:Math.round((Date.now()-V.t0)/1000),budget:0,res:[]};
+  const p0=profile();P.history.push(rec);persist();pushStats();const xpG=profile().xp-p0.xp,rec2=n===VF_N&&g>V.best0;
+  if(rec2&&g>=15)postEvent(`a fait **${g}/${VF_N}** en vrai ou faux`);
+  const AA=V.ans,err=AA.filter(a=>!a.ok);view='vfres';const best0=V.best0;V=null;
+  app.innerHTML=`<h1>Vrai ou faux</h1><p class="sub">${esc(TESTS[rec.test].n)} · ${dur(rec.used)}</p>
+  <div class="svres"><div class="svh"><b>${g} / ${n}</b>${rec2?'<span class="svrec">Nouveau record !</span>':''}</div><div class="svdots">${AA.map(a=>`<i class="${a.ok?'':'x'}"></i>`).join('')}</div><span class="lab">${best0?`Record précédent : ${best0} / ${VF_N}`:'Premier score'}</span></div>
+  ${xpG?`<div class="unlock"><div class="xpg">+${xpG} XP</div></div>`:''}
+  <div class="btns" style="margin-top:14px"><button class="go" id="again" style="flex:1">Rejouer</button><button class="ghost" id="new" style="flex:1">Accueil</button></div>
+  ${err.length?`<h2>À revoir (${err.length})</h2>${err.map(a=>`<div class="vferr"><p><b>${esc(a.it.q.q)}</b></p><p class="small-note" style="margin:4px 0">Proposée : ${esc(a.it.opt)} → <b class="${a.it.truth?'okt':'kot'}">${a.it.truth?'vrai':'faux'}</b></p><p style="margin:0">Bonne réponse : <b>${esc(a.it.q.o[a.it.q.a])}</b></p></div>`).join('')}`:''}`;
+  document.getElementById('new').onclick=setup;document.getElementById('again').onclick=()=>vfStart(TESTS[rec.test].courses);window.scrollTo({top:0})}
+document.addEventListener('keydown',e=>{if(view!=='vf'||!V||V.lock)return;const k=e.key.toLowerCase();if(k==='v')vfAnswer(true);else if(k==='f')vfAnswer(false)});
+
 /* ---------- Défis en direct (Supabase Realtime : présence + messages) ---------- */
 const DUEL_N=10,DUEL_T=20,INV_T=30;
 const STK='emhar-status';let myStatus=LS.get(STK,'online');if(!['online','busy'].includes(myStatus))myStatus='online';
 let D_pend={},RT=null,lobby=null,ONLINE={},rtLoading=null,inv=null,D=null,lastTrack='';
 const ST_COL={online:'#22c55e',busy:'#f59e0b',off:'#ef4444'},ST_TXT={online:'En ligne',busy:'Occupé',off:'Hors ligne'};
-const effStatus=()=>D||inv||myStatus==='busy'||view==='quiz'?'busy':'online';
+const effStatus=()=>D||inv||myStatus==='busy'||view==='quiz'||view==='vf'?'busy':'online';
 const statusOf=id=>{const p=ONLINE[id];return p?p.st:'off'};
 const stDot=id=>`<i class="stdot" style="background:${ST_COL[statusOf(id)]}" title="${ST_TXT[statusOf(id)]}"></i>`;
 function loadRT(){if(window.supabase)return Promise.resolve();if(rtLoading)return rtLoading;
@@ -2281,7 +2369,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.65';
+const APP_VERSION='1.66';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2575,7 +2663,7 @@ function countdownCard(){
   <div class="mast"><i style="width:${seen/qs.length*100}%;background:var(--D)"></i></div><span class="lab">${seen} / ${qs.length} questions vues${rem?` · ${rem} restantes`:''}</span><div class="cdt">${tip}</div></div>`}
 function setup(keep){const y0=window.scrollY;
   view='home';clearInterval(timerId);S=null;const ln=liveNote;setTimeout(()=>{if(liveNote===ln)liveNote=''},0);
-  const K=keys(),exam=cfg.mode==='exam',surv=cfg.mode==='surv',duel=cfg.mode==='duel',split=examSplit(K),sum=surv?1:exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
+  const K=keys(),exam=cfg.mode==='exam',surv=cfg.mode==='surv',duel=cfg.mode==='duel',vf=cfg.mode==='vf',split=examSplit(K),sum=surv||vf?1:exam?split.reduce((a,r)=>a+r.n,0):K.reduce((s,k)=>s+cfg.n[k],0);
   app.innerHTML=`
   <div class="head"><div class="htop"><div><h1>Révisions EMHAR</h1><p class="sub">CMA 2043</p></div><button class="accbtn" id="acc"><span class="gear" aria-hidden="true">⚙️</span><span>Paramètres</span>${me&&!me.pw?'<span class="qnew" aria-label="Mot de passe à ajouter">!</span>':''}</button></div><div class="hbtn"><button class="ghost small" id="prog">Mes progrès</button><button class="ghost small" id="board">Classement</button><button class="ghost small qbtn" id="quests">Quêtes${questsNew()?'<span class="qnew" aria-label="Nouvelles quêtes">!</span>':''}</button></div></div>
   <div class="rail"></div>
@@ -2592,12 +2680,17 @@ function setup(keep){const y0=window.scrollY;
     <button class="mode" data-mode="train" aria-pressed="${cfg.mode==='train'}"><b>🎯 Entraînement</b><span>Correction détaillée après chaque question validée</span></button>
     <button class="mode" data-mode="exam" aria-pressed="${cfg.mode==='exam'}"><b>📝 Test blanc</b><span>Conditions réelles : ${examN()} questions, ${Math.round(examN()*PER_Q/60)} min, correction à la fin</span></button>
     <button class="mode" data-mode="surv" aria-pressed="${cfg.mode==='surv'}"><b>💀 Survie</b><span>Jusqu’à la première erreur${survBest(cfg.test)?` · record : ${survBest(cfg.test)}`:''}</span></button>
+    <button class="mode" data-mode="vf" aria-pressed="${cfg.mode==='vf'}"><b>⚡ Vrai ou faux</b><span>${VF_N} affirmations, ${VF_T} s chacune${vfBest(cfg.test)?` · record : ${vfBest(cfg.test)}/${VF_N}`:''}</span></button>
     <button class="mode" data-mode="duel" aria-pressed="${cfg.mode==='duel'}"><b>⚔️ Défis</b><span id="onlineN">${(()=>{const n=Object.values(ONLINE).filter(p=>p.id!==pid()&&p.st==='online').length;return n?`🟢 ${n} en ligne`:'Personne en ligne'})()}</span></button>
   </div>
   ${cfg.mode==='train'?`<label class="opt"><input type="checkbox" id="chrono" ${cfg.chrono?'checked':''}> Activer le temps global en entraînement (mis en pause pendant la lecture des corrections)</label>`:''}
 
 
-  ${duel?`
+  ${vf?`
+  <h2>Vrai ou faux</h2>
+  <p class="small-note">Une question et une réponse proposée : est-ce la bonne ? ${VF_N} affirmations tirées de tous les cours de l’${esc(TESTS[cfg.test].n)}, ${VF_T} s pour chacune. Parfait pour réviser vite.</p>
+  <div class="srbox"><div><b>${vfBest(cfg.test)?`Ton record : ${vfBest(cfg.test)} / ${VF_N}`:'Pas encore de record'}</b><span>+5 XP par bonne réponse</span></div></div>
+`:duel?`
   <h2>Défis en direct</h2>
   <div id="lobby">${lobbyHTML()}</div>
 `:surv?`
@@ -2615,8 +2708,8 @@ function setup(keep){const y0=window.scrollY;
     <div class="step"><button class="mx" data-min="${k}" aria-pressed="${cfg.n[k]===0}" aria-label="Aucune question ${COURSES[k].n}">Min</button><button data-dec="${k}" aria-label="Moins de questions ${COURSES[k].n}">−</button><input class="num" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${total(k)}" value="${cfg.n[k]}" data-num="${k}" aria-label="Nombre de questions ${COURSES[k].n}, de 0 à ${total(k)}"><button data-inc="${k}" aria-label="Plus de questions ${COURSES[k].n}">+</button><button class="mx" data-max="${k}" aria-pressed="${cfg.n[k]===total(k)}" aria-label="Toutes les questions ${COURSES[k].n}">Max</button></div></div>`).join('')}
   <div class="quick"><button class="chip" data-all="max">Tout prendre</button><button class="chip" data-all="0">Tout vider</button></div>
 `}
-  ${duel?'':`<button class="go" id="start" ${sum?'':'disabled'}>${surv?`Commencer la survie · ${TESTS[cfg.test].n}`:`Commencer ${TESTS[cfg.test].n} · ${sum} question${sum>1?'s':''}`}</button>
-  <p class="summary">${surv?`${SURV_T} s par question`:sum?`Temps global : ${exam?Math.round(sum*PER_Q/60)+' min':mmss(sum*PER_Q)} (${sum} × 75 s)`:'Choisis au moins une question'}</p>`}
+  ${duel?'':`<button class="go" id="start" ${sum?'':'disabled'}>${vf?`Commencer · Vrai ou faux`:surv?`Commencer la survie · ${TESTS[cfg.test].n}`:`Commencer ${TESTS[cfg.test].n} · ${sum} question${sum>1?'s':''}`}</button>
+  <p class="summary">${vf?`${VF_N} × ${VF_T} s`:surv?`${SURV_T} s par question`:sum?`Temps global : ${exam?Math.round(sum*PER_Q/60)+' min':mmss(sum*PER_Q)} (${sum} × 75 s)`:'Choisis au moins une question'}</p>`}
   <div class="foot">
     <div id="feedbox">${feedHTML()}</div>
   </div>
@@ -2637,7 +2730,7 @@ function setup(keep){const y0=window.scrollY;
   app.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{K.forEach(k=>cfg.n[k]=b.dataset.all==='max'?total(k):Math.min(total(k),+b.dataset.all));save();setup(true)});
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;save();setup(true)});
   const ch=document.getElementById('chrono');if(ch)ch.onchange=()=>{cfg.chrono=ch.checked;save()};
-  on('start',()=>{if(surv)return start(shuffle(BANK.filter(q=>K.includes(q.c))),'survie');if(exam)return start(examPick(K),'libre');const st=statsFor();let qs=[];K.forEach(k=>{const L=shuffle(BANK.filter(q=>q.c===k));qs=qs.concat(L.filter(q=>isDue(st[q.id])).concat(L.filter(q=>!isDue(st[q.id]))).slice(0,cfg.n[k]))});start(shuffle(qs),'libre')});
+  on('start',()=>{if(vf)return vfStart(K);if(surv)return start(shuffle(BANK.filter(q=>K.includes(q.c))),'survie');if(exam)return start(examPick(K),'libre');const st=statsFor();let qs=[];K.forEach(k=>{const L=shuffle(BANK.filter(q=>q.c===k));qs=qs.concat(L.filter(q=>isDue(st[q.id])).concat(L.filter(q=>!isDue(st[q.id]))).slice(0,cfg.n[k]))});start(shuffle(qs),'libre')});
   window.scrollTo({top:keep===true?y0:0});
 }
 
@@ -2818,7 +2911,7 @@ function correction(q,chosen,box,order){
   const good=`<p class="goodbox"><span class="you okt">${ok?'Ta réponse : bonne':'La bonne réponse'}</span><b>${letter(q.a)}${esc(q.o[q.a])}</b></p>`;
   const others=[0,1,2].filter(i=>i!==q.a).sort((a,b)=>(b===chosen)-(a===chosen));
   const whyNot=`<div class="whynot"><b>Pourquoi pas les autres réponses :</b>${others.map(i=>`<p class="why${i===chosen?' mine':''}">${i===chosen?'<span class="you">Ta réponse</span>':''}<b>${letter(i)}${esc(q.o[i])}</b><br>${esc(q.w[i])}</p>`).join('')}</div>`;
-  const inner=`${box?head:''}${good}<p><b>Explication :</b> ${esc(q.x)}</p>${figHTML(q)}${whyNot}<p class="keep">À retenir : ${esc(q.r)}</p>${abbrHTML(q)}<p class="ref">${C.ref} · ${C.n} · page ${q.p}${ok?'':` · <button class="linkbtn" data-memo="${q.c}">📄 Fiche mémo du cours</button>`}</p>`;
+  const inner=`${box?head:''}${good}<p><b>Explication :</b> ${esc(q.x)}</p>${annotFig(q)}${figHTML(q)}${whyNot}<p class="keep">À retenir : ${esc(q.r)}</p>${abbrHTML(q)}<p class="ref">${C.ref} · ${C.n} · page ${q.p}${ok?'':` · <button class="linkbtn" data-memo="${q.c}">📄 Fiche mémo du cours</button>`}</p>`;
   return box?`<div class="fb ${ok?'':'ko'}">${inner}</div>`:inner;
 }
 function next(){
@@ -2878,7 +2971,7 @@ function questionContext(){
   return L.join('\n');
 }
 
-const modeLabel=h=>h.mode==='duel'?`Défi contre ${h.opp||'?'}`:h.mode==='surv'?'Survie':(h.mode==='exam'?'Test blanc':'Entraînement')+(h.kind==='cible'?' ciblé':h.kind==='erreurs'?' · erreurs':'');
+const modeLabel=h=>h.mode==='vf'?'Vrai ou faux':h.mode==='duel'?`Défi contre ${h.opp||'?'}`:h.mode==='surv'?'Survie':(h.mode==='exam'?'Test blanc':'Entraînement')+(h.kind==='cible'?' ciblé':h.kind==='erreurs'?' · erreurs':'');
 
 /* ---------- Recommandations d'entraînement après un test ---------- */
 function buildRecos(rec,A,errs){
@@ -2977,7 +3070,7 @@ function progress(){
   const totalTime=H.reduce((a,h)=>a+(h.used||0),0);
   const exams=H.filter(h=>h.mode==='exam');
   const best=exams.length?Math.max(...exams.map(note)):null;
-  const Rn=R.filter(h=>h.mode!=='surv'&&h.mode!=='duel'),l10=Rn.slice(0,10),avg=l10.length?Math.round(l10.reduce((a,h)=>a+note(h),0)/l10.length*10)/10:null;
+  const Rn=R.filter(h=>!['surv','duel','vf'].includes(h.mode)),l10=Rn.slice(0,10),avg=l10.length?Math.round(l10.reduce((a,h)=>a+note(h),0)/l10.length*10)/10:null;
   const due=Object.entries(st).filter(([,s])=>isDue(s)).map(([id])=>BY_ID[id]).filter(Boolean);
   const worst=Object.entries(st).filter(([,s])=>s.w>0&&!s.m).sort((a,b)=>(b[1].w/b[1].s)-(a[1].w/a[1].s)||b[1].w-a[1].w).slice(0,6);
   app.innerHTML=`
@@ -3013,7 +3106,7 @@ function progress(){
   <h2>Historique</h2>
   <div class="hist">${R.map((h,i)=>`<div class="hrow"${i>=5?' hidden':''}>
     <div class="hd"><b>${esc(when(h.t))}</b><span class="badge ${h.mode==='exam'?'ex':''}">${modeLabel(h)}</span></div>
-    <div class="hn">${h.mode==='duel'?`${h.g}–${h.og??'?'}<small> ${h.win?'gagné':'perdu'}</small>`:h.mode==='surv'?`${h.g}<small> d’affilée</small>`:`${fr(note(h))}<small> / 20</small>`}</div>
+    <div class="hn">${h.mode==='vf'?`${h.g}<small> / ${h.n}</small>`:h.mode==='duel'?`${h.g}–${h.og??'?'}<small> ${h.win?'gagné':'perdu'}</small>`:h.mode==='surv'?`${h.g}<small> d’affilée</small>`:`${fr(note(h))}<small> / 20</small>`}</div>
     <div class="hs">${h.g} / ${h.n} · ${h.budget?`${mmss(h.used)} sur ${mmss(h.budget)}`:dur(h.used)}${h.timeout?' · temps écoulé':''}</div>
   </div>`).join('')}</div>
   ${R.length>5?`<div class="hmore"><button class="ghost small" id="hmore">Voir 5 de plus</button><button class="ghost small" id="hless" hidden>Réduire</button><span class="lab" id="hcount"></span></div>`:''}
@@ -3031,7 +3124,7 @@ function progress(){
   app.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>start([BY_ID[b.dataset.wq]],'cible'));
   on('clear',()=>{const c=document.getElementById('clr');c.innerHTML=`<p style="flex:1 1 100%;margin:0">Effacer définitivement les ${H.length} sessions ${TESTS[cfg.test].n} ? Cette action est irréversible.</p><button class="go danger" id="yes">Oui, tout effacer</button><button class="ghost" id="no">Annuler</button>`;
     on('no',progress);on('yes',()=>{P.history=P.history.filter(h=>h.test!==cfg.test);persist();progress()})});
-  {const Hc=H.filter(h=>h.mode!=='surv'&&h.mode!=='duel');if(Hc.length)drawChart(Hc.slice(-30))}
+  {const Hc=H.filter(h=>!['surv','duel','vf'].includes(h.mode));if(Hc.length)drawChart(Hc.slice(-30))}
   window.scrollTo({top:0});
 }
 function drawChart(pts){
