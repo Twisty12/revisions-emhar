@@ -2189,7 +2189,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.59';
+const APP_VERSION='1.60';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2489,7 +2489,6 @@ function setup(keep){const y0=window.scrollY;
   <div class="rail"></div>
   ${liveNote?`<p class="why mine">${esc(liveNote)}</p>`:''}
   ${profileCard(profile())}
-  <div id="feedbox">${feedHTML()}</div>
   ${countdownCard()}
   ${instCard()}
   <h2>Test</h2>
@@ -2525,7 +2524,7 @@ function setup(keep){const y0=window.scrollY;
   ${duel?'':`<button class="go" id="start" ${sum?'':'disabled'}>${surv?`Commencer la survie · ${TESTS[cfg.test].n}`:`Commencer ${TESTS[cfg.test].n} · ${sum} question${sum>1?'s':''}`}</button>
   <p class="summary">${surv?`${SURV_T} s par question`:sum?`Temps global : ${exam?Math.round(sum*PER_Q/60)+' min':mmss(sum*PER_Q)} (${sum} × 75 s)`:'Choisis au moins une question'}</p>`}
   <div class="foot">
-    <div id="news"></div>
+    <div id="feedbox">${feedHTML()}</div>
   </div>
   <p class="credit">Site créé par <b>DE OLIVEIRA</b> · 2643 FS1 CMA<br><span>Version ${APP_VERSION}</span></p>`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
