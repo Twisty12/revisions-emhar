@@ -2250,7 +2250,9 @@ setTheme(theme);
 
 /* ---------- Événements (double XP…) : définis dans Supabase (app_config « events ») ---------- */
 let EVENTS=LS.get('emhar-events',[]);if(!Array.isArray(EVENTS))EVENTS=[];
-function activeEvents(){return EVENTS.filter(e=>e&&e.from&&(e.to||Array.isArray(e.dow)))}
+// Veille de chaque EMHAR : triple XP (automatique à partir des dates d'EMHAR)
+const examEves=()=>Object.entries(EXAM_DATES).map(([t,d])=>{const v=prevDay(d);return{from:v,to:v,mult:3,icon:'🔥',title:`Veille de l’${(TESTS[t]||{}).n||'EMHAR'} : triple XP`,desc:'Toute l’XP compte triple jusqu’à minuit. Bon courage pour demain !'}});
+function activeEvents(){return examEves().concat(EVENTS.filter(e=>e&&e.from&&(e.to||Array.isArray(e.dow)))).sort((a,b)=>(+b.mult||2)-(+a.mult||2))}
 // e.dow : jours de la semaine (0 = dimanche, 6 = samedi) pour un événement récurrent, à partir de e.from
 const evOn=(e,dk)=>dk>=e.from&&(!e.to||dk<=e.to)&&(!Array.isArray(e.dow)||e.dow.includes(new Date(dk+'T12:00:00').getDay()));
 const eventNow=()=>{const d=dayKey(Date.now());return activeEvents().find(e=>evOn(e,d))};
@@ -2371,7 +2373,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.67';
+const APP_VERSION='1.68';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
