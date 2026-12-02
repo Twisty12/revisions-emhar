@@ -123,6 +123,7 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .feed{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;margin:0 0 18px}.fe{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.feed .sh+.fe{border-top:0}.fe small{color:var(--mute);font-size:12px;white-space:nowrap}.fe img{display:block}
 .favgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.favb{display:grid;justify-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:11.5px;text-align:center}.favb[aria-pressed=true]{border:2px solid var(--ink)}
 .pfeat{display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;margin:12px 0}.pfb{display:flex;gap:8px}.favshow{border:0;background:none;padding:0;cursor:pointer}.pbest{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pill.ok{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:light-dark(#dcfce7,#14532d);border:1px solid #22c55e;color:light-dark(#14532d,#e8ecf3)}
+.flink{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.flink:hover{text-decoration-color:currentColor}
 .abbr{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.92em;line-height:1.5}.abbr p{margin:2px 0}.abbr .abt{display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
 .whynot{margin:12px 0}
 .a.sel{border-color:var(--ink);background:var(--card)}.a.sel .k{background:var(--ink);color:var(--bg)}
@@ -1952,10 +1953,10 @@ function accountView(){
     try{const r=await authed('/rest/v1/players?id=eq.'+pid(),{method:'DELETE'});if(r.ok){me=null;LS.set('emhar-me',null);accountView()}}catch(e){}});
   window.scrollTo({top:0});
 }
-function playerView(r,rows){
+function playerView(r,rows,back){
   if(!r)return;view='player';
   const rank=rows.findIndex(x=>x.id===r.id)+1,got=new Set(r.badges||[]);
-  app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Classement</button></div>
+  app.innerHTML=`<div class="top"><button class="ghost small" id="back">← ${back?'Accueil':'Classement'}</button></div>
   <div class="phead">${me&&r.id===pid()?avDeco(myAv,72,myOrn,myLastRank()):avDeco(avOf(r.avatar),72,r.ornament,lastRankOf(r))}<div><h1>${esc(r.pseudo)}</h1>${titleTag(me&&r.id===pid()?curTitle():r.title)}<p class="sub">${rank}${rank===1?'er':'e'} du classement${r.promo?' · promo '+esc(r.promo):''} · ${esc(r.grade||'')}</p></div>${ICONS.galon(gradeIdx(r.grade),80)}</div>
   ${(()=>{const fav=(me&&r.id===pid()?myFav:(r.fav_badges||[])).map(id=>BADGES.find(b=>b[0]===id)).filter(b=>b&&got.has(b[0]));
     const C=Object.entries(r.courses||{}).filter(([k])=>COURSES[k]).sort((a,b)=>b[1]-a[1])[0];
@@ -1975,7 +1976,7 @@ function playerView(r,rows){
   <div class="btiles">${BADGES.map(b=>btile(b,got.has(b[0]),(r.badge_dates||{})[b[0]])).join('')}</div>
   <p class="small-note">Dernière activité : ${r.updated_at?esc(when(new Date(r.updated_at).getTime())):'—'}</p>`;
   app.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{const b=BADGES.find(y=>y[0]===x.dataset.b);badgeModal(b,got.has(b[0]),(r.badge_dates||{})[b[0]])});
-  document.getElementById('back').onclick=leaderboard;window.scrollTo({top:0});
+  document.getElementById('back').onclick=back||leaderboard;window.scrollTo({top:0});
 }
 
 
@@ -2122,8 +2123,13 @@ let FEED=LS.get('emhar-feed',[]);if(!Array.isArray(FEED))FEED=[];
 async function postEvent(text){if(!me||!navigator.onLine)return;try{await authed('/rest/v1/activity',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({pseudo:me.pseudo,avatar:myAv,text:text.slice(0,160)})});loadFeed()}catch(e){}}
 async function loadFeed(){try{const r=await sbFetch('/rest/v1/activity?select=pseudo,avatar,text,created_at&order=created_at.desc&limit=4');if(!r.ok)return;const d=await r.json();if(Array.isArray(d)){FEED=d;LS.set('emhar-feed',FEED);paintFeed()}}catch(e){}}
 const agoTxt=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'à l’instant':m<60?`${m} min`:m<1440?`${Math.round(m/60)} h`:`${Math.round(m/1440)} j`};
-const feedTxt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
-function feedHTML(){return FEED.length?`<div class="feed"><h3 class="sh" style="margin:0 0 6px">Dans la promo</h3>${FEED.map(e=>`<div class="fe">${ICONS.avatar(avOf(e.avatar),32)}<span><b>${esc(e.pseudo)}</b> ${feedTxt(e.text)}</span><small>${agoTxt(Date.parse(e.created_at))}</small></div>`).join('')}</div>`:''}
+const feedTxt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,(m,x)=>{const raw=x.replace(/&amp;/g,'&').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"'),b=BADGES.find(y=>y[1]===raw);
+  return b?`<button class="flink" data-fb="${b[0]}">${x}</button>`:/^\d|badges|–/.test(raw)||RANKS.some(r=>r[1]===raw)||GRADES.some(g=>g[1]===raw)?`<b>${x}</b>`:`<button class="flink" data-fp="${x}">${x}</button>`});
+async function openPlayer(pseudo){try{const rows=(lbCache&&lbCache.length?lbCache:await loadBoard()).slice().sort((a,b)=>b.xp-a.xp);const r=rows.find(x=>x.pseudo===pseudo);if(!r)return showToastMsg(`${pseudo} n’est plus dans le classement`);
+  rows.forEach(x=>{x._pr=me&&x.id===pid()?rankState().pr:prNow(x)});playerView(r,rows,setup)}catch(e){showToastMsg('Classement indisponible pour le moment')}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fb],[data-fp]');if(!t||!t.closest('.feed'))return;e.preventDefault();
+  if(t.dataset.fb){const b=BADGES.find(y=>y[0]===t.dataset.fb);if(b)badgeModal(b,earned(profile()).includes(b[0]),badgeDates()[b[0]])}else openPlayer(t.dataset.fp)});
+function feedHTML(){return FEED.length?`<div class="feed"><h3 class="sh" style="margin:0 0 6px">Dans la promo</h3>${FEED.map(e=>`<div class="fe">${ICONS.avatar(avOf(e.avatar),32)}<span><button class="flink fp" data-fp="${esc(e.pseudo)}">${esc(e.pseudo)}</button> ${feedTxt(e.text)}</span><small>${agoTxt(Date.parse(e.created_at))}</small></div>`).join('')}</div>`:''}
 function paintFeed(){const b=document.getElementById('feedbox');if(b&&view==='home')b.innerHTML=feedHTML()}
 setInterval(()=>{if(view==='home'&&document.visibilityState==='visible')loadFeed()},60000);
 
@@ -2189,7 +2195,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.62';
+const APP_VERSION='1.63';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2519,7 +2525,7 @@ function setup(keep){const y0=window.scrollY;
   ${K.map(k=>`<div class="course"><span class="dot" style="background:${COURSES[k].c}"></span>
     <div><b>${COURSES[k].n}</b><small>${COURSES[k].ref} · ${total(k)} questions disponibles</small></div>
     <div class="step"><button class="mx" data-min="${k}" aria-pressed="${cfg.n[k]===0}" aria-label="Aucune question ${COURSES[k].n}">Min</button><button data-dec="${k}" aria-label="Moins de questions ${COURSES[k].n}">−</button><input class="num" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${total(k)}" value="${cfg.n[k]}" data-num="${k}" aria-label="Nombre de questions ${COURSES[k].n}, de 0 à ${total(k)}"><button data-inc="${k}" aria-label="Plus de questions ${COURSES[k].n}">+</button><button class="mx" data-max="${k}" aria-pressed="${cfg.n[k]===total(k)}" aria-label="Toutes les questions ${COURSES[k].n}">Max</button></div></div>`).join('')}
-  <div class="quick"><button class="chip" data-all="max">Tout prendre</button><button class="chip" data-all="5">5 par cours</button><button class="chip" data-all="0">Tout vider</button></div>
+  <div class="quick"><button class="chip" data-all="max">Tout prendre</button><button class="chip" data-all="0">Tout vider</button></div>
 `}
   ${duel?'':`<button class="go" id="start" ${sum?'':'disabled'}>${surv?`Commencer la survie · ${TESTS[cfg.test].n}`:`Commencer ${TESTS[cfg.test].n} · ${sum} question${sum>1?'s':''}`}</button>
   <p class="summary">${surv?`${SURV_T} s par question`:sum?`Temps global : ${exam?Math.round(sum*PER_Q/60)+' min':mmss(sum*PER_Q)} (${sum} × 75 s)`:'Choisis au moins une question'}</p>`}
