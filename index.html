@@ -2189,7 +2189,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.61';
+const APP_VERSION='1.62';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2375,9 +2375,9 @@ const QSK='emhar-qseen';
 const questsNew=()=>{if(dayKey(Date.now())<QUEST_START)return false;const v=LS.get(QSK,{})||{};return v.d!==dayKey(Date.now())||v.w!==weekKey(Date.now())||questsToClaim(questsNow())>0};
 
 /* ---------- Objectif de promo (quêtes) ---------- */
-let PROMO=LS.get('emhar-promo',null);
+const PROMO_GOAL=5000;let PROMO=LS.get('emhar-promo',null);
 async function loadPromo(){try{const w=weekKey(Date.now());const r=await sbFetch('/rest/v1/players?select=week_k,week_n&limit=500');if(!r.ok)return;const d=await r.json();if(!Array.isArray(d))return;
-  const N=d.length,cur=d.filter(x=>x.week_k===w),sum=cur.reduce((a,x)=>a+(+x.week_n||0),0),goal=Math.max(1000,Math.round(N*150/500)*500);
+  const N=d.length,cur=d.filter(x=>x.week_k===w),sum=cur.reduce((a,x)=>a+(+x.week_n||0),0),goal=PROMO_GOAL;
   PROMO={w,sum,n:cur.filter(x=>x.week_n>0).length,goal};LS.set('emhar-promo',PROMO);
   if(sum>=goal&&!QRR.pr[w]){QRR.pr[w]=1;LS.set(QRK,QRR);pushHistory()}
   if(view==='quests'&&qTab==='promo')questsView()}catch(e){}}
@@ -2388,7 +2388,7 @@ function promoHTML(Q){const w=Q.weekKey,P0=PROMO&&PROMO.w===w?PROMO:null,pr=Q.pr
   <div class="qrow ${pr.claimed?'done':pr.can?'ready':''}"><span class="qchk" aria-hidden="true">${pr.reached?'✓':'🎯'}</span><div class="qbody"><span class="qlab">${fr(P0.goal)} questions à toute la promo cette semaine</span><span class="qbar"><i style="width:${pct}%"></i></span>
   <span class="qmeta"><b>${fr(sum)} / ${fr(P0.goal)}</b>${sum>P0.goal?` · <b class="okt">+${fr(sum-P0.goal)}</b> au-delà de l’objectif`:''} · ${P0.n} joueur${P0.n>1?'s':''} y participe${P0.n>1?'nt':''} · ta part : <b>${fr(pr.mine)}</b></span></div>${pr.can?`<button class="qclaim" data-claim="g:${w}">Récupérer +${QXP.promo} XP</button>`:''}</div>
   <p class="qbonus${pr.claimed?' done':''}">${pr.claimed?`✓ Objectif atteint : +${QXP.promo} XP reçus`:pr.reached?(pr.mine?`Objectif atteint ! Récupère tes +${QXP.promo} XP.`:`Objectif atteint ! Réponds à au moins une question cette semaine pour recevoir les +${QXP.promo} XP.`):`Récompense : +${QXP.promo} XP pour chaque joueur qui a participé, si l’objectif est atteint.`}</p>
-  <p class="qnote">Un nouvel objectif chaque lundi, adapté au nombre de joueurs de la promo.</p></div>`}
+  <p class="qnote">Un nouvel objectif chaque lundi.</p></div>`}
 let qTab=LS.get('emhar-qtab','day'),view_promoLoading=0;
 function rerollQuest(kind,slot){const d=dayKey(Date.now());if(QRR.used[d])return;
   if(kind==='day')QRR.d[d]=slot;else QRR.w[weekKey(Date.now())]=slot;QRR.used[d]=1;LS.set(QRK,QRR);pushStats();questsView()}
