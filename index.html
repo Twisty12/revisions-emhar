@@ -2359,7 +2359,7 @@ function navPaint(){let n=document.getElementById('bnav');const act=NAVV[view];c
   if(!n){n=document.createElement('nav');n.id='bnav';n.className='bnav';n.setAttribute('aria-label','Navigation');document.body.appendChild(n);
     n.onclick=e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;if(k==='home')setup();else if(k==='prog')progress();else if(k==='board'){lbSort='xp';leaderboard()}else if(k==='quest')questsView();else if(k==='me'){avatarView(setup);window.scrollTo({top:0})}navPaint()}}
   const q=questsNew();const key=act+'|'+q;if(n.dataset.k===key)return;n.dataset.k=key;
-  n.innerHTML=[['home','🏠','Accueil'],['prog','📈','Progrès'],['board','🏆','Classement'],['quest','🎯','Quêtes'],['me','👤','Profil']].map(([k,i,l])=>`<button data-nav="${k}" ${act===k?'aria-current="page"':''}><span class="bi" aria-hidden="true">${i}${k==='quest'&&q?'<i class="bdot"></i>':''}</span>${l}</button>`).join('')}
+  n.innerHTML=[['home','🏠','Accueil'],['prog','📈','Progrès'],['board','🏆','Classement'],['quest','📜','Quêtes'],['me','👤','Profil']].map(([k,i,l])=>`<button data-nav="${k}" ${act===k?'aria-current="page"':''}><span class="bi" aria-hidden="true">${i}${k==='quest'&&q?'<i class="bdot"></i>':''}</span>${l}</button>`).join('')}
 setInterval(navPaint,250);
 
 /* ---------- Paramètres ---------- */
@@ -2431,7 +2431,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.69';
+const APP_VERSION='1.70';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
