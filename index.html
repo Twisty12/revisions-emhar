@@ -119,6 +119,10 @@ button:focus-visible{outline:3px solid var(--D);outline-offset:2px}
 .stime{font:inherit;font-weight:700;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.snote{margin:0;padding:10px 14px;color:var(--mute);font-size:12.5px}
 .gear{font-size:18px;line-height:1}
 [data-rm="1"] *,[data-rm="1"] *:before,[data-rm="1"] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}[data-rm="1"] button:hover{transform:none!important}
+.offbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;max-width:min(560px,calc(100% - 24px));padding:10px 14px;border-radius:12px;background:#3a2a10;border:1px solid #7a5a1a;color:#ffd58a;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.feed{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;margin:0 0 18px}.fe{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.feed .sh+.fe{border-top:0}.fe small{color:var(--mute);font-size:12px;white-space:nowrap}.fe img{display:block}
+.favgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.favb{display:grid;justify-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:11.5px;text-align:center}.favb[aria-pressed=true]{border:2px solid var(--ink)}
+.pfeat{display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;margin:12px 0}.pfb{display:flex;gap:8px}.favshow{border:0;background:none;padding:0;cursor:pointer}.pbest{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pill.ok{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:light-dark(#dcfce7,#14532d);border:1px solid #22c55e;color:light-dark(#14532d,#e8ecf3)}
 .abbr{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.92em;line-height:1.5}.abbr p{margin:2px 0}.abbr .abt{display:block;font-size:.8em;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
 .whynot{margin:12px 0}
 .a.sel{border-color:var(--ink);background:var(--card)}.a.sel .k{background:var(--ink);color:var(--bg)}
@@ -1439,7 +1443,7 @@ function figHTML(q){const f=FIGS[q.id];if(!f)return'';return`<div class="figs">$
 /* ---------- Historique : sur le compte (db) si possible, sinon sur l'appareil ---------- */
 let P={history:LS.get('emhar-history',[])};
 let dbRef=null,cloud=false,writing=false,dirty=false;
-function persist(){P.history.sort((a,b)=>a.t-b.t);if(P.history.length>3000)P.history=P.history.slice(-3000);LS.set('emhar-history',P.history);push()}
+function persist(){P.history.sort((a,b)=>a.t-b.t);if(P.history.length>3000)P.history=P.history.slice(-3000);LS.set('emhar-history',P.history);push();if(typeof paintOff==='function')setTimeout(paintOff,0)}
 async function push(){
   if(!dbRef)return;if(writing){dirty=true;return}
   writing=true;
@@ -1530,22 +1534,29 @@ return{CAT,BCAT,badge,galon,GRADE_DEF,AV,avatar,rank,ICO};
 const AVK='emhar-avatar';let myAv=LS.get(AVK,'avion');if(!ICONS.AV.some(a=>a.id===myAv))myAv='avion';
 const gradeIdx=n=>{const i=GRADES.findIndex(g=>g[1]===n);return i<0?0:i};
 const avOf=id=>ICONS.AV.some(a=>a.id===id)?id:'avion';
-function ornPicker(){const nq=profile().quests,lr=myLastRank();
+// Rangs atteints en fin de saison (débloqués pour toujours)
+function wonRanks(){const S=new Set();rankState().hist.forEach(x=>{if(x.n>0)S.add(rankIdx(x.pr))});return S}
+function ornPicker(){const nq=profile().quests,lr=myLastRank(),won=wonRanks();
   const opt=(id,name,sub,html,ok)=>`<button class="ornc" data-orn="${id}" aria-pressed="${myOrn===id}" aria-disabled="${!ok}">${html}<b>${name}</b><small>${sub}</small></button>`;
   return`<div class="orngrid">${opt('saison','Saison',lr!=null?`Cadre ${RANKS[lr][1]}`:'Pas de rang la saison passée',avDeco(myAv,56,'saison',lr),true)}
   ${ORNS.map(([id,n,need])=>opt(id,n,nq>=need?'Débloqué':`${Math.min(nq,need)} / ${need} quêtes`,avDeco(myAv,56,id,null),nq>=need)).join('')}
-  ${opt('aucun','Aucun','Icône seule',avDeco(myAv,56,'aucun',null),true)}</div>`}
+  ${opt('aucun','Aucun','Icône seule',avDeco(myAv,56,'aucun',null),true)}</div>
+  <h3 class="sh" style="margin-top:16px">Cadres de saison</h3><p class="small-note" style="margin:0 0 8px">Chaque rang atteint à la fin d’une saison classée est gardé pour toujours.</p>
+  <div class="orngrid">${RANKS.map(([id,n],i)=>opt('r:'+id,n,won.has(i)?'Débloqué':'À atteindre en fin de saison',avDeco(myAv,56,'r:'+id,null),won.has(i))).join('')}</div>`}
 function avatarView(back){
   view='avatar';clearInterval(timerId);S=null;
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Retour</button></div>
   <h1>Mon profil</h1><p class="sub">Ton icône, ton ornement et ton titre apparaissent sur ta carte et dans le classement de la promo.</p>
   <h2>Ornement</h2>${ornPicker()}
   <h2>Titre</h2><p class="small-note" style="margin:-4px 0 10px">Affiché sous ton pseudo. Débloque-les en jouant.</p>${titlePicker()}
+  <h2>Badges mis en avant</h2><p class="small-note" style="margin:-4px 0 10px">Choisis jusqu’à 3 badges affichés sur ton profil (${myFav.length} / 3).</p>
+  ${(()=>{const got=earned(profile()),L=BADGES.filter(b=>got.includes(b[0]));return L.length?`<div class="favgrid">${L.map(b=>`<button class="favb" data-fav="${b[0]}" aria-pressed="${myFav.includes(b[0])}" title="${esc(b[1])}">${badgeIcon(b,1,52)}<span>${esc(b[1])}</span></button>`).join('')}</div>`:'<p class="small-note">Aucun badge pour le moment.</p>'})()}
   <h2>Icône</h2>
   <div class="avgrid">${ICONS.AV.map(a=>`<button class="avc" data-av="${a.id}" aria-pressed="${a.id===myAv}">${ICONS.avatar(a.id,64)}<span>${esc(a.n)}</span></button>`).join('')}</div>`;
   const keep=()=>{const y=window.scrollY;avatarView(back);window.scrollTo({top:y})};
   app.querySelectorAll('[data-orn]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;myOrn=b.dataset.orn;LS.set(ORK,myOrn);pushStats();keep()});
   app.querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;myTitle=b.dataset.title;LS.set(TTK,myTitle);pushStats();keep()});
+  app.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const id=b.dataset.fav;if(myFav.includes(id))myFav=myFav.filter(x=>x!==id);else{if(myFav.length>=3)myFav.shift();myFav.push(id)}LS.set(FBK,myFav);pushStats();keep()});
   document.getElementById('back').onclick=()=>back();
   app.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{myAv=b.dataset.av;LS.set(AVK,myAv);pushStats();keep()});
   window.scrollTo({top:0});
@@ -1786,7 +1797,8 @@ async function authed(path,opt={}){const s=await session();return sbFetch(path,{
 function myStats(){
   const p=profile(),rk=rankState(),ex=P.history.filter(h=>h.mode==='exam'&&h.n>=5).map(note);
   const courses={};Object.keys(COURSES).forEach(k=>courses[k]=Math.round(progressPct(k)*100));
-  return{title:curTitle(p)||null,surv_best:survBest(),avatar:myAv,ornament:myOrn,play_time:Math.round(P.history.reduce((a,h)=>a+Math.max(0,+h.used||0),0)),xp:p.xp,grade:p.grade,badges:earned(p),best_exam:ex.length?Math.max(...ex):null,sessions:p.sessions,answered:p.answered,streak:p.streak,best_streak:p.bestStreak,courses,rank_pr:rk.pr,rank_week:rk.week,rank_best:rk.best,rank_hist:rk.hist.slice(-12).map(x=>({w:x.w,pr:x.pr,b:x.best,n:x.n})),badge_dates:badgeDates(),updated_at:new Date().toISOString()};
+  const wk=weekKey(Date.now());
+  return{fav_badges:myFav.filter(x=>earned(p).includes(x)),week_k:wk,week_n:P.history.reduce((a,h)=>a+(weekKey(h.t)===wk?(h.n||0):0),0),title:curTitle(p)||null,surv_best:survBest(),avatar:myAv,ornament:myOrn,play_time:Math.round(P.history.reduce((a,h)=>a+Math.max(0,+h.used||0),0)),xp:p.xp,grade:p.grade,badges:earned(p),best_exam:ex.length?Math.max(...ex):null,sessions:p.sessions,answered:p.answered,streak:p.streak,best_streak:p.bestStreak,courses,rank_pr:rk.pr,rank_week:rk.week,rank_best:rk.best,rank_hist:rk.hist.slice(-12).map(x=>({w:x.w,pr:x.pr,b:x.best,n:x.n})),badge_dates:badgeDates(),updated_at:new Date().toISOString()};
 }
 const pid=()=>me&&(me.pid||(sess&&sess.uid));
 async function rpc(fn,args){const r=await authed('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(args)});if(!r.ok)throw new Error('rpc');return r.json()}
@@ -1812,12 +1824,12 @@ async function renameProfile(pseudo){
   const r=await authed('/rest/v1/players?id=eq.'+pid(),{method:'PATCH',body:JSON.stringify({pseudo})});
   if(r.status===409)return 'pris';if(!r.ok)return 'erreur';me.pseudo=pseudo;LS.set('emhar-me',me);return 'ok';
 }
-async function pushHistory(){if(!me)return;try{await authed('/rest/v1/progress',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({player_id:pid(),history:P.history,quest_rr:QRR,updated_at:new Date().toISOString()})})}catch(e){}}
+async function pushHistory(){if(!me)return;try{const t0=Date.now();const r=await authed('/rest/v1/progress',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({player_id:pid(),history:P.history,quest_rr:QRR,updated_at:new Date().toISOString()})});if(r&&r.ok){LS.set('emhar-synced',t0);paintOff()}}catch(e){}}
 async function pullHistory(){
   if(!me)return 0;
   try{const r=await authed('/rest/v1/progress?select=history,quest_rr&player_id=eq.'+pid());if(!r.ok)return 0;
     const d=await r.json(),qr=d[0]&&d[0].quest_rr;
-    if(qr&&typeof qr==='object'){['d','w','used','cd','cw','cp'].forEach(k=>{if(qr[k]&&typeof qr[k]==='object')for(const x in qr[k])if(QRR[k][x]==null)QRR[k][x]=qr[k][x]});LS.set(QRK,QRR)}
+    if(qr&&typeof qr==='object'){['d','w','used','cd','cw','cp','pw','pr'].forEach(k=>{if(qr[k]&&typeof qr[k]==='object')for(const x in qr[k])if(QRR[k][x]==null)QRR[k][x]=qr[k][x]});LS.set(QRK,QRR)}
     const rem=d[0]&&Array.isArray(d[0].history)?d[0].history:[];
     const ids=new Set(P.history.map(h=>h.id)),add=rem.filter(h=>h&&typeof h.id==='string'&&typeof h.t==='number'&&Array.isArray(h.res)&&TESTS[h.test]&&!ids.has(h.id));
     if(add.length){P.history=P.history.concat(add);persist()}return add.length}catch(e){return 0}
@@ -1826,9 +1838,18 @@ async function pullHistory(){
 async function pushStatsNow(){if(!me)return;const st=myStats();try{await authed('/rest/v1/players?id=eq.'+pid()+'&xp=lte.'+st.xp,{method:'PATCH',body:JSON.stringify(st)})}catch(e){}}
 let pushing=null;
 function pushStats(){if(!me)return;if(REM.on)remSync();if(pushing)return;pushing=Promise.all([pushStatsNow(),pushHistory()]).finally(()=>{pushing=null})}
-async function syncOnStart(){if(!me)return;const n=await pullHistory();if(n&&view==='home')setup(true);pushStats()}
+async function syncOnStart(){if(!me)return;const n=await pullHistory();if(n&&view==='home')setup(true);pushStats();loadPromo()}
+/* ---------- Hors ligne : on continue à réviser, la synchro se fait au retour du réseau ---------- */
+function paintOff(){let b=document.getElementById('offbar');const off=!navigator.onLine;
+  if(!off){if(b)b.remove();return}
+  const synced=LS.get('emhar-synced',0),n=me?P.history.filter(h=>h.t>synced).length:0;
+  if(!b){b=document.createElement('div');b.id='offbar';b.className='offbar';b.setAttribute('role','status');document.body.appendChild(b)}
+  b.innerHTML=`<span aria-hidden="true">📡</span><span><b>Hors ligne</b> · tu peux continuer à réviser.${n?` ${n} session${n>1?'s':''} ser${n>1?'ont':'a'} envoyée${n>1?'s':''} au retour du réseau.`:''}</span>`}
+window.addEventListener('offline',paintOff);
+window.addEventListener('online',()=>{paintOff();if(me){pushStats();pullHistory().then(n=>{if(n&&view==='home')setup(true)})}loadFeed();loadNews()});
+setTimeout(paintOff,500);
 async function loadBoard(){
-  const r=await sbFetch('/rest/v1/players?select=id,pseudo,promo,avatar,ornament,play_time,surv_best,title,xp,grade,badges,best_exam,sessions,answered,streak,best_streak,courses,rank_pr,rank_week,rank_best,rank_hist,badge_dates,updated_at&order=xp.desc&limit=200');
+  const r=await sbFetch('/rest/v1/players?select=id,pseudo,promo,avatar,ornament,play_time,surv_best,title,fav_badges,xp,grade,badges,best_exam,sessions,answered,streak,best_streak,courses,rank_pr,rank_week,rank_best,rank_hist,badge_dates,updated_at&order=xp.desc&limit=200');
   if(!r.ok)throw new Error('board');lbCache=await r.json();return lbCache;
 }
 const validPseudo=s=>/^[\p{L}\p{N} _.\-]{2,20}$/u.test(s);
@@ -1936,6 +1957,9 @@ function playerView(r,rows){
   const rank=rows.findIndex(x=>x.id===r.id)+1,got=new Set(r.badges||[]);
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Classement</button></div>
   <div class="phead">${me&&r.id===pid()?avDeco(myAv,72,myOrn,myLastRank()):avDeco(avOf(r.avatar),72,r.ornament,lastRankOf(r))}<div><h1>${esc(r.pseudo)}</h1>${titleTag(me&&r.id===pid()?curTitle():r.title)}<p class="sub">${rank}${rank===1?'er':'e'} du classement${r.promo?' · promo '+esc(r.promo):''} · ${esc(r.grade||'')}</p></div>${ICONS.galon(gradeIdx(r.grade),80)}</div>
+  ${(()=>{const fav=(me&&r.id===pid()?myFav:(r.fav_badges||[])).map(id=>BADGES.find(b=>b[0]===id)).filter(b=>b&&got.has(b[0]));
+    const C=Object.entries(r.courses||{}).filter(([k])=>COURSES[k]).sort((a,b)=>b[1]-a[1])[0];
+    return fav.length||(C&&C[1]>0)?`<div class="pfeat">${fav.length?`<div class="pfb">${fav.map(b=>`<button class="favshow" data-b="${b[0]}" title="${esc(b[1])}">${badgeIcon(b,1,58)}</button>`).join('')}</div>`:''}${C&&C[1]>0?`<div class="pbest"><span class="pill ok">🏆 Meilleur cours</span><span><b>${esc(COURSES[C[0]].n)}</b> · ${Math.round(C[1])} % maîtrisé</span></div>`:''}</div>`:''})()}
   <div class="tiles">
     <div class="rkt">${ICONS.rank(RANKS[rankIdx(r._pr||0)][0],40)}<span>Mode classé</span><b>${RANKS[rankIdx(r._pr||0)][1]}<small> · ${r._pr||0} PR</small></b></div>
     <div><span>XP</span><b>${r.xp}</b></div>
@@ -2072,6 +2096,7 @@ function duelResults(){
   const A=D.mine.map((x,i)=>x&&{q:D.qs[i].q,chosen:x.chosen,ok:x.ok}).filter(Boolean);
   const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),test:D.test,mode:'duel',kind:'defi',n:A.length,g:a,used:Math.round(ta/1000),budget:0,timeout:0,win,opp:D.oppInfo.pseudo,og:b,res:A.map(x=>[x.q.id,x.ok?1:(x.chosen<0?-1:0)])};
   const p0=profile();if(A.length){P.history.push(rec);persist();pushStats()}const xpGain=profile().xp-p0.xp;
+  if(win&&!D.quit)postEvent(`a gagné un défi contre **${D.oppInfo.pseudo}** (${a}–${b})`);
   const opp=D.oppInfo,d0={id:D.id};try{D.ch.unsubscribe()}catch(e){}window.__duelCh=null;D=null;view='duelres';retrack();
   const errs=A.filter(x=>!x.ok);
   app.innerHTML=`<h1>${win?'Victoire !':'Défaite'}</h1><p class="sub">Défi contre ${esc(opp.pseudo)}${rec.test&&TESTS[rec.test]?' · '+esc(TESTS[rec.test].n):''}</p>
@@ -2091,6 +2116,17 @@ window.addEventListener('beforeunload',()=>{if(D&&!D.over&&D.ch)D.ch.send({type:
 let theme=LS.get('emhar-theme','auto');
 function setTheme(v){theme=['light','dark'].includes(v)?v:'auto';LS.set('emhar-theme',theme);if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme}
 setTheme(theme);
+
+/* ---------- Fil d'activité de la promo ---------- */
+let FEED=LS.get('emhar-feed',[]);if(!Array.isArray(FEED))FEED=[];
+async function postEvent(text){if(!me||!navigator.onLine)return;try{await authed('/rest/v1/activity',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({pseudo:me.pseudo,avatar:myAv,text:text.slice(0,160)})});loadFeed()}catch(e){}}
+async function loadFeed(){try{const r=await sbFetch('/rest/v1/activity?select=pseudo,avatar,text,created_at&order=created_at.desc&limit=4');if(!r.ok)return;const d=await r.json();if(Array.isArray(d)){FEED=d;LS.set('emhar-feed',FEED);paintFeed()}}catch(e){}}
+const agoTxt=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'à l’instant':m<60?`${m} min`:m<1440?`${Math.round(m/60)} h`:`${Math.round(m/1440)} j`};
+const feedTxt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function feedHTML(){return FEED.length?`<div class="feed"><h3 class="sh" style="margin:0 0 6px">Dans la promo</h3>${FEED.map(e=>`<div class="fe">${ICONS.avatar(avOf(e.avatar),32)}<span><b>${esc(e.pseudo)}</b> ${feedTxt(e.text)}</span><small>${agoTxt(Date.parse(e.created_at))}</small></div>`).join('')}</div>`:''}
+function paintFeed(){const b=document.getElementById('feedbox');if(b&&view==='home')b.innerHTML=feedHTML()}
+setInterval(()=>{if(view==='home'&&document.visibilityState==='visible')loadFeed()},60000);
+
 /* ---------- Paramètres ---------- */
 const RMK='emhar-rm';let reducedMo=!!LS.get(RMK,0);const applyRM=()=>{if(reducedMo)document.documentElement.dataset.rm='1';else delete document.documentElement.dataset.rm};applyRM();
 const REMK='emhar-rem';let REM=LS.get(REMK,null);if(!REM||typeof REM!=='object')REM={on:false,at:'19:00'};
@@ -2153,7 +2189,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.58';
+const APP_VERSION='1.59';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -2253,7 +2289,7 @@ const weekTxt=k=>{const a=new Date(k+'T12:00:00Z'),b=new Date(k+'T12:00:00Z');b.
 // Les mêmes pour toute la promo (tirées à partir de la date). Progression recalculée depuis l'historique.
 const QUEST_START='2026-11-30';
 const QUEST_TESTS=[['2026-11-30','E2']]; // EMHAR de référence à partir de cette date (ajouter une ligne à chaque nouvel EMHAR)
-const QXP={day:60,dayAll:100,week:250};
+const QXP={day:60,dayAll:100,week:250,promo:300};
 const ORNS=[['laurier','Couronne de laurier',10],['ailes','Ailes d’argent',50],['couronne','Couronne d’or',150]];
 const qTest=d=>{let t=QUEST_TESTS[0][1];QUEST_TESTS.forEach(([k,v])=>{if(d>=k)t=v});return t};
 const qRand=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}};
@@ -2275,7 +2311,7 @@ const WQ={
  all:{t:0,l:k=>`Travaille tous les cours de l’${TESTS[k].n}`,v:(c,k)=>TESTS[k].courses.filter(x=>c.byC[x]).length,tf:k=>TESTS[k].courses.length}
 };
 // Changements de quête : 1 par jour, mémorisés et synchronisés avec l'historique
-const QRK='emhar-qrr';let QRR=LS.get(QRK,null);if(!QRR||typeof QRR!=='object')QRR={};['d','w','used','cd','cw','cp'].forEach(k=>{if(!QRR[k]||typeof QRR[k]!=='object')QRR[k]={}});
+const QRK='emhar-qrr';let QRR=LS.get(QRK,null);if(!QRR||typeof QRR!=='object')QRR={};['d','w','used','cd','cw','cp','pw','pr'].forEach(k=>{if(!QRR[k]||typeof QRR[k]!=='object')QRR[k]={}});
 function swapQuest(L,def,seed,slot,argFor){const r=qRand(seed),have=new Set(L.map(q=>q.k)),opts=Object.keys(def).filter(k=>!have.has(k));
   if(!opts.length)return L;const k=opts[Math.floor(r()*opts.length)];L=L.slice();L[slot]={k,arg:argFor(k,r),swapped:1};return L}
 function dayQuests(d){const r=qRand('d'+d),T=qTest(d),C=TESTS[T].courses.filter(k=>BANK.some(q=>q.c===k));
@@ -2304,6 +2340,7 @@ function evalQuests(list,def,ctx){return list.map(q=>{const Q=def[q.k],t=Q.tf?Q.
 function questSummary(H){const{D,W}=questData(H);let xp=0,n=0,perfect=0;
   for(const d in D){if(d<QUEST_START)continue;const L=evalQuests(dayQuests(d),DQ,D[d]),k=L.filter((q,i)=>q.done&&QRR.cd[d+':'+i]).length;n+=k;xp+=k*QXP.day;if(L.every(q=>q.done)&&QRR.cp[d]){perfect++;xp+=QXP.dayAll}}
   for(const w in W){const L=evalQuests(weekQuests(w),WQ,W[w]),k=L.filter((q,i)=>q.done&&QRR.cw[w+':'+i]).length;n+=k;xp+=k*QXP.week}
+  for(const w in QRR.pw)if(QRR.pr[w]&&W[w]&&W[w].n>0)xp+=QXP.promo;
   return{xp,n,perfect}}
 function questsNow(extra){const now=Date.now(),d=dayKey(now),w=weekKey(now),{D,W}=questData(extra?P.history.concat([extra]):P.history);
   const day=evalQuests(dayQuests(d),DQ,D[d]).map((q,i)=>({...q,key:'d:'+d+':'+i,claimed:!!QRR.cd[d+':'+i]}));
@@ -2313,11 +2350,13 @@ function questsNow(extra){const now=Date.now(),d=dayKey(now),w=weekKey(now),{D,W
   for(const dd in D){if(dd<QUEST_START||dd===d)continue;const L=evalQuests(dayQuests(dd),DQ,D[dd]);L.forEach((q,i)=>{if(q.done&&!QRR.cd[dd+':'+i])old.push({...q,key:'d:'+dd+':'+i,xp:QXP.day,when:dd})});
     if(L.every(q=>q.done)&&!QRR.cp[dd])old.push({label:'Journée parfaite',key:'p:'+dd,xp:QXP.dayAll,when:dd,done:1})}
   for(const ww in W){if(ww===w)continue;evalQuests(weekQuests(ww),WQ,W[ww]).forEach((q,i)=>{if(q.done&&!QRR.cw[ww+':'+i])old.push({...q,key:'w:'+ww+':'+i,xp:QXP.week,when:'semaine du '+ww})})}
-  return{day,week,old,dayKey:d,weekKey:w,perfect:day.every(q=>q.done),perfectClaimed:!!QRR.cp[d]}}
+  for(const ww in QRR.pr)if(ww!==w&&!QRR.pw[ww]&&W[ww]&&W[ww].n>0)old.push({label:'Objectif de promo atteint',key:'g:'+ww,xp:QXP.promo,when:'semaine du '+ww});
+  const mine=W[w]?W[w].n:0,pr={w,mine,reached:!!QRR.pr[w],claimed:!!QRR.pw[w],can:!!QRR.pr[w]&&!QRR.pw[w]&&mine>0};
+  return{day,week,old,promo:pr,dayKey:d,weekKey:w,perfect:day.every(q=>q.done),perfectClaimed:!!QRR.cp[d]}}
 function claimQuest(key){const[k,a,b]=key.split(':');
-  if(k==='d')QRR.cd[a+':'+b]=1;else if(k==='w')QRR.cw[a+':'+b]=1;else if(k==='p')QRR.cp[a]=1;
+  if(k==='d')QRR.cd[a+':'+b]=1;else if(k==='w')QRR.cw[a+':'+b]=1;else if(k==='p')QRR.cp[a]=1;else if(k==='g')QRR.pw[a]=1;
   LS.set(QRK,QRR);pushStats();pushHistory()}
-const questsToClaim=Q=>Q.day.filter(q=>q.done&&!q.claimed).length+Q.week.filter(q=>q.done&&!q.claimed).length+(Q.perfect&&!Q.perfectClaimed?1:0)+Q.old.length;
+const questsToClaim=Q=>(Q.promo&&Q.promo.can?1:0)+Q.day.filter(q=>q.done&&!q.claimed).length+Q.week.filter(q=>q.done&&!q.claimed).length+(Q.perfect&&!Q.perfectClaimed?1:0)+Q.old.length;
 // Pop-up « Quête validée » en haut à droite, une seule fois par quête
 const QAK='emhar-qann';
 function questToast(extra){if(dayKey(Date.now())<QUEST_START)return;let ann=LS.get(QAK,[]);if(!Array.isArray(ann))ann=[];const A=new Set(ann);
@@ -2334,11 +2373,28 @@ const qEndDay=()=>{const t=new Date();t.setHours(24,0,0,0);return t.getTime()};
 // Badge « ! » sur le bouton Quêtes tant que les nouvelles quêtes n'ont pas été vues
 const QSK='emhar-qseen';
 const questsNew=()=>{if(dayKey(Date.now())<QUEST_START)return false;const v=LS.get(QSK,{})||{};return v.d!==dayKey(Date.now())||v.w!==weekKey(Date.now())||questsToClaim(questsNow())>0};
-let qTab=LS.get('emhar-qtab','day');
+
+/* ---------- Objectif de promo (quêtes) ---------- */
+let PROMO=LS.get('emhar-promo',null);
+async function loadPromo(){try{const w=weekKey(Date.now());const r=await sbFetch('/rest/v1/players?select=week_k,week_n&limit=500');if(!r.ok)return;const d=await r.json();if(!Array.isArray(d))return;
+  const N=d.length,cur=d.filter(x=>x.week_k===w),sum=cur.reduce((a,x)=>a+(+x.week_n||0),0),goal=Math.max(1000,Math.round(N*150/500)*500);
+  PROMO={w,sum,n:cur.filter(x=>x.week_n>0).length,goal};LS.set('emhar-promo',PROMO);
+  if(sum>=goal&&!QRR.pr[w]){QRR.pr[w]=1;LS.set(QRK,QRR);pushHistory()}
+  if(view==='quests'&&qTab==='promo')questsView()}catch(e){}}
+function promoHTML(Q){const w=Q.weekKey,P0=PROMO&&PROMO.w===w?PROMO:null,pr=Q.promo;
+  if(!P0)return`<div class="quests"><p class="qbonus">Chargement de l’objectif de la promo…</p></div>`;
+  const sum=Math.max(P0.sum,0),pct=Math.min(100,sum/P0.goal*100),fr=n=>n.toLocaleString('fr-FR');
+  return`<div class="quests"><div class="qhead"><span class="lab">Nouvel objectif dans ${untilTxt(seasonEnd())}</span></div>
+  <div class="qrow ${pr.claimed?'done':pr.can?'ready':''}"><span class="qchk" aria-hidden="true">${pr.reached?'✓':'🎯'}</span><div class="qbody"><span class="qlab">${fr(P0.goal)} questions à toute la promo cette semaine</span><span class="qbar"><i style="width:${pct}%"></i></span>
+  <span class="qmeta"><b>${fr(Math.min(sum,P0.goal))} / ${fr(P0.goal)}</b> · ${P0.n} joueur${P0.n>1?'s':''} y participe${P0.n>1?'nt':''} · ta part : <b>${fr(pr.mine)}</b></span></div>${pr.can?`<button class="qclaim" data-claim="g:${w}">Récupérer +${QXP.promo} XP</button>`:''}</div>
+  <p class="qbonus${pr.claimed?' done':''}">${pr.claimed?`✓ Objectif atteint : +${QXP.promo} XP reçus`:pr.reached?(pr.mine?`Objectif atteint ! Récupère tes +${QXP.promo} XP.`:`Objectif atteint ! Réponds à au moins une question cette semaine pour recevoir les +${QXP.promo} XP.`):`Récompense : +${QXP.promo} XP pour chaque joueur qui a participé, si l’objectif est atteint.`}</p>
+  <p class="qnote">Un nouvel objectif chaque lundi, adapté au nombre de joueurs de la promo.</p></div>`}
+let qTab=LS.get('emhar-qtab','day'),view_promoLoading=0;
 function rerollQuest(kind,slot){const d=dayKey(Date.now());if(QRR.used[d])return;
   if(kind==='day')QRR.d[d]=slot;else QRR.w[weekKey(Date.now())]=slot;QRR.used[d]=1;LS.set(QRK,QRR);pushStats();questsView()}
 function questsView(){
   view='quests';clearInterval(timerId);S=null;LS.set(QSK,{d:dayKey(Date.now()),w:weekKey(Date.now())});
+  if(qTab==='promo'&&!view_promoLoading){view_promoLoading=1;loadPromo().finally(()=>{view_promoLoading=0})}
   const Q=questsNow(),L=qTab==='week'?Q.week:Q.day,xp=qTab==='week'?QXP.week:QXP.day,canRR=!QRR.used[Q.dayKey],start=Q.dayKey<QUEST_START;
   const claimBtn=(key,x)=>`<button class="qclaim" data-claim="${key}">Récupérer +${x} XP</button>`;
   const row=(q,i)=>{const st=q.claimed?'done':q.done?'ready':'';return`<div class="qrow ${st}"><span class="qchk" aria-hidden="true">${q.done?'✓':''}</span><div class="qbody"><span class="qlab">${esc(q.label)}</span><span class="qbar"><i style="width:${q.v/q.t*100}%"></i></span>
@@ -2346,8 +2402,8 @@ function questsView(){
   const oldH=Q.old.length?`<div class="quests qold"><div class="qhead"><h2>À récupérer</h2><span class="lab">${Q.old.length} quête${Q.old.length>1?'s':''} des jours précédents</span></div>${Q.old.map(q=>`<div class="qrow ready"><span class="qchk" aria-hidden="true">✓</span><div class="qbody"><span class="qlab">${esc(q.label)}</span><span class="qmeta">${/^\d/.test(q.when)?'Le '+new Date(q.when+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):esc(q.when.replace(/(\d{4})-(\d\d)-(\d\d)/,'$3/$2'))}</span></div>${claimBtn(q.key,q.xp)}</div>`).join('')}</div>`:'';
   app.innerHTML=`<div class="top"><button class="ghost small" id="back">← Accueil</button></div>
   <h1>Quêtes</h1><p class="sub">Les mêmes pour toute la promo. Elles rapportent de l’XP et débloquent des ornements.</p>
-  <div class="quick" style="margin:16px 0"><button class="chip test" data-qt="day" aria-pressed="${qTab!=='week'}">Quotidiennes${Q.day.some(q=>q.done&&!q.claimed)||(Q.perfect&&!Q.perfectClaimed)?' <span class="qdot"></span>':''}</button><button class="chip test" data-qt="week" aria-pressed="${qTab==='week'}">Hebdomadaires${Q.week.some(q=>q.done&&!q.claimed)?' <span class="qdot"></span>':''}</button></div>
-  ${oldH}${start?`<div class="quests"><p class="qbonus">Les quêtes commencent le lundi 30 novembre.</p></div>`:`<div class="quests">
+  <div class="quick" style="margin:16px 0"><button class="chip test" data-qt="day" aria-pressed="${qTab!=='week'&&qTab!=='promo'}">Quotidiennes${Q.day.some(q=>q.done&&!q.claimed)||(Q.perfect&&!Q.perfectClaimed)?' <span class="qdot"></span>':''}</button><button class="chip test" data-qt="week" aria-pressed="${qTab==='week'}">Hebdomadaires${Q.week.some(q=>q.done&&!q.claimed)?' <span class="qdot"></span>':''}</button><button class="chip test" data-qt="promo" aria-pressed="${qTab==='promo'}">Promo${Q.promo.can?' <span class="qdot"></span>':''}</button></div>
+  ${oldH}${qTab==='promo'?promoHTML(Q):start?`<div class="quests"><p class="qbonus">Les quêtes commencent le lundi 30 novembre.</p></div>`:`<div class="quests">
    <div class="qhead"><span class="lab">${qTab==='week'?'Nouvelles quêtes dans '+untilTxt(seasonEnd()):'Nouvelles quêtes dans '+untilTxt(qEndDay())}</span></div>
    ${L.map(row).join('')}
    ${qTab==='week'?'':Q.perfect?(Q.perfectClaimed?`<p class="qbonus done">✓ Journée parfaite : +${QXP.dayAll} XP reçus</p>`:`<div class="qrow ready"><span class="qchk" aria-hidden="true">★</span><div class="qbody"><span class="qlab">Journée parfaite</span><span class="qmeta">Les 3 quêtes du jour sont réussies</span></div>${claimBtn('p:'+Q.dayKey,QXP.dayAll)}</div>`):`<p class="qbonus">Bonus de +${QXP.dayAll} XP si tu finis les 3 quêtes du jour</p>`}
@@ -2361,10 +2417,12 @@ function questsView(){
 
 // Ornement affiché autour de l'icône : 'saison' (rang de la saison passée), un ornement de quêtes, ou 'aucun'
 const ORK='emhar-orn';let myOrn=LS.get(ORK,'saison');
-const ornOK=(o,nq)=>o==='saison'||o==='aucun'||ORNS.some(x=>x[0]===o&&nq>=x[2]);
+const FBK='emhar-favb';let myFav=LS.get(FBK,[]);if(!Array.isArray(myFav))myFav=[];
+const ornOK=(o,nq)=>o==='saison'||o==='aucun'||ORNS.some(x=>x[0]===o&&nq>=x[2])||(/^r:/.test(o)&&wonRanks().has(RANKS.findIndex(x=>'r:'+x[0]===o)));
 function avDeco(av,size,orn,ri){orn=orn||'saison';
   const img=ICONS.avatar(av,size);
   if(ORNS.some(x=>x[0]===orn))return`<span class="avw deco" style="--s:${size}px">${img}<img class="orn" src="${ICONS.ICO('orn_'+orn)}" alt="" decoding="async"></span>`;
+  if(/^r:/.test(orn)&&RANKS.some(x=>'r:'+x[0]===orn)){const k=RANKS.findIndex(x=>'r:'+x[0]===orn);return`<span class="avw deco" style="--s:${size}px" title="Cadre ${RANKS[k][1]}">${img}<img class="orn" src="${ICONS.ICO('fr_'+RANKS[k][0])}" alt="" decoding="async"></span>`}
   if(orn==='saison'&&ri!=null)return`<span class="avw deco" style="--s:${size}px" title="Saison passée : ${RANKS[ri][1]}">${img}<img class="orn" src="${ICONS.ICO('fr_'+RANKS[ri][0])}" alt="" decoding="async"></span>`;
   return`<span class="avw">${img}</span>`}
 // Liseré de la saison passée : rang final de la semaine précédente, si au moins un test classé y a été fait
@@ -2431,6 +2489,7 @@ function setup(keep){const y0=window.scrollY;
   <div class="rail"></div>
   ${liveNote?`<p class="why mine">${esc(liveNote)}</p>`:''}
   ${profileCard(profile())}
+  <div id="feedbox">${feedHTML()}</div>
   ${countdownCard()}
   ${instCard()}
   <h2>Test</h2>
@@ -2470,7 +2529,7 @@ function setup(keep){const y0=window.scrollY;
   </div>
   <p class="credit">Site créé par <b>DE OLIVEIRA</b> · 2643 FS1 CMA<br><span>Version ${APP_VERSION}</span></p>`;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
-  paintNews();loadNews();bindInst();
+  paintNews();loadNews();bindInst();loadFeed();
   on('prog',progress);on('acc',settingsView);on('quests',questsView);on('badges',badgesView);on('board',()=>{lbSort='xp';leaderboard()});on('rkopen',()=>{lbSort='rank';leaderboard()});on('avpick',()=>avatarView(setup));if(duel){bindLobby();if(!lobby)rtStart()}
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{cfg.test=b.dataset.test;save();setup(true)});
   app.querySelectorAll('[data-inc],[data-dec]').forEach(b=>b.onclick=()=>{const k=b.dataset.inc||b.dataset.dec;cfg.n[k]=Math.max(0,Math.min(total(k),cfg.n[k]+(b.dataset.inc?1:-1)));save();setup(true)});
@@ -2757,12 +2816,16 @@ function results(){
   if(S.saved&&isRanked(rec)){const st=rankState(),d=st.deltas[rec.id]||{};
     if(d.off)rankBox=`<div class="rkres">${ICONS.rank(RANKS[st.ri][0],56)}<div><span class="lab">Mode classé</span><b>Test non classé</b><span>Tu as déjà fait ${RANK_DAY} tests classés aujourd’hui. Reviens demain pour gagner des PR.</span></div></div>`;
     else{const up=d.ri>d.rb,down=d.ri<d.rb;
+      if(up&&d.ri>=1)postEvent(`est passé **${RANKS[d.ri][1]}** en classé`);
       rankBox=`<div class="rkres ${up?'up':down?'down':''}">${ICONS.rank(RANKS[d.ri][0],56)}<div><span class="lab">Mode classé${up?' · promotion':down?' · rétrogradation':''}</span><b>${d.d>=0?'+':''}${d.d} PR · ${RANKS[d.ri][1]}</b><span>${up?`Tu passes ${RANKS[d.ri][1]} !`:down?`Tu redescends en ${RANKS[d.ri][1]}.`:''} Total : ${d.pr} PR${RANKS[d.ri+1]?`, ${RANKS[d.ri+1][2]-d.pr} PR avant ${RANKS[d.ri+1][1]}`:''}.</span></div></div>`}}
   const nt=note(rec),diff=prev?Math.round((nt-note(prev))*10)/10:null;
   const verdict=nt>=16?'Très bien, c’est maîtrisé.':nt>=12?'Correct. Revois les erreurs ci-dessous.':nt>=10?'Juste. Refais tes erreurs avant le test.':'À retravailler : relis les parties en rouge puis refais tes erreurs.';
   const by=Object.keys(COURSES).map(k=>{const l=A.filter(a=>a.q.c===k);return{k,n:l.length,g:l.filter(a=>a.ok).length}}).filter(r=>r.n);
   const skipped=A.filter(a=>a.chosen<0).length;
   const recos=buildRecos(rec,A,errs);
+  if(S.surv&&good>best0&&good>=5)postEvent(`a battu son record de survie : **${good}**`);
+  if(newB.length)postEvent(newB.length>1?`a obtenu **${newB.length} badges**`:`a obtenu le badge **${newB[0][1]}**`);
+  if(gUp)postEvent(`est passé **${p1.grade}**`);
   if(S.surv){const last=A[A.length-1],rec2=good>best0&&good>0;
     app.innerHTML=`<h1>Fin de la survie</h1><p class="sub">${TESTS[cfg.test].n} · ${dur(rec.used)}</p>
     <div class="svres"><div class="svh"><b>${good} bonne${good>1?'s':''} réponse${good>1?'s':''} d’affilée</b>${rec2?'<span class="svrec">Nouveau record !</span>':''}</div>
