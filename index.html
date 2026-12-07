@@ -427,6 +427,20 @@ details.mine{border:1px solid var(--line);border-radius:12px;padding:10px 12px;m
 .credit{text-align:center;color:var(--mute);font-size:14px;line-height:1.6;margin:28px 0 0}.credit b{color:var(--ink)}.credit span{font-size:13px}
 @media(pointer:coarse){.hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.scrfab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:58;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.28)}.scrfab span{font-size:17px}.scrfab .scrdot{width:8px;height:8px;border-radius:50%;background:#e5212b;margin-left:2px}
+body.scropen{overflow:hidden}
+.scrov{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#fff;color:#111827;outline:none}
+.scrbar{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));background:#f3f4f6;border-bottom:1px solid #d1d5db}.scrrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scrgrp{display:flex;align-items:center;gap:6px}
+.scrc{width:32px;height:32px;flex:none;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1px #d1d5db;padding:0}.scrc[aria-pressed=true]{box-shadow:0 0 0 3px #111827}
+.scrt{min-width:40px;height:40px;border-radius:10px;border:1px solid #d1d5db;background:#fff;color:#111827;font-size:20px;display:grid;place-items:center;padding:0 6px}.scrt[aria-pressed=true]{background:#111827;color:#fff;border-color:#111827}.scrt:disabled{opacity:.35}
+.scrx{height:40px;border-radius:10px;border:0;background:#111827;color:#fff;font-weight:700;padding:0 14px;font-size:14px}
+.scrq{flex:none;margin:0;padding:8px 12px;border-bottom:1px solid #e5e7eb;background:#fafafa;font-size:14px}.scrq summary{font-weight:700;color:#374151;cursor:pointer}.scrq p{margin:6px 0 2px;color:#111827;line-height:1.4}
+.scrcv{flex:1;width:100%;touch-action:none;display:block;background:#fff;cursor:crosshair}
+
+.scrw{min-width:38px}.scrw i{display:block;border-radius:50%;background:#111827}.scrw[aria-pressed=true]{background:#e5e7eb;color:#111827;border-color:#111827;border-width:2px}
+body.hasscr{padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.hasscr .updbar,body.hasscr .offbar{bottom:calc(72px + env(safe-area-inset-bottom))}
+.scrq[open]{max-height:42vh;overflow:auto}.scrq .scrfig{display:block;max-width:340px;margin:8px 0}.scrq .scrfig svg{width:100%;height:auto}.scrq .scro{display:flex;flex-direction:column;gap:4px;margin-top:8px}.scrq .scro b{display:inline-block;min-width:16px}
 </style>
 </head>
 <body>
@@ -3078,13 +3092,13 @@ function qcdView(){const x=QCD.find(y=>y.id===QD.id),C=COURSES[x.c],wc=t=>(t.tri
   <p class="qcdsub">${esc(x.q)}</p>
   <p class="tip">Rédige avec une introduction, un développement et une conclusion. Utilise le vocabulaire technique.</p>
   <textarea class="qcdbox" id="qtxt" placeholder="Écris ta réponse ici…" aria-label="Ta réponse">${esc(QD.txt)}</textarea>
-  <div class="qcdmeta"><span id="qwc">${wc(QD.txt)} mot${wc(QD.txt)>1?'s':''}</span><span id="qsv">Brouillon enregistré</span></div>
+  <div class="qcdmeta"><span id="qwc">${wc(QD.txt)} mot${wc(QD.txt)>1?'s':''}</span><span id="qsv">Réponse enregistrée</span></div>
   <button class="go" id="qend">Terminer et voir la correction</button>`;
   const ta=document.getElementById('qtxt');let svT=null;
-  ta.oninput=()=>{QD.txt=ta.value;const n=wc(ta.value);document.getElementById('qwc').textContent=n+' mot'+(n>1?'s':'');document.getElementById('qsv').textContent='…';clearTimeout(svT);svT=setTimeout(()=>{LS.set(QCDK,QD);const e=document.getElementById('qsv');if(e)e.textContent='Brouillon enregistré'},400)};
+  ta.oninput=()=>{QD.txt=ta.value;const n=wc(ta.value);document.getElementById('qwc').textContent=n+' mot'+(n>1?'s':'');document.getElementById('qsv').textContent='…';clearTimeout(svT);svT=setTimeout(()=>{LS.set(QCDK,QD);const e=document.getElementById('qsv');if(e)e.textContent='Réponse enregistrée'},400)};
   document.getElementById('qend').onclick=()=>{if(QD.txt.trim().length<20&&!confirm('Ta réponse est presque vide. Voir quand même la correction ?'))return;qcdEnd()};
-  document.getElementById('qquit').onclick=()=>{if(QD.txt.trim()&&!confirm('Abandonner cette QCD ? Ton brouillon sera effacé.'))return;clearInterval(qcdTimer);LS.set(QCDK,null);QD=null;setup()};
-  clearInterval(qcdTimer);qcdTimer=setInterval(()=>{if(view!=='qcd'){clearInterval(qcdTimer);return}const l=qcdLeft(QD),b=document.getElementById('qtt'),i=document.getElementById('qtb');if(b)b.textContent=mmss(l);if(i)i.style.width=(l/QCD_T*100)+'%';if(l<=0){LS.set(QCDK,QD);qcdEnd()}},1000)}
+  document.getElementById('qquit').onclick=()=>{if(QD.txt.trim()&&!confirm('Abandonner cette QCD ? Ta réponse sera effacée.'))return;clearInterval(qcdTimer);LS.set(QCDK,null);QD=null;setup()};
+  clearInterval(qcdTimer);qcdTimer=setInterval(()=>{if(view!=='qcd'){clearInterval(qcdTimer);return}const l=qcdLeft(QD),b=document.getElementById('qtt'),i=document.getElementById('qtb');if(b)b.textContent=mmss(l);if(i)i.style.width=(l/QCD_T*100)+'%';if(l<=0){LS.set(QCDK,QD);qcdEnd()}},1000);scrBtn('c'+QD.id,esc(x.q))}
 function qcdEnd(){clearInterval(qcdTimer);const x=QCD.find(y=>y.id===QD.id),txt=QD.txt,used=Math.min(QCD_T,Math.round((Date.now()-QD.t0)/1000));LS.set(QCDK,null);
   const ck=x.k.map(()=>false);view='qcdres';window.scrollTo({top:0});
   const paint=()=>{const sc=ck.filter(Boolean).length*2,ok=sc>=12;
@@ -3113,7 +3127,7 @@ function vfQ(){const it=V.L[V.i],q=it.q;V.qt=Date.now();V.lock=false;
   <p class="hint">Raccourcis : V pour vrai, F pour faux</p>`;
   app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>vfAnswer(b.dataset.v==='1'));
   document.getElementById('vfq').onclick=()=>{if(V.ans.length)vfEnd();else{clearInterval(V.tm);V=null;setup()}};
-  clearInterval(V.tm);V.tm=setInterval(()=>{if(!V||V.lock)return;const left=Math.max(0,VF_T-(Date.now()-V.qt)/1000),b=document.getElementById('vfb');if(b)b.style.width=left/VF_T*100+'%';if(!left)vfAnswer(null)},100);window.scrollTo({top:0})}
+  clearInterval(V.tm);V.tm=setInterval(()=>{if(!V||V.lock)return;const left=Math.max(0,VF_T-(Date.now()-V.qt)/1000),b=document.getElementById('vfb');if(b)b.style.width=left/VF_T*100+'%';if(!left)vfAnswer(null)},100);scrBtn('v'+V.i,scrQ(q,[it.opt]).replace('<b>A</b> ','Proposée : '));window.scrollTo({top:0})}
 function vfAnswer(v){if(!V||V.lock)return;V.lock=true;clearInterval(V.tm);const it=V.L[V.i],ok=v!==null&&v===it.truth;V.ans.push({ok,v,it});buzz(ok);
   app.querySelectorAll('[data-v]').forEach(b=>{b.disabled=true;const bv=b.dataset.v==='1';if(bv===it.truth)b.classList.add('right');else if(v!==null&&bv===v)b.classList.add('wrong')});
   document.getElementById('vffb').innerHTML=`<p class="${ok?'okt':'kot'}" style="font-weight:800;margin:10px 0 4px">${ok?'✓ Bien vu':v===null?'⏱ Trop tard':'✗ Raté'}</p>${it.truth?'':`<p class="small-note" style="margin:0">La bonne réponse : <b>${esc(it.q.o[it.q.a])}</b></p>`}`;
@@ -3226,7 +3240,7 @@ function duelQ(){
   app.querySelectorAll('.a').forEach(b=>b.onclick=()=>{if(D.mine[D.i])return;D.sel=+b.dataset.k;app.querySelectorAll('.a').forEach(x=>x.classList.toggle('sel',+x.dataset.k===D.sel));document.getElementById('dval').disabled=false});
   document.getElementById('dval').onclick=()=>{if(D.sel!=null)duelAnswer(D.sel)};
   document.getElementById('dquit').onclick=()=>{if(!confirm('Abandonner ? Le duel sera compté comme perdu.'))return;D.ch.send({type:'broadcast',event:'quit',payload:{}});D.quit=true;D.over=true;clearInterval(D.timer);duelResults()};
-  paintDuelStatus();clearInterval(D.timer);D.timer=setInterval(duelTick,200);window.scrollTo({top:0});
+  paintDuelStatus();clearInterval(D.timer);D.timer=setInterval(duelTick,200);scrBtn('d'+D.i,scrQ(q,it.order.map(oi=>q.o[oi])));window.scrollTo({top:0});
 }
 function duelTick(){if(!D||D.over)return clearInterval(D&&D.timer);const left=Math.max(0,DUEL_T-(Date.now()-D.t0)/1000);
   const b=document.getElementById('dtb'),t=document.getElementById('dtt');if(b)b.style.width=left/DUEL_T*100+'%';if(t)t.textContent=`⏱ ${Math.ceil(left)} s`;
@@ -3409,7 +3423,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.79';
+const APP_VERSION='1.80';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
@@ -3858,6 +3872,7 @@ function question(){
   on('skip',()=>{if(S.i+1<n){S.i++;question()}else examReview()});
   on('rep',reportOpen);
   if(review)showCorrection(false);
+  scrBtn('q'+S.i,scrQ(q,it.order.map(oi=>q.o[oi])));
   window.scrollTo({top:0});
 }
 function select(k){
@@ -3983,7 +3998,7 @@ function next(){
 }
 /* Test blanc : relecture de la copie avant de la rendre */
 function examReview(){
-  if(S.locked)return;
+  if(S.locked)return;scrHide();
   const n=S.qs.length,miss=n-answeredN();S.sel=null;S.answered=false;
   app.innerHTML=`
   ${quizTop('Relecture')}
@@ -4240,6 +4255,49 @@ document.addEventListener('keydown',e=>{
   }
 });
 
+/* ---------- Brouillon : feuille blanche, 5 couleurs, 3 épaisseurs, gomme, annuler / rétablir ---------- */
+const SCR={pages:{},cur:null,col:'#111827',er:false,w:1};
+const SCR_COLS=[['#111827','Noir'],['#e5212b','Rouge'],['#1d4ed8','Bleu'],['#eab308','Jaune'],['#16a34a','Vert']];
+const SCR_W=[[2,14,'Fin'],[4,26,'Moyen'],[8,44,'Épais']];
+function scrPage(k){return SCR.pages[k]||(SCR.pages[k]={s:[],r:[]})}
+function scrReset(){SCR.pages={}}
+function scrBtn(k,qtext){if(SCR.cur!==k&&document.getElementById('scrov'))scrClose();document.body.classList.add('hasscr');let b=document.getElementById('scrfab');if(!b){b=document.createElement('button');b.id='scrfab';b.className='scrfab';b.setAttribute('aria-label','Ouvrir le brouillon');document.body.appendChild(b)}
+  const n=scrPage(k).s.length;b.innerHTML=`<span aria-hidden="true">✏️</span><b>Brouillon</b>${n?'<i class="scrdot"></i>':''}`;b.onclick=()=>scrOpen(k,qtext)}
+function scrQ(q,opts){return esc(q.q)+(q.sv&&QSVG[q.sv]?`<span class="scrfig">${QSVG[q.sv]}</span>`:'')+(opts?'<span class="scro">'+opts.map((o,k)=>`<span><b>${'ABC'[k]}</b> ${esc(o)}</span>`).join('')+'</span>':'')}
+function scrHide(){const b=document.getElementById('scrfab');if(b)b.remove();scrClose();document.body.classList.remove('hasscr')}
+function scrOpen(k,qtext){SCR.cur=k;const pg=scrPage(k);let o=document.getElementById('scrov');if(o)o.remove();
+  o=document.createElement('div');o.id='scrov';o.className='scrov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Brouillon');
+  o.innerHTML=`<div class="scrbar">
+    <div class="scrrow"><div class="scrgrp">${SCR_COLS.map(([c,n])=>`<button class="scrc" data-c="${c}" aria-label="${n}" style="--c:${c}"></button>`).join('')}</div>
+    <div class="scrgrp">${SCR_W.map(([w,,n],i)=>`<button class="scrt scrw" data-w="${i}" aria-label="Trait ${n.toLowerCase()}"><i style="width:${w+4}px;height:${w+4}px"></i></button>`).join('')}</div></div>
+    <div class="scrrow"><div class="scrgrp"><button class="scrt" id="scrEr" aria-label="Gomme">${SCR_ERASER}</button><button class="scrt" id="scrUn" aria-label="Annuler">↶</button><button class="scrt" id="scrRe" aria-label="Rétablir">↷</button><button class="scrt" id="scrCl" aria-label="Tout effacer">🗑️</button></div><button class="scrx" id="scrX">Fermer</button></div></div>
+  ${qtext?`<details class="scrq"><summary>Voir la question</summary><p>${qtext}</p></details>`:''}
+  <canvas class="scrcv" id="scrcv"></canvas>`;
+  document.body.appendChild(o);document.body.classList.add('scropen');
+  const cv=o.querySelector('#scrcv'),cx=cv.getContext('2d');
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0);draw()};
+  const seg=(s)=>{cx.globalCompositeOperation=s.er?'destination-out':'source-over';cx.strokeStyle=s.c;cx.lineWidth=s.w;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();const p=s.p;cx.moveTo(p[0][0],p[0][1]);if(p.length===1)cx.lineTo(p[0][0]+.1,p[0][1]);for(let i=1;i<p.length;i++)cx.lineTo(p[i][0],p[i][1]);cx.stroke()};
+  const draw=()=>{cx.globalCompositeOperation='source-over';cx.clearRect(0,0,cv.width,cv.height);let start=0;pg.s.forEach((s,i)=>{if(s.clear)start=i+1});pg.s.slice(start).forEach(s=>{if(!s.clear)seg(s)});paint()};
+  const paint=()=>{o.querySelector('#scrUn').disabled=!pg.s.length;o.querySelector('#scrRe').disabled=!pg.r.length;o.querySelector('#scrCl').disabled=!pg.s.length||pg.s[pg.s.length-1].clear;
+    o.querySelectorAll('.scrc').forEach(b=>b.setAttribute('aria-pressed',!SCR.er&&SCR.col===b.dataset.c));o.querySelectorAll('.scrw').forEach(b=>{b.setAttribute('aria-pressed',SCR.w===+b.dataset.w);b.querySelector('i').style.background=SCR.er?'#9ca3af':SCR.col});o.querySelector('#scrEr').setAttribute('aria-pressed',SCR.er)};
+  let cur=null;const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);cur={c:SCR.col,w:SCR_W[SCR.w][SCR.er?1:0],er:SCR.er,p:[pt(e)]};pg.s.push(cur);pg.r=[];seg(cur);paint()};
+  cv.onpointermove=e=>{if(!cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];evs.forEach(v=>cur.p.push(pt(v)));const p=cur.p,n=p.length;cx.globalCompositeOperation=cur.er?'destination-out':'source-over';cx.strokeStyle=cur.c;cx.lineWidth=cur.w;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(p[Math.max(0,n-evs.length-1)][0],p[Math.max(0,n-evs.length-1)][1]);for(let i=Math.max(1,n-evs.length);i<n;i++)cx.lineTo(p[i][0],p[i][1]);cx.stroke()};
+  cv.onpointerup=cv.onpointercancel=()=>{cur=null};
+  o.querySelectorAll('.scrc').forEach(b=>b.onclick=()=>{SCR.col=b.dataset.c;SCR.er=false;paint()});
+  o.querySelectorAll('.scrw').forEach(b=>b.onclick=()=>{SCR.w=+b.dataset.w;paint()});
+  o.querySelector('#scrEr').onclick=()=>{SCR.er=!SCR.er;paint()};
+  o.querySelector('#scrUn').onclick=()=>{if(pg.s.length){pg.r.push(pg.s.pop());draw()}};
+  o.querySelector('#scrRe').onclick=()=>{if(pg.r.length){pg.s.push(pg.r.pop());draw()}};
+  o.querySelector('#scrCl').onclick=()=>{if(pg.s.length&&!pg.s[pg.s.length-1].clear){pg.s.push({clear:true});pg.r=[];draw()}};
+  o.querySelector('#scrX').onclick=scrClose;
+  o.onkeydown=e=>{if(e.key==='Escape')scrClose();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?o.querySelector('#scrRe'):o.querySelector('#scrUn')).click()}};
+  SCR.onres=()=>fit();window.addEventListener('resize',SCR.onres);if(window.ResizeObserver){SCR.ro=new ResizeObserver(()=>fit());SCR.ro.observe(cv)}requestAnimationFrame(fit);o.tabIndex=-1;o.focus()}
+function scrClose(){const o=document.getElementById('scrov');if(!o)return;o.remove();document.body.classList.remove('scropen');window.removeEventListener('resize',SCR.onres);if(SCR.ro){SCR.ro.disconnect();SCR.ro=null}
+  const b=document.getElementById('scrfab');if(b&&SCR.cur!=null){const n=scrPage(SCR.cur).s.length;const d=b.querySelector('.scrdot');if(n&&!d)b.insertAdjacentHTML('beforeend','<i class="scrdot"></i>')}}
+const SCR_ERASER='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l9-9 6 6-6 6H6z"/><path d="M12 8l3-3 6 6-3 3"/><path d="M9 20h12"/></svg>';
+
+const SCR_VIEWS=['quiz','vf','duel','qcd'];setInterval(()=>{if(!SCR_VIEWS.includes(view)){if(document.getElementById('scrfab')||document.getElementById('scrov'))scrHide();if(Object.keys(SCR.pages).length)scrReset()}},250);
 liveRecover();
 try{applyShields()}catch(e){}
 initCloud();syncOnStart();
