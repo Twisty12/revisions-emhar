@@ -545,6 +545,170 @@ const box=(x,y,t)=>`<rect x="${x-34}" y="${y-22}" width="68" height="44" rx="8" 
 const tb=(c,l,r,b)=>S('0 0 240 120',box(120,32,c)+box(42,32,l)+box(198,32,r)+box(120,90,b));
 D.tbC=tb('?','Anémo.','Altimètre','Cap');D.tbB=tb('Horizon','Anémo.','Altimètre','?');D.tbL=tb('Horizon','?','Altimètre','Cap');
 return D})();
+/* EMHAR 4 · schémas dessinés (SVG, couleur du thème) + questions sur schéma */
+const E4FIG=(()=>{
+const S=(vb,body)=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma de la question" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" font-family="inherit" font-size="14">${body}</svg>`;
+const T=(x,y,t,a='middle',w=600,s=14)=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="currentColor" stroke="none" font-weight="${w}" font-size="${s}">${t}</text>`;
+const N=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="11" stroke-width="2"/>`+T(x,y+5,n,'middle',800,13);
+const L=(x1,y1,x2,y2,w=1.5,d='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''}/>`;
+const A=(x1,y1,x2,y2,w=2.5,h=9)=>{const a=Math.atan2(y2-y1,x2-x1);return`<path d="M${x1} ${y1}L${x2} ${y2}M${x2} ${y2}L${(x2-h*Math.cos(a-.45)).toFixed(1)} ${(y2-h*Math.sin(a-.45)).toFixed(1)}M${x2} ${y2}L${(x2-h*Math.cos(a+.45)).toFixed(1)} ${(y2-h*Math.sin(a+.45)).toFixed(1)}" stroke-width="${w}"/>`};
+const R='#e5484d',ring=(x,y,r=16)=>`<g class="annot" stroke="${R}" fill="none" stroke-width="3"><circle cx="${x}" cy="${y}" r="${r}"/></g>`;
+const RT=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="${R}" stroke="none" font-size="13" font-weight="800">${t}</text>`;
+const D={};
+// --- profil d'aile
+const prof=(dx=0,dy=0,k=1)=>`<path d="M${40*k+dx} ${100*k+dy}C${55*k+dx} ${58*k+dy} ${150*k+dx} ${52*k+dy} ${280*k+dx} ${100*k+dy}C${170*k+dx} ${118*k+dy} ${60*k+dx} ${122*k+dy} ${40*k+dx} ${100*k+dy}Z" stroke-width="2.5"/>`;
+D.profil=S('0 0 320 180',prof()+L(40,100,280,100,1.5,'6 5')+L(40,100,30,138)+N(22,150,1)+L(120,63,120,30)+N(120,20,2)+L(110,114,110,148)+N(110,160,3)+L(280,100,296,70)+N(302,58,4)+L(200,100,220,138)+N(226,150,5));
+const PR={1:[22,150],2:[120,20],3:[110,160],4:[302,58],5:[226,150]};
+// incidence / calage
+D.incid=S('0 0 350 190',`<g transform="rotate(12 40 100)">${prof()}${L(40,100,320,100,1.5,'6 5')}</g>`+A(0,100,36,100,2.5)+L(40,100,320,100,1.5,'2 5')+T(150,80,'Vent relatif','start',600,12)+`<path d="M310 100A270 270 0 0 1 304 156" stroke-width="2.5"/>`+T(322,136,'?','start',800,18)+T(232,176,'corde','middle',500,11));
+D.calage=S('0 0 350 190',`<g transform="rotate(8 40 100)">${prof()}${L(40,100,320,100,1.5,'6 5')}</g>`+L(10,100,330,100,2,'10 4 2 4')+T(150,80,'Axe longitudinal de l’avion','start',600,12)+`<path d="M310 100A270 270 0 0 1 307 138" stroke-width="2.5"/>`+T(318,126,'?','start',800,18)+T(232,166,'corde','middle',500,11));
+// --- aile vue de dessus
+D.aileplan=S('0 0 320 210',`<path d="M40 20v170" stroke-width="1.5" stroke-dasharray="8 4 2 4"/><path d="M40 60L250 140L262 140L262 168L40 120" stroke-width="2.5"/><path d="M28 20h24M28 190h24" stroke-width="1.5"/>`+L(40,60,170,60,1.5,'5 4')+`<path d="M110 60A70 70 0 0 1 106 85" stroke-width="2"/>`+N(132,76,1)+L(262,154,290,154)+N(300,154,2)+A(40,196,262,196,1.5,7)+A(262,196,40,196,1.5,7)+N(150,196,3)+L(40,90,10,90)+N(14,104,4)+T(30,14,'axe de symétrie','start',500,11));
+const AP={1:[132,76],2:[300,154],3:[150,196],4:[14,104]};
+// --- formes en plan (demi-avion symétrique)
+const plan=d=>S('0 0 240 170',`<path d="M120 10v152" stroke-width="1" stroke-dasharray="6 4"/><path d="M108 18q12-14 24 0v135h-24z" stroke-width="2"/><path d="${d}" stroke-width="2.5"/><g transform="translate(240 0) scale(-1 1)"><path d="${d}" stroke-width="2.5"/></g>`);
+D.fRect=plan('M108 60H20V105H108');
+D.fTrap=plan('M108 55L22 75V100L108 108');
+D.fFleche=plan('M108 50L24 110V126L108 92');
+D.fEllip=plan('M108 56Q40 50 18 84Q40 112 108 108');
+D.fDelta=plan('M108 30L24 150H108');
+D.fGoth=plan('M108 28Q70 70 24 150H108');
+D.fDouble=plan('M108 20L92 70L24 150H108');
+// --- vue de face : dièdre et position de l'aile
+const fus=`<circle cx="160" cy="90" r="24" stroke-width="2.5"/><path d="M160 66v-26" stroke-width="2"/>`;
+D.diedPos=S('0 0 320 150',fus+`<path d="M136 92L30 66M184 92L290 66" stroke-width="5"/>`+L(20,92,300,92,1.2,'5 5'));
+D.diedNeg=S('0 0 320 150',fus+`<path d="M136 92L30 120M184 92L290 120" stroke-width="5"/>`+L(20,92,300,92,1.2,'5 5'));
+D.aHaute=S('0 0 320 150',fus+`<path d="M30 70H290" stroke-width="5"/>`);
+D.aBasse=S('0 0 320 150',fus+`<path d="M30 110H290" stroke-width="5"/>`);
+D.aMed=S('0 0 320 150',fus+`<path d="M30 90H290" stroke-width="5"/>`);
+// --- courbes
+const ax=(xl,yl)=>`<path d="M40 180H300M40 190V15" stroke-width="2"/><path d="M300 180l-8-4v8zM40 15l-4 8h8z" fill="currentColor" stroke="none"/>`+T(304,198,xl,'end',700)+T(48,20,yl,'start',700);
+D.czi=S('0 0 320 210',ax('î','Cz')+`<path d="M60 170L170 70Q210 36 232 46Q250 56 262 100" stroke-width="3"/>`+`<circle cx="170" cy="70" r="4" fill="currentColor"/><circle cx="222" cy="44" r="4" fill="currentColor"/><circle cx="250" cy="64" r="4" fill="currentColor"/>`+T(158,66,'A','end',800)+T(222,32,'B','middle',800)+T(262,62,'C','start',800));
+D.cxi=S('0 0 320 210',ax('î','Cx')+`<path d="M60 40Q150 260 270 40" stroke-width="3"/>`+L(40,150,300,150,1.2,'4 5')+T(165,140,'Cx mini','middle',600,12));
+D.polaire=S('0 0 320 210',ax('Cx','Cz')+`<path d="M70 170Q60 120 90 80Q130 40 200 30Q260 28 290 50" stroke-width="3"/>`+L(40,180,260,4,1.5,'6 5')+`<circle cx="230" cy="28" r="4" fill="currentColor"/><circle cx="117" cy="58" r="4" fill="currentColor"/><circle cx="64" cy="128" r="4" fill="currentColor"/><circle cx="70" cy="170" r="4" fill="currentColor"/>`+T(232,18,'A','middle',800)+T(106,52,'B','end',800)+T(54,130,'C','end',800)+T(80,168,'D','start',800));
+const PO={A:[232,13],B:[106,47],C:[54,125],D:[84,163]};
+// --- forces sur l'avion (vue de profil)
+const avion=(tx=0,ty=0,r=0)=>`<g transform="translate(${tx} ${ty}) rotate(${-r} 160 100) translate(320 0) scale(-1 1)"><path d="M60 100Q70 88 110 88H230Q256 88 268 100Q256 110 230 110H110Q70 110 60 100Z" stroke-width="2.5"/><path d="M150 99L195 99L205 104H158Z" stroke-width="2"/><path d="M236 88L252 60H262L256 88" stroke-width="2"/><path d="M240 104L262 112" stroke-width="2"/></g>`;
+D.forces=S('0 0 320 210',avion()+`<circle cx="160" cy="100" r="4" fill="currentColor"/>`+A(160,96,160,22,3)+A(160,104,160,190,3)+A(58,100,8,100,3)+A(270,100,316,100,3)+N(180,30,1)+N(180,180,2)+N(24,80,3)+N(300,80,4));
+const FO={1:[180,30],2:[180,180],3:[24,80],4:[300,80]};
+// --- résultante aérodynamique sur un profil
+D.result=S('0 0 320 200',`<g transform="translate(0 40)">${prof()}</g>`+`<circle cx="120" cy="140" r="4" fill="currentColor"/>`+A(120,140,168,22,3)+A(120,140,120,26,2.5)+A(120,140,170,140,2.5)+L(168,22,120,22,1.2,'4 4')+L(168,22,170,140,1.2,'4 4')+N(100,30,1)+N(200,158,2)+N(196,30,3)+T(120,166,'P','middle',800)+A(10,175,60,175,2)+T(10,196,'Vr','start',700,12));
+const RE={1:[100,30],2:[200,158],3:[196,30],P:[120,161]};
+// --- axes de l'avion (vue de dessus)
+D.axes=S('0 0 320 210',`<path d="M160 20Q170 30 170 60V150L178 180H142L150 150V60Q150 30 160 20Z" stroke-width="2.5"/><path d="M150 80L40 110V122L150 112M170 80L280 110V122L170 112" stroke-width="2.5"/><path d="M152 160L120 172V180L152 176M168 160L200 172V180L168 176" stroke-width="2"/>`+L(160,4,160,206,1.5,'6 4')+L(20,104,300,104,1.5,'6 4')+`<circle cx="160" cy="104" r="7" stroke-width="2"/><circle cx="160" cy="104" r="2" fill="currentColor"/>`+N(186,24,1)+N(296,90,2)+N(186,126,3));
+const AX={1:[186,24],2:[296,90],3:[186,126]};
+// --- écoulements
+D.ecoul=S('0 0 320 170',`<path d="M10 30H150M10 55H150M10 80H150M10 105H150M10 130H150" stroke-width="2"/>`+`<path d="M170 30q15-14 30 0t30 0t30 0t30 0M170 60q10 12 22-4t26 8q14 16 28-6t30 4M170 92q18-16 30 6t28-10q12-10 24 8t36-6M170 124q12 14 26-2t30 6q14-18 26 4t36-8" stroke-width="2"/>`+N(80,158,1)+N(245,158,2));
+// --- point d'arrêt et décollement
+D.decoll=S('0 0 320 180',prof(0,10)+`<circle cx="40" cy="110" r="5" fill="currentColor"/><circle cx="170" cy="70" r="5" fill="currentColor"/>`+T(34,96,'A','end',800,16)+T(170,56,'D','middle',800,16)+`<path d="M190 66q14-14 24 0t-12 12M222 74q14-12 22 2t-12 10M250 84q12-10 20 4t-12 8" stroke-width="1.8"/>`+A(0,140,40,140,2)+A(0,150,40,150,2));
+// --- tourbillons marginaux (vue de face, aile droite)
+D.tourb=S('0 0 320 170',`<circle cx="40" cy="90" r="22" stroke-width="2.5"/><path d="M62 92H250" stroke-width="5"/>`+`<path d="M246 106Q290 112 286 82Q282 56 256 64Q240 70 252 82" stroke-width="2.2"/>`+A(252,82,262,72,2.2,7)+T(150,80,'extrados','middle',500,12)+T(150,116,'intrados','middle',500,12));
+// --- centrage : CG et foyer F
+const cgf=(cgx,fx)=>S('0 0 320 170',avion(0,0)+`<circle cx="${cgx}" cy="100" r="7" stroke-width="2"/><path d="M${cgx-7} 100h14M${cgx} 93v14" stroke-width="1.5"/>`+T(cgx,128,'CG','middle',800,13)+`<path d="M${fx-6} 94l12 12M${fx+6} 94l-12 12" stroke-width="2.5"/>`+T(fx,130,'F','middle',800,13)+A(fx,104,fx,40,2.5)+T(fx+6,36,'ΔFz','start',700,12));
+D.cgAv=cgf(178,140);D.cgAr=cgf(140,178);
+// --- empennage déporteur / porteur
+const emp=(cpx,up)=>S('0 0 320 170',avion()+`<circle cx="160" cy="100" r="4" fill="currentColor"/>`+T(160,128,'CG','middle',800,12)+A(cpx,100,cpx,40,2.5)+T(cpx+(cpx>160?8:-8),40,'Fz (CP)',cpx>160?'start':'end',700,12)+(up?A(76,96,76,56,2.5):A(76,104,76,150,2.5))+T(88,up?60:150,'?','start',800,18));
+D.empDep=emp(130,0);D.empPor=emp(190,1);
+// --- couches de l'atmosphère
+D.atmo=S('0 0 320 220',[0,1,2,3,4].map(i=>`<rect x="40" y="${172-i*38}" width="240" height="38" rx="4" stroke-width="1.5" fill="currentColor" fill-opacity="${0.04+i*0.05}"/>`).join('')+`<path d="M30 210H290" stroke-width="3"/>`+T(26,206,'sol','start',500,11)+[1,2,3,4,5].map((n,i)=>N(160,191-i*38,n)).join(''));
+const AT={1:[160,191],2:[160,153],3:[160,115],4:[160,77],5:[160,39]};
+// --- ressources
+D.resBasse=S('0 0 320 170',`<path d="M20 40Q160 230 300 40" stroke-width="3" stroke-dasharray="8 6"/>`+avion(-6,30,0));
+D.resHaute=S('0 0 320 170',`<path d="M20 150Q160 -40 300 150" stroke-width="3" stroke-dasharray="8 6"/>`+avion(-6,-48,0));
+// --- plafond de sustentation
+D.plafond=S('0 0 320 210',ax('M','Alt.')+`<path d="M70 180Q80 110 150 50M270 180Q240 100 150 50" stroke-width="3"/><circle cx="150" cy="50" r="5" fill="currentColor"/>`+T(150,38,'MP','middle',800)+T(76,120,'Ma','end',800)+T(252,120,'Mb','start',800)+`<path d="M90 140H246" stroke-width="1.2" stroke-dasharray="4 4"/>`);
+// --- domaine de vol (V, n)
+D.vn=S('0 0 320 210',ax('V','n')+`<path d="M40 130H300" stroke-width="1" stroke-dasharray="3 5"/>`+T(34,134,'1','end',700,12)+`<path d="M40 100H290M40 70H290M40 40H290" stroke-width="2.5"/>`+N(304,100,1)+N(304,70,2)+N(304,40,3));
+const VN={1:[304,100],2:[304,70],3:[304,40]};
+// --- hypersustentateurs
+D.hyper=S('0 0 320 170',`<path d="M70 92C80 62 150 54 240 84L240 100C170 104 100 106 70 100Z" stroke-width="2.5"/><path d="M60 88C40 92 30 110 46 120C54 112 60 104 66 100" stroke-width="2.5"/><path d="M246 90L300 124L292 132L244 104Z" stroke-width="2.5"/>`+N(34,72,1)+N(300,100,2));
+// --- givre en corne
+D.givre=S('0 0 320 170',`<path d="M90 100C100 62 190 56 300 96C210 112 120 118 90 100Z" stroke-width="2.5"/><path d="M94 82L60 52L74 72L46 70L70 88L52 96L88 98" stroke-width="2" fill="currentColor" fill-opacity=".25"/>`+A(0,140,60,140,2)+T(0,160,'Vr','start',700,12));
+// --- montée : composante du poids
+D.montee=S('0 0 320 210',avion(0,0,15)+`<circle cx="160" cy="100" r="4" fill="currentColor"/>`+A(160,100,160,190,3)+T(170,196,'P','start',800)+A(160,100,100,116,2.5)+L(100,116,160,190,1.2,'4 4')+N(92,134,1)+A(160,100,183,187,2)+T(190,186,'(Gz)','start',500,11));
+// --- virage vu de face
+D.virage=S('0 0 320 210',`<g transform="rotate(-25 160 100)">${fus.replace('r="24"','r="20"')}<path d="M140 100H30M180 100H290" stroke-width="5"/></g><circle cx="160" cy="100" r="3" fill="currentColor"/>`+A(160,100,124,22,3)+A(160,100,160,190,3)+A(160,100,236,100,3)+N(110,22,1)+N(176,190,2)+N(258,100,3));
+const VI={1:[110,22],2:[176,190],3:[258,100]};
+return{D,an:{PR,AP,PO,FO,RE,AX,AT,VN,VI},ring,RT};
+})();
+Object.assign(QSVG,E4FIG.D);
+const E4FQ=(()=>{const{an:{PR,AP,PO,FO,RE,AX,AT,VN,VI},ring}=E4FIG,rg=p=>ring(p[0],p[1]);
+const Q=[];const q=(c,sv,qq,o,a,x,r,w,an)=>Q.push({c,p:0,sv,q:qq,o,a,x,r,w,an});
+// profil
+q("A1","profil","Sur ce profil, que désigne le repère 1 ?",["Le bord d'attaque","Le bord de fuite","L'extrados"],0,"Le repère 1 est l'avant du profil : le bord d'attaque. L'arrière est le bord de fuite, le dessus l'extrados, le dessous l'intrados.","Avant = bord d'attaque.",["","Le bord de fuite est à l'arrière (repère 4).","L'extrados est le dessus (repère 2)."],rg(PR[1]));
+q("A1","profil","Sur ce profil, que désigne le repère 2 ?",["L'intrados","L'extrados","La corde de profil"],1,"Le repère 2 montre la courbure supérieure du profil : l'extrados.","Dessus = extrados.",["L'intrados est le dessous (repère 3).","","La corde est la droite en pointillé (repère 5)."],rg(PR[2]));
+q("A1","profil","Sur ce profil, que désigne le repère 3 ?",["L'intrados","L'extrados","Le bord de fuite"],0,"Le repère 3 montre la courbure inférieure du profil : l'intrados.","Dessous = intrados.",["","L'extrados est le dessus.","Le bord de fuite est à l'arrière."],rg(PR[3]));
+q("A1","profil","Sur ce profil, que désigne le repère 4 ?",["Le bord d'attaque","Le saumon","Le bord de fuite"],2,"Le repère 4 est l'arrière du profil : le bord de fuite.","Arrière = bord de fuite.",["Le bord d'attaque est à l'avant.","Le saumon est l'extrémité d'une aile, vue de dessus.",""],rg(PR[4]));
+q("A1","profil","Sur ce profil, que désigne la droite en pointillé (repère 5) ?",["La ligne de courbure moyenne","La corde de profil","L'épaisseur"],1,"La droite qui joint le milieu du bord d'attaque au milieu du bord de fuite est la corde de profil (CdP).","Bord d'attaque → bord de fuite = CdP.",["La ligne de courbure moyenne est courbe (points équidistants extrados/intrados).","","L'épaisseur est une distance perpendiculaire à la corde."],rg(PR[5]));
+q("A1","incid","Quel angle est représenté par « ? » entre la corde de profil et le vent relatif ?",["L'angle de calage","L'angle d'incidence","L'angle de dièdre"],1,"L'angle entre la corde de profil et la direction du vent relatif est l'angle d'incidence î. Il peut être positif, négatif ou nul.","Corde / vent relatif = incidence.",["Le calage se mesure par rapport à la référence constructeur, pas au vent.","","Le dièdre se voit de face."],ring(328,131,16));
+q("A1","calage","Quel angle est représenté par « ? » entre la corde de profil et l'axe longitudinal de l'avion ?",["L'angle de calage","L'angle d'incidence","L'angle de flèche"],0,"L'angle entre la corde de profil et la référence constructeur (axe longitudinal) est l'angle de calage β. Il est structural, de 3° maximum.","Corde / axe avion = calage (≤ 3°).",["","L'incidence se mesure par rapport au vent relatif.","La flèche se voit de dessus, au bord d'attaque."],ring(324,121,16));
+// aile vue de dessus
+q("A1","aileplan","Sur cette aile vue de dessus, que représente l'angle repéré 1 ?",["L'angle de flèche","L'angle de dièdre","L'angle d'incidence"],0,"L'angle de flèche φ est formé par le bord d'attaque de l'aile et une droite perpendiculaire à l'axe de symétrie de l'avion.","Vue de dessus, au bord d'attaque = flèche.",["","Le dièdre se voit de face.","L'incidence se voit sur le profil, avec le vent relatif."],rg(AP[1]));
+q("A1","aileplan","Sur cette aile vue de dessus, comment s'appelle l'extrémité repérée 2 ?",["L'emplanture","Le saumon","Le bord de fuite"],1,"Les extrémités des ailes s'appellent les « saumons ». L'envergure est la distance de saumon à saumon.","Extrémité d'aile = saumon.",["L'emplanture est la jonction avec le fuselage (repère 4).","","Le bord de fuite est l'arrière de l'aile."],rg(AP[2]));
+q("A1","aileplan","Sur cette aile, la cote repérée 3 (mesurée sur l'avion complet, de saumon à saumon) est :",["La corde aérodynamique moyenne","L'envergure","L'allongement"],1,"L'envergure E, en m, est la distance entre les extrémités des ailes appelées saumons.","Envergure = de saumon à saumon.",["La MAC est une profondeur moyenne d'aile.","","L'allongement est un rapport sans unité."],rg(AP[3]));
+q("A1","aileplan","Comment s'appelle la partie de l'aile repérée 4, à la jonction avec le fuselage ?",["Le saumon","L'emplanture","Le winglet"],1,"L'emplanture est la jonction de l'aile avec le fuselage ; l'extrémité est le saumon.","Jonction aile/fuselage = emplanture.",["Le saumon est l'extrémité de l'aile.","","Le winglet est en bout d'aile."],rg(AP[4]));
+// formes en plan
+const formes=[["fRect","rectangulaire (ou droite)"],["fTrap","trapézoïdale"],["fFleche","en flèche"],["fEllip","elliptique"],["fDelta","delta"],["fGoth","gothique"],["fDouble","double delta"]];
+formes.forEach(([k,n],i)=>{const o=[n,formes[(i+2)%7][1],formes[(i+4)%7][1]].map(s=>"Une aile "+s);q("A1",k,"Quelle est la forme en plan de cette aile ?",o,0,`Cette voilure est une aile ${n}. Formes du cours : rectangulaire, trapézoïdale, en flèche, elliptique, delta, gothique, double delta.`,`Forme : aile ${n}.`,["","Ce n'est pas cette forme.","Ce n'est pas cette forme."],"")});
+// dièdre et position de l'aile
+q("SV","diedPos","Cet avion vu de face a un dièdre :",["Positif : il est stable, sa maniabilité diminue","Négatif : il est instable, sa maniabilité augmente","Nul : il est indifférent"],0,"Les ailes remontent vers le haut : dièdre positif. L'aile qui s'abaisse gagne de la portance, ce qui crée un couple de redressement : l'avion est stable et moins maniable.","Ailes vers le haut = dièdre + = stable.",["","Ce serait des ailes vers le bas.","Ce serait des ailes horizontales."],"");
+q("SV","diedNeg","Cet avion vu de face a un dièdre :",["Positif : il est stable","Négatif : la stabilité diminue, la maniabilité augmente","Nul : il est indifférent"],1,"Les ailes descendent vers le bas : dièdre négatif. La perturbation est amplifiée : la stabilité diminue et la maniabilité augmente. C'est un avion instable par construction.","Ailes vers le bas = dièdre − = instable, maniable.",["Ce serait des ailes vers le haut.","","Ce serait des ailes horizontales."],"");
+q("SV","aHaute","D'après la position de sa voilure, cet avion est par définition :",["Stable","Instable","Indifférent"],0,"La voilure est au-dessus du fuselage : avion à ailes hautes. Le moment Fz1 × d ramène l'avion : il est stable.","Ailes hautes = stable.",["","C'est l'aile basse.","C'est l'aile médiane."],"");
+q("SV","aBasse","D'après la position de sa voilure, cet avion est par définition :",["Stable","Instable","Indifférent"],1,"La voilure est sous le fuselage : avion à ailes basses. Le moment Fz1 × d accentue la rotation (moment amplificateur) : il est instable.","Ailes basses = instable.",["C'est l'aile haute.","","C'est l'aile médiane."],"");
+q("SV","aMed","D'après la position de sa voilure, cet avion est par définition :",["Stable","Instable","Indifférent"],2,"La voilure est au milieu du fuselage : avion à ailes médianes. Il trouve une autre position d'équilibre : il est indifférent.","Ailes médianes = indifférent.",["C'est l'aile haute.","C'est l'aile basse.",""],"");
+// courbes
+q("A3","czi","Sur cette courbe Cz = f(î), que représente le point B ?",["Le Cz max, donc la portance maximale","L'incidence de décrochage","La fin de la partie linéaire"],0,"A : jonction entre la partie linéaire et la parabole. B : Cz max, donc Fz max. C : incidence de décrochage.","A jonction · B Cz max · C décrochage.",["","C'est le point C.","C'est le point A."],ring(222,44));
+q("A3","czi","Sur cette courbe Cz = f(î), que représente le point C ?",["Le Cz max","L'incidence de décrochage","Le Cx mini"],1,"Au-delà du Cz max (B), la portance chute : le point C correspond à l'incidence de décrochage.","Point C = décrochage.",["C'est le point B.","","Le Cx mini se lit sur la polaire."],ring(250,64));
+q("A3","czi","Sur cette courbe Cz = f(î), que représente le point A ?",["La jonction entre la partie linéaire et la parabole","Le Cz max","Le décrochage"],0,"Le point A marque la fin de la partie linéaire (droite) et le début de la parabole.","Point A = fin de la droite.",["","C'est le point B.","C'est le point C."],ring(170,70));
+q("A3","cxi","Que montre cette courbe Cx = f(î) ?",["Le Cx suit une parabole avec un minimum qui ne coupe pas l'axe des incidences","Le Cx devient nul à incidence nulle","Le Cx est constant"],0,"Le Cx évolue selon une parabole et passe par une valeur minimale qui ne coupe pas l'axe des incidences : la traînée n'est jamais nulle.","Cx : parabole, jamais nul.",["","La courbe ne touche jamais l'axe.","Il varie avec l'incidence."],"");
+q("A3","polaire","Sur cette polaire, que représente le point A ?",["Le Cz max","La finesse max","Le Cz nul"],0,"Polaire : A = Cz max · B = finesse max · C = Cx mini · D = Cz nul.","A = Cz max (point le plus haut).",["","C'est le point B (tangente).","C'est le point D."],rg(PO.A));
+q("A3","polaire","Sur cette polaire, que représente le point B, où la droite en pointillé touche la courbe ?",["Le Cx mini","La finesse maximale","Le Cz max"],1,"La finesse maximale est obtenue au point de contact entre la polaire et la tangente tracée depuis l'origine.","Tangente depuis l'origine → f max.",["C'est le point C.","","C'est le point A."],rg(PO.B));
+q("A3","polaire","Sur cette polaire, que représente le point C ?",["Le Cx mini","Le Cz nul","La finesse max"],0,"Le point C est le point le plus à gauche de la polaire : le Cx minimum.","Point le plus à gauche = Cx mini.",["","C'est le point D.","C'est le point B."],rg(PO.C));
+q("A3","polaire","Sur cette polaire, que représente le point D ?",["Le Cz max","Le Cx mini","Le Cz nul"],2,"Le point D est sur l'axe des Cx : la portance y est nulle (Cz nul).","Point sur l'axe des Cx = Cz nul.",["C'est le point A.","C'est le point C.",""],rg(PO.D));
+// forces
+q("A3","forces","Sur ce schéma d'un avion en vol, quelle force représente la flèche 1 ?",["La portance Fz","La poussée T","Le poids P"],0,"1 : portance Fz (vers le haut). 2 : poids P. 3 : traînée Fx (vers l'arrière). 4 : poussée T (vers l'avant).","Haut Fz · bas P · arrière Fx · avant T.",["","La poussée est vers l'avant (4).","Le poids est vers le bas (2)."],rg(FO[1]));
+q("A3","forces","Sur ce schéma, quelle force représente la flèche 3, dirigée vers l'arrière ?",["La poussée T","La traînée Fx","La portance Fz"],1,"La traînée s'oppose à l'avancement : elle est parallèle au vent relatif, vers l'arrière.","Vers l'arrière = traînée.",["La poussée est vers l'avant.","","La portance est vers le haut."],rg(FO[3]));
+q("A3","forces","Sur ce schéma, quelle force représente la flèche 4, dirigée vers l'avant ?",["La traînée Fx","La portance Fz","La poussée T"],2,"La poussée T est produite par les moteurs, vers l'avant. Elle s'oppose à la traînée.","Vers l'avant = poussée.",["La traînée est vers l'arrière.","La portance est vers le haut.",""],rg(FO[4]));
+q("A3","forces","En vol horizontal uniforme, quelles flèches de ce schéma sont égales deux à deux ?",["1 = 2 et 3 = 4","1 = 3 et 2 = 4","1 = 4 et 2 = 3"],0,"En palier uniforme : portance = poids (Fz = mg, flèches 1 et 2) et poussée = traînée (T = Fx, flèches 4 et 3).","Palier : Fz = mg et T = Fx.",["","Ce ne sont pas des forces opposées.","Ce ne sont pas des forces opposées."],"");
+q("A3","result","Sur ce profil, la force 1, perpendiculaire au vent relatif, est :",["La traînée","La portance","La résultante aérodynamique"],1,"La résultante (3) se décompose en portance (1), perpendiculaire au vent relatif, et traînée (2), parallèle au vent relatif. Toutes s'appliquent au centre de poussée P.","⟂ Vr = portance · ∥ Vr = traînée.",["La traînée est parallèle au vent relatif (2).","","La résultante est la flèche oblique (3)."],rg(RE[1]));
+q("A3","result","Sur ce profil, la force 3 (oblique) est :",["La portance","La résultante aérodynamique","La poussée"],1,"La flèche oblique est la résultante aérodynamique, somme des forces de surpression et de dépression. Elle se décompose en portance (1) et traînée (2).","Flèche oblique = résultante.",["La portance est verticale (1).","","La poussée vient des moteurs."],rg(RE[3]));
+q("A3","result","Sur ce profil, comment s'appelle le point P d'où partent les forces ?",["Le centre de gravité","Le centre de poussée","Le point d'arrêt"],1,"Le point d'application de la résultante aérodynamique, sur la corde de profil, est le centre de poussée (ou centre de pression).","Point d'application = CP.",["Le CG est le point d'application du poids.","","Le point d'arrêt est au bord d'attaque."],rg(RE.P));
+// axes
+q("V1","axes","Sur cet avion vu de dessus, l'axe 1 (longitudinal) est l'axe de :",["Tangage","Roulis","Lacet"],1,"Gx (axe longitudinal) = roulis · Gy (axe des ailes) = tangage · Gz (vertical) = lacet.","Longitudinal = roulis.",["Le tangage se fait autour de l'axe des ailes (2).","","Le lacet se fait autour de l'axe vertical (3)."],rg(AX[1]));
+q("V1","axes","Sur cet avion vu de dessus, l'axe 2 (parallèle aux ailes) est l'axe de :",["Tangage","Roulis","Lacet"],0,"L'axe Gy, parallèle aux ailes, est l'axe de tangage.","Axe des ailes = tangage.",["","Le roulis se fait autour de l'axe longitudinal.","Le lacet se fait autour de l'axe vertical."],rg(AX[2]));
+q("V1","axes","Sur cet avion vu de dessus, l'axe 3 (perpendiculaire au dessin, vertical) est l'axe de :",["Roulis","Tangage","Lacet"],2,"L'axe Gz, vertical (vu ici comme un point), est l'axe de lacet.","Vertical = lacet.",["Le roulis est autour de l'axe longitudinal.","Le tangage est autour de l'axe des ailes.",""],rg(AX[3]));
+// écoulements
+q("A2","ecoul","Quel type d'écoulement est représenté en 1 ?",["Laminaire","Turbulent","Tourbillonnaire décollé"],0,"En 1, les vecteurs vitesses sont tous parallèles : écoulement laminaire. En 2, ils évoluent de manière désordonnée : écoulement turbulent.","Parallèle = laminaire · désordonné = turbulent.",["","C'est le n° 2.","Ce n'est pas le cas représenté."],ring(80,158));
+q("A2","ecoul","Quel type d'écoulement est représenté en 2 ?",["Laminaire","Turbulent","Libre"],1,"En 2, les vecteurs vitesses ne sont plus parallèles et évoluent de manière désordonnée : écoulement turbulent.","Désordonné = turbulent.",["C'est le n° 1.","","Un écoulement libre est non perturbé."],ring(245,158));
+q("A2","decoll","Sur ce profil, comment s'appelle le point A, au bord d'attaque ?",["Le point de décollement","Le point d'arrêt","Le centre de poussée"],1,"Au point A, la vitesse est nulle : c'est le point d'arrêt, origine de la couche limite et point le plus chaud du profil.","A = point d'arrêt (V = 0).",["Le décollement est au point D.","","Le CP est sur la corde."],ring(30,92));
+q("A2","decoll","Sur ce profil, que représente le point D, suivi de tourbillons ?",["Le point d'arrêt","Le point de décollement de la couche limite","Le foyer"],1,"Le point D est le dernier point où la vitesse est positive dans toute la couche limite : c'est le point de décollement. Derrière, l'écoulement devient tourbillonnaire et la traînée augmente fortement.","D = décollement → tourbillons.",["Le point d'arrêt est au bord d'attaque (A).","","Le foyer est un point fixe de la corde."],ring(170,52));
+q("A2","tourb","Quel phénomène est représenté en bout d'aile ?",["Les tourbillons marginaux","Les tourbillons de Karman","La déflexion"],0,"En bout d'aile, les filets d'intrados passent vers l'extrados et forment les tourbillons marginaux. On les réduit avec des winglets ou des bidons profilés.","Bout d'aile = tourbillons marginaux.",["Ceux de Karman sont à la jonction aile-fuselage.","","La déflexion est au bord de fuite."],"");
+// centrage
+q("SV","cgAv","Le CG est en avant du foyer F (avion centré avant). Une hausse d'incidence ajoute ΔFz au foyer. L'avion est :",["Stable","Instable","Indifférent"],0,"ΔFz appliquée au foyer, en arrière du CG, crée un moment piqueur qui diminue l'incidence : l'avion revient, il est stable.","Centré avant = stable.",["","C'est le centré arrière.","Il revient à sa position."],"");
+q("SV","cgAr","Le CG est en arrière du foyer F (avion centré arrière). Une hausse d'incidence ajoute ΔFz au foyer. L'avion est :",["Stable","Instable","Indifférent"],1,"ΔFz appliquée au foyer, en avant du CG, crée un moment cabreur qui augmente encore l'incidence : l'avion amplifie la perturbation, il est instable.","Centré arrière = instable.",["C'est le centré avant.","","Il amplifie la perturbation."],"");
+q("SV","empDep","Le CP est en arrière du CG (moment piqueur). Comment s'appelle l'empennage qui le compense avec la force « ? » vers le bas ?",["Un empennage porteur","Un empennage déporteur","Une dérive"],1,"CP en arrière du CG → moment piqueur, compensé par un empennage à incidence négative (force vers le bas) : l'empennage déporteur.","Force vers le bas = déporteur.",["Le porteur pousse vers le haut.","","La dérive agit en lacet."],"");
+q("SV","empPor","Le CP est en avant du CG (moment cabreur). Comment s'appelle l'empennage qui le compense avec la force « ? » vers le haut ?",["Un empennage porteur","Un empennage déporteur","Un winglet"],0,"CP en avant du CG → moment cabreur, compensé par un empennage à incidence positive (force vers le haut) : l'empennage porteur.","Force vers le haut = porteur.",["","Le déporteur pousse vers le bas.","Le winglet est en bout d'aile."],"");
+// atmosphère
+q("AS","atmo","Sur ce schéma des couches de l'atmosphère, comment s'appelle la couche 1, au contact du sol ?",["La stratosphère","La troposphère","L'exosphère"],1,"Depuis le sol : 1 troposphère, 2 stratosphère, 3 mésosphère, 4 thermosphère, 5 exosphère.","Tropo → strato → méso → thermo → exo.",["C'est la couche 2.","","C'est la couche 5."],rg(AT[1]));
+q("AS","atmo","Sur ce schéma, comment s'appelle la couche 2 ?",["La stratosphère","La mésosphère","La troposphère"],0,"Depuis le sol : 1 troposphère, 2 stratosphère, 3 mésosphère, 4 thermosphère, 5 exosphère.","Couche 2 = stratosphère.",["","C'est la couche 3.","C'est la couche 1."],rg(AT[2]));
+q("AS","atmo","Sur ce schéma, comment s'appelle la couche 3 ?",["La thermosphère","La mésosphère","L'exosphère"],1,"Depuis le sol : troposphère, stratosphère, mésosphère, thermosphère, exosphère.","Couche 3 = mésosphère.",["C'est la couche 4.","","C'est la couche 5."],rg(AT[3]));
+// ressources
+q("V2","resBasse","Lors de la manœuvre représentée (ressource basse), le facteur de charge normal est :",["Supérieur à 1","Inférieur à 1, voire négatif","Égal à 0"],0,"En ressource basse, la force centrifuge s'ajoute au poids dans le sens de Gz : la portance doit compenser les deux, n > 1.","Ressource basse : n > 1.",["","C'est la ressource haute.","Ce n'est pas le cas."],"");
+q("V2","resHaute","Lors de la manœuvre représentée (ressource haute), le facteur de charge normal est :",["Supérieur à 1","Inférieur à 1, voire négatif","Toujours égal à 1"],1,"En ressource haute, la force centrifuge est dans le sens opposé à Gz : n < 1, voire négatif.","Ressource haute : n < 1.",["C'est la ressource basse.","","Il varie."],"");
+// plafond et domaine de vol
+q("V1","plafond","Sur ce graphique altitude / Mach, que représente le point MP ?",["Le plafond de sustentation","Le plafond de propulsion","La vitesse du son"],0,"Le domaine de vol est compris entre Ma (décrochage basse vitesse) et Mb (décrochage haute vitesse). Il se réduit avec l'altitude jusqu'au plafond de sustentation, au Mach plafond MP.","MP = plafond de sustentation.",["","Le plafond de propulsion dépend des courbes de poussée Tu / Tn.","Ce n'est pas le cas."],ring(150,46,20));
+q("V1","plafond","Sur ce graphique, la courbe Ma correspond au décrochage :",["Basse vitesse, par excès d'incidence","Haute vitesse, par onde de choc","En virage"],0,"Ma : décrochage basse vitesse, par décollement de la couche limite dû à l'augmentation de l'incidence. Mb : décrochage haute vitesse, provoqué par l'onde de choc.","Ma incidence · Mb onde de choc.",["","C'est Mb.","Ce n'est pas le cas."],ring(68,114,18));
+q("V2","vn","Sur ce domaine de vol, la ligne 3 correspond aux charges :",["Sûres","Limites","Extrêmes"],2,"1 : charges sûres (courantes en service) · 2 : charges limites (exceptionnelles, contrôle après vol) · 3 : charges extrêmes (à ne jamais atteindre, proches de la rupture).","CS < CL < CE.",["C'est la ligne 1.","C'est la ligne 2.",""],rg(VN[3]));
+q("V2","vn","Sur ce domaine de vol, que faut-il faire si l'avion a atteint la ligne 2 (charges limites) ?",["Rien de particulier","Des contrôles approfondis à l'issue du vol","Réformer l'avion"],1,"Les charges limites peuvent être atteintes exceptionnellement, mais des contrôles approfondis de la cellule sont nécessaires après le vol.","Charges limites → contrôle approfondi.",["","Un contrôle est obligatoire.","Ce n'est pas prévu."],rg(VN[2]));
+// hypersustentateurs, givre, montée, virage
+q("V2","hyper","Les dispositifs 1 et 2 déployés au bord d'attaque et au bord de fuite sont des :",["Hypersustentateurs","Aérofreins","Winglets"],0,"Ces surfaces mobiles (bec au bord d'attaque, volet au bord de fuite) sont des hypersustentateurs. Elles augmentent la surface alaire et la courbure du profil, donc le Cz.","Bec + volet = hypersustentateurs.",["","Les aérofreins augmentent la traînée.","Les winglets sont en bout d'aile."],"");
+q("V2","hyper","Comment ces dispositifs augmentent-ils le Cz ?",["En augmentant la ligne de courbure moyenne du profil","En diminuant l'incidence","En réduisant la surface alaire"],0,"Les parties mobiles au bord d'attaque et au bord de fuite modifient la forme du profil (ligne de courbure moyenne augmentée) et augmentent aussi la surface alaire.","Courbure ↑ et S ↑ → portance ↑.",["","C'est l'inverse.","Ils l'augmentent."],"");
+q("A3","givre","Quel type de givre forme cette « corne » sur le bord d'attaque ?",["Le givre blanc","Le givre transparent, ou verglas","Le givre opaque"],1,"Le verglas, formé de grosses gouttes en surfusion, crée une croûte tenace en forme de corne sur le bord d'attaque. C'est le plus dangereux.","Corne = verglas, très dangereux.",["Le givre blanc est peu dangereux.","","Le givre opaque est friable."],"");
+q("V1","montee","En montée uniforme, la composante 1 du poids, sur l'axe Gx, s'ajoute :",["À la traînée : il faut plus de poussée","À la poussée : il faut réduire les gaz","À la portance"],0,"En montée, la composante du poids sur Gx est opposée au déplacement : elle s'ajoute à la traînée, le pilote doit augmenter la poussée.","Montée : poids + traînée → plus de poussée.",["","C'est en descente.","Elle agit sur Gx."],rg([92,134]));
+q("V2","virage","En virage, quelle force représente la flèche 3, horizontale vers l'extérieur ?",["Le poids","La force centrifuge","La traînée"],1,"En virage, la portance (1) s'oppose au poids apparent : le poids (2) plus la force centrifuge (3). Fz = n·mg.","Poids apparent = poids + centrifuge.",["Le poids est vers le bas (2).","","La traînée est vers l'arrière."],rg(VI[3]));
+q("V2","virage","En virage, que représente la flèche 1, inclinée avec les ailes ?",["La portance Fz = n·mg","La poussée","Le poids apparent"],0,"La portance reste perpendiculaire aux ailes : elle s'incline avec l'avion et doit équilibrer le poids apparent (poids + force centrifuge).","Virage : Fz = n·mg.",["","La poussée est vers l'avant.","Le poids apparent est opposé à la portance."],rg(VI[1]));
+return Q})();
+
 const BANK=[
 {c:"D",p:5,q:"De quoi se compose une diode ?",o:["D'une jonction PN","D'une jonction PNP","De deux jonctions NPN"],a:0,x:"La diode est un composant électronique de la famille des semi-conducteurs, généralement en silicium. Elle se compose d'une seule jonction PN : zone P côté anode, zone N côté cathode. Selon sa polarisation, elle laisse passer ou bloque le courant.",r:"Diode = une jonction PN.",w:["","PNP (trois zones), c'est la structure d'un transistor bipolaire PNP, pas d'une diode.","NPN, c'est aussi un transistor. Une diode n'a que deux zones : P et N."]},
 {c:"D",p:5,q:"Sur le corps d'une diode, comment repère-t-on la cathode ?",o:["Par un point de couleur","Par un anneau circulaire","Par une broche plus longue"],a:1,x:"La jonction PN est enfermée dans un boîtier à deux broches (dipôle) : l'anode A et la cathode K. Sur le corps du composant, la cathode est repérée par un anneau circulaire. Sur le symbole, la cathode est du côté de la barre.",r:"Anneau = cathode K.",w:["Le cours ne parle pas de point : c'est un anneau qui repère la cathode.","","La longueur des broches n'est pas le repère donné par le cours pour la diode."]},
@@ -1522,6 +1686,7 @@ const BANK=[
 {c:"SV",p:22,q:"Plus le moment de rappel de la dérive est important :",o:["Plus l'avion est stable","Moins l'avion est stable","Plus l'avion est maniable"],a:0,x:"Plus le moment de rappel (distance X × Fze) est important, plus l'avion sera stable en lacet.",r:"Moment de rappel ↑ → stabilité ↑.",w:["","C'est l'inverse.","Ça n'est pas dit."]}
 ];
 // Identifiants stables : lettre du cours + rang dans le cours (toujours ajouter les nouvelles questions à la fin d'un cours)
+BANK.push(...E4FQ);
 {const c={};BANK.forEach(q=>{c[q.c]=(c[q.c]||0)+1;q.id=q.c+c[q.c]})}
 const BY_ID={};BANK.forEach(q=>BY_ID[q.id]=q);
 /* Reformulations : même notion, question posée autrement (explication, schéma et page communs) */
@@ -2074,7 +2239,7 @@ const AN=(()=>{const R='#e5484d',g=b=>`<g class="annot" stroke="${R}" fill="none
  BU33:g(rc(186,40,44,44)),BU34:g(rc(30,40,36,44)),BU35:g(rc(150,40,36,44)),
  IS19:g(rc(86,10,68,44)),IS20:g(rc(86,68,68,44)),IS21:g(rc(8,10,68,44))};
 })();
-function annotFig(q){if(!q.sv||!QSVG[q.sv])return'';const id=(BY_ID[q.id]||q).id,a=AN[id];if(!a)return'';
+function annotFig(q){if(!q.sv||!QSVG[q.sv])return'';const id=(BY_ID[q.id]||q).id,a=AN[id]||(BY_ID[q.id]||q).an;if(!a)return'';
   return`<div class="qfig annotfig"><span class="lab">Sur le schéma</span>${QSVG[q.sv].replace(/<\/svg>$/,a+'</svg>')}</div>`}
 function figHTML(q){const f=FIGS[q.id];if(!f)return'';return`<div class="figs">${f.map(x=>`<figure>${x.svg?SVGS[x.svg]:`<img src="${x.f}" alt="${esc(x.c)}" loading="lazy">`}<figcaption>${esc(x.c)}</figcaption></figure>`).join('')}</div>`}
 
@@ -3225,7 +3390,7 @@ function settingsView(){
 
 
 /* ---------- Notes de version et mises à jour à venir (table news, modifiable dans Supabase) ---------- */
-const APP_VERSION='1.76';
+const APP_VERSION='1.77';
 let NEWS=LS.get('emhar-news',null);
 const dfr=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 async function loadNews(){
