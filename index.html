@@ -3434,9 +3434,11 @@ async function loadNews(){
 const vnum=v=>String(v||'').split('.').map(Number).reduce((a,x,i)=>a+(x||0)/Math.pow(1000,i),0);
 function checkUpdate(){const last=NEWS.filter(n=>n.kind==='patch').map(n=>n.version).sort((a,b)=>vnum(b)-vnum(a))[0];
   if(!last||vnum(last)<=vnum(APP_VERSION)||document.getElementById('updbar'))return;
+  const tr=LS.get('emhar-upd',null);if(tr&&tr.v===last&&Date.now()-tr.t<20*60*1000)return; // déjà tenté : la nouvelle page n'est pas encore en ligne, on ne boucle pas
   const b=document.createElement('div');b.id='updbar';b.className='updbar';b.setAttribute('role','status');
   b.innerHTML=`<span>Nouvelle version ${esc(last)} disponible</span><button id="updgo">Mettre à jour</button>`;
-  document.body.appendChild(b);document.getElementById('updgo').onclick=()=>location.reload()}
+  document.body.appendChild(b);document.getElementById('updgo').onclick=()=>{LS.set('emhar-upd',{v:last,t:Date.now()});location.replace(location.pathname+'?u='+Date.now())}}
+if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadNews()});
 setInterval(()=>{if(document.visibilityState==='visible')loadNews()},10*60*1000);
 const nbody=b=>{const L=String(b||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return '';
